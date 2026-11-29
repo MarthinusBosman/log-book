@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { eq } from 'drizzle-orm';
 import type { Database } from '../db/index.ts';
-import { ledgerEntries, slots } from '../db/schema.ts';
+import { ledgerEntries, payments, slots } from '../db/schema.ts';
 import { isDomainError } from './errors.ts';
 import { addSlot, completeLoad, createLoads, deleteLoad, removeSlot, updateSlot } from './loads.ts';
 import { markSlotsPaid } from './payments.ts';
@@ -192,6 +192,20 @@ describe('capture & payments', () => {
 		expect([acc.availableMinor, acc.pendingMinor]).toEqual([100000, 0]);
 		await completeLoad(db, load.id);
 		expect((await getAccount(db, jumper.id, dz.id))!.availableMinor).toBe(100000);
+	});
+
+	test('mark paid skips free slots (no R 0 payment row)', async () => {
+		const { dz, owner, load, jumper } = await setup({ walletEnabled: false });
+		const free = await addSlot(db, load.id, { userId: jumper.id, jumpType: 'belly', staffRole: 'videographer' });
+		expect(free.totalMinor).toBe(0);
+		expect(await markSlotsPaid(db, { dropzoneId: dz.id, slotIds: [free.id], provider: 'card', by: owner.id })).toBeNull();
+		expect(await db.select().from(payments).where(eq(payments.dropzoneId, dz.id))).toEqual([]);
+		// mixed with a charged slot: only the charged one is paid and counted
+		const other = await makeUser(db, { name: 'Other Jumper' });
+		const charged = await addSlot(db, load.id, { userId: other.id, jumpType: 'belly' });
+		const p = await markSlotsPaid(db, { dropzoneId: dz.id, slotIds: [free.id, charged.id], provider: 'cash', by: owner.id });
+		expect([p?.slotIds, p?.amountMinor]).toEqual([[charged.id], P.sport_slot!]);
+		expect((await db.select().from(slots).where(eq(slots.id, free.id)))[0].paid).toBe(false);
 	});
 
 	test('editing a paid slot keeps the price that was paid', async () => {

@@ -80,7 +80,10 @@
 						{s.paid ? `Paid${s.paidVia ? ` via ${paymentMethodLabel(s.paidVia)}` : ''}` : s.held ? 'Reserved in wallet — charged when the load completes' : 'Unpaid'}
 					</li>
 				</ul>
-				{#if canPay && !s.paid && s.totalMinor > 0}
+				{#if canPay && !s.paid && s.totalMinor > 0 && priceDirty && staffRole}
+					<!-- Working as staff jumps free: nothing to mark paid once saved. -->
+					<p class="mt-2 text-xs text-muted" data-testid="slot-pay-note">Working as staff: no charge once you save the slot.</p>
+				{:else if canPay && !s.paid && s.totalMinor > 0}
 					<form method="POST" action={formAction(page.url, 'markPaid')} class="mt-2 flex gap-2" use:enhance={act({ success: 'Slot marked as paid', onSuccess: close })}>
 						<input type="hidden" name="slotId" value={s.id} />
 						<!-- With unsaved price edits both controls join the slot form: one tap saves, then marks the NEW total paid. -->

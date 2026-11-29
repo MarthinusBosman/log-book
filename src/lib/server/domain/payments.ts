@@ -56,10 +56,13 @@ export async function markSlotsPaid(
 ): Promise<Payment | null> {
 	const now = input.now ?? Date.now();
 	if (input.slotIds.length === 0) return null;
-	const list = await db
-		.select()
-		.from(slots)
-		.where(and(inArray(slots.id, input.slotIds), eq(slots.dropzoneId, input.dropzoneId), eq(slots.paid, false)));
+	// Free slots (staff working the jump, a deposit covering it all) owe nothing: no R 0 payment row.
+	const list = (
+		await db
+			.select()
+			.from(slots)
+			.where(and(inArray(slots.id, input.slotIds), eq(slots.dropzoneId, input.dropzoneId), eq(slots.paid, false)))
+	).filter((s) => s.totalMinor > 0);
 	if (list.length === 0) return null;
 	const dz = assertFound((await db.select({ c: dropzones.currency }).from(dropzones).where(eq(dropzones.id, input.dropzoneId)).limit(1))[0], 'Dropzone');
 	const statements: Statement[] = [];

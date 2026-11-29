@@ -366,7 +366,9 @@ test('slot editor: marking paid with unsaved price edits saves them first and ch
 	await editor.getByLabel('Working as').selectOption({ label: 'Video' });
 	await expect(preview).toContainText('No charge');
 	await expect(preview.getByTestId('price-total')).toHaveText(/(^|\D)0[.,]00$/);
-	await expect(editor.getByRole('button', { name: 'Save & mark paid' })).toBeVisible();
+	// staff owe nothing: no pay controls (they used to offer "Save & mark paid" for R 0)
+	await expect(editor.getByTestId('slot-pay-note')).toHaveText(/no charge once you save/);
+	await expect(editor.getByRole('button', { name: /mark paid/i })).toHaveCount(0);
 	await editor.getByLabel('Working as').selectOption({ label: 'Jumper' });
 	await expect(preview.getByTestId('price-total')).toHaveText(/450[.,]00/);
 	await expect(editor.getByRole('button', { name: 'Mark paid', exact: true })).toBeVisible();
