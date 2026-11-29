@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { addOnsSuffix, calendarDayLabel, extraToggleLabel, fmtDay, isFullyPaid, isUnpriced, tandemStage } from './model.ts';
+import { addOnsSuffix, calendarDayLabel, extraToggleLabel, fmtDay, isFullyPaid, isUnpriced, tandemStage, toggleExtra } from './model.ts';
 
 describe('fmtDay', () => {
 	test('reads the same with or without a year (no comma after the weekday)', () => {
@@ -27,6 +27,20 @@ describe('booking accessible names', () => {
 		expect(addOnsSuffix(0)).toBe('');
 		expect(addOnsSuffix(1)).toBe(' + 1 add-on');
 		expect(addOnsSuffix(3)).toBe(' + 3 add-ons');
+	});
+});
+
+describe('booking add-on toggles', () => {
+	test('adds and removes an add-on', () => {
+		expect(toggleExtra([], 'handcam')).toEqual(['handcam']);
+		expect(toggleExtra(['handcam', 'beach_landing'], 'handcam')).toEqual(['beach_landing']);
+	});
+
+	test('the altitude upgrades replace each other instead of both being charged', () => {
+		expect(toggleExtra(['handcam', 'extra_altitude'], 'max_altitude')).toEqual(['handcam', 'max_altitude']);
+		expect(toggleExtra(['max_altitude', 'handcam'], 'extra_altitude')).toEqual(['handcam', 'extra_altitude']);
+		expect(toggleExtra(['max_altitude'], 'max_altitude')).toEqual([]);
+		expect(toggleExtra(['extra_altitude'], 'outside_video')).toEqual(['extra_altitude', 'outside_video']);
 	});
 });
 

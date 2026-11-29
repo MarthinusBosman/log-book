@@ -149,6 +149,19 @@ export function extraToggleLabel(extraTitle: string, jumperName: string | null):
 	return jumperName ? `Add ${extraTitle} for ${jumperName}` : `Add ${extraTitle}`;
 }
 
+/** Add-ons a jumper can have only one of: the altitude upgrades are alternative exit heights. */
+const EXCLUSIVE_EXTRAS: readonly (readonly SlotExtra[])[] = [['extra_altitude', 'max_altitude']];
+
+/**
+ * A booking's add-on toggle: removes `code` if chosen, otherwise adds it and drops any add-on it
+ * excludes (picking Max altitude replaces Extra altitude, so a customer never pays for both).
+ */
+export function toggleExtra(extras: readonly SlotExtra[], code: SlotExtra): SlotExtra[] {
+	if (extras.includes(code)) return extras.filter((e) => e !== code);
+	const excluded = EXCLUSIVE_EXTRAS.find((g) => g.includes(code))?.filter((e) => e !== code) ?? [];
+	return [...extras.filter((e) => !excluded.includes(e)), code];
+}
+
 /** Booking-summary suffix for a jumper's add-ons: " + 1 add-on", " + 2 add-ons", "" for none. */
 export function addOnsSuffix(count: number): string {
 	return count > 0 ? ` + ${count} add-on${count === 1 ? '' : 's'}` : '';

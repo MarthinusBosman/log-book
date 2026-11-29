@@ -183,6 +183,8 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	await page.goto('/app/pricelist');
 	await page.waitForLoadState('networkidle');
 	await page.locator('input[name=tandem_slot]').first().fill('3200');
+	await page.locator('input[name=tandem_extra_altitude]').first().fill('400');
+	await page.locator('input[name=tandem_max_altitude]').first().fill('800');
 	await page.getByRole('button', { name: 'Save all' }).first().click();
 	await expect(page.locator('[role=status], [data-sonner-toast], .toast, [aria-live]').filter({ hasText: 'Price list updated' }).first()).toBeVisible();
 	await page.goto(`/dz/${slug}/book`);
@@ -214,6 +216,16 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	for (const label of await page.locator('[data-extra$="-1"]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))) {
 		expect(label).toMatch(/^Add .+ for Max Mate$/);
 	}
+	// The altitude upgrades are alternatives: picking Max altitude replaces Extra altitude.
+	const extraAlt = page.locator('[data-extra="extra_altitude-0"]');
+	const maxAlt = page.locator('[data-extra="max_altitude-0"]');
+	await extraAlt.click();
+	await expect(extraAlt).toHaveAttribute('aria-pressed', 'true');
+	await maxAlt.click();
+	await expect(maxAlt).toHaveAttribute('aria-pressed', 'true');
+	await expect(extraAlt).toHaveAttribute('aria-pressed', 'false');
+	await maxAlt.click();
+	await expect(maxAlt).toHaveAttribute('aria-pressed', 'false');
 	await page.getByTestId('terms').check();
 	await clickVisible(page, ['confirm', 'confirm-mobile']);
 	await expect(page).toHaveURL(/\?(.+&)?g=[A-Z0-9]{4}-[A-Z0-9]{4}/);

@@ -8,7 +8,7 @@
 	import MonthCalendar from '#lib/components/tandems/MonthCalendar.svelte';
 	import NoBookingTimes from '#lib/components/tandems/NoBookingTimes.svelte';
 	import { telHref } from '#lib/components/jumper/hours.ts';
-	import { EXTRA_COPY, addOnsSuffix, ageOn, extraToggleLabel, fmtDay, limitWarnings } from '#lib/components/tandems/model.ts';
+	import { EXTRA_COPY, addOnsSuffix, ageOn, extraToggleLabel, fmtDay, limitWarnings, toggleExtra as toggleExtras } from '#lib/components/tandems/model.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -129,7 +129,7 @@
 
 	function toggleExtra(i: number, code: SlotExtra) {
 		const j = jumpers[i];
-		j.extras = j.extras.includes(code) ? j.extras.filter((e) => e !== code) : [...j.extras, code];
+		j.extras = toggleExtras(j.extras, code);
 	}
 
 	async function go(to: number) {
