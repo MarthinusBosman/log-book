@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { JUMP_TYPE_LABELS, SLOT_EXTRA_LABELS, formatMoney, type JumpType, type SlotExtra } from '#lib/domain/constants.ts';
+	import { JUMP_TYPE_LABELS, SLOT_EXTRA_LABELS, formatMoney, normalizeExtras, type JumpType, type SlotExtra } from '#lib/domain/constants.ts';
 	import { Button, cn, toast } from '#lib/ui/index.ts';
 	import type { PriceTable } from '#lib/server/jumper/manifest.ts';
 	import Chip from './Chip.svelte';
@@ -69,7 +69,7 @@
 	const short = $derived(funds.short);
 
 	function toggleExtra(e: string, on: boolean) {
-		chosen = on ? [...new Set([...chosen, e])] : chosen.filter((x) => x !== e);
+		chosen = on ? normalizeExtras([...chosen, e] as SlotExtra[]) : chosen.filter((x) => x !== e);
 	}
 </script>
 

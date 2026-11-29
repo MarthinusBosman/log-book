@@ -94,6 +94,7 @@ Optional trailing args (`now`, `opts`) are left out below.
 
 ### pricing.ts
 - `computeSlotPrice({prices, jumpType, extras?, staffRole?, baseOverrideMinor?, depositMinor?})` → `{lines, baseMinor, extrasMinor, depositMinor, totalMinor}`. Base price comes from the jump type, the same way the original app does it. Tandem slots use the `tandem_*` extras. Working staff jump free. The override replaces only the base. The deposit is deducted and the total is never below 0.
+- Extras go through client-safe `normalizeExtras()` (`#lib/domain/constants.ts`) wherever they are priced or stored (`computeSlotPrice`, `addSlot`, `updateSlot`, `createPassenger`, `updatePassenger`, the JoinForm/JumpFields chips): duplicates dropped, and of an `EXCLUSIVE_EXTRAS` group (Extra altitude / Max altitude) only the last one listed is kept, so a no-JS or crafted post is never charged both.
 - `computeStaffPay(prices, staffRole, groupExtras)`: TI gets `pay_tandem`, plus `pay_handcam` when the passenger has handcam; video gets `pay_tandem_video`; AFF-I gets `pay_aff`; coach gets `pay_coach`.
 - `quoteTandem(prices, extras, jumpers)` → `{perJumper, totalMinor, depositMinor}`.
 - `getPriceMap`, `listPricelist` (every code with category/label/amount), `setPrices(db, dzId, {code: minor})`, `getPrice`.

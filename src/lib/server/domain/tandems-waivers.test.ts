@@ -33,7 +33,7 @@ import {
 } from './indemnity.ts';
 import { addTandemGroup, createLoads } from './loads.ts';
 import { addDays, DAY_MS } from './time.ts';
-import { DAY, NOW, freshDb, makeDropzone, makeMember } from './testing.ts';
+import { DAY, NOW, TEST_PRICES as P, freshDb, makeDropzone, makeMember } from './testing.ts';
 
 let db: Database;
 beforeEach(() => {
@@ -86,6 +86,18 @@ describe('booking slots admin + availability range', () => {
 			jumpers: [{ name: 'Ben', email: 'b@x.co', extras: ['handcam', 'outside_video'], weightKg: 80, heightCm: 180, emergencyName: 'Mum' }]
 		});
 		expect(passengers[0]).toMatchObject({ weightKg: 80, emergencyName: 'Mum', totalMinor: 320000 + 80000 + 120000, onlineBooking: true });
+	});
+
+	test('a booking posting both altitude upgrades stores and charges only one', async () => {
+		const { dz } = await makeDropzone(db);
+		await addBookingSlots(db, { dropzoneId: dz.id, date: DAY, time: '10:00', capacity: 2 });
+		const { passengers } = await createOnlineBooking(db, {
+			dropzoneId: dz.id,
+			date: DAY,
+			time: '10:00',
+			jumpers: [{ name: 'Dee', email: 'd@x.co', extras: ['extra_altitude', 'max_altitude'], weightKg: 70 }]
+		});
+		expect(passengers[0]).toMatchObject({ extras: ['max_altitude'], totalMinor: 320000 + P.tandem_max_altitude! });
 	});
 });
 

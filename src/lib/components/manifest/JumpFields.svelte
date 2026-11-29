@@ -6,6 +6,7 @@
 		SPORT_EXTRAS,
 		TANDEM_EXTRAS,
 		formatMoney,
+		normalizeExtras,
 		type JumpType,
 		type SlotExtra
 	} from '#lib/domain/constants.ts';
@@ -83,7 +84,7 @@
 	});
 
 	function toggle(e: SlotExtra, on: boolean) {
-		extras = on ? [...new Set([...extras, e])] : extras.filter((x) => x !== e);
+		extras = on ? normalizeExtras([...extras, e]) : extras.filter((x) => x !== e);
 	}
 </script>
 

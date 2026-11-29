@@ -215,8 +215,19 @@ test('self-manifest stops at boarding: the jumper can no longer join or leave', 
 		(await page.locator('[data-testid=load-card][data-load="2"]').getByTestId('join-solo').getAttribute('href'))!.slice(1)
 	).get('join')!;
 	await load1.getByTestId('join-solo').click();
+	// The altitude upgrades are alternatives: ticking Max altitude unticks Extra altitude, and a
+	// post with both (no JS / crafted) still lands as one upgrade.
+	const extraAlt = load1.locator('input[name=extras][value=extra_altitude]');
+	const maxAlt = load1.locator('input[name=extras][value=max_altitude]');
+	await extraAlt.locator('xpath=..').click();
+	await expect(extraAlt).toBeChecked();
+	await maxAlt.locator('xpath=..').click();
+	await expect(maxAlt).toBeChecked();
+	await expect(extraAlt).not.toBeChecked();
 	await load1.getByRole('button', { name: 'Join this load' }).click();
 	await expect(load1.getByText('You’re on this load')).toBeVisible();
+	await expect(load1).toContainText('Max altitude');
+	await expect(load1).not.toContainText('Extra altitude');
 	await expect(page.getByTestId('loads-summary')).toHaveText('1 open to join');
 
 	// Team jump with no team yet: just the way to a team (no jump type, price or dead button),

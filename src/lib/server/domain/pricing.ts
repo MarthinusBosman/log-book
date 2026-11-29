@@ -7,6 +7,7 @@ import {
 	PRICE_CODES,
 	PRICE_ITEMS,
 	SLOT_EXTRA_LABELS,
+	normalizeExtras,
 	type JumpType,
 	type PriceCode,
 	type SlotExtra,
@@ -114,7 +115,7 @@ export function computeSlotPrice(input: PriceInput): PriceResult {
 		}
 	];
 	let extrasMinor = 0;
-	for (const extra of new Set(input.extras ?? [])) {
+	for (const extra of normalizeExtras(input.extras)) {
 		const code = extraPriceCode(extra, tandem);
 		if (!code) continue;
 		const amount = int(p[code]);

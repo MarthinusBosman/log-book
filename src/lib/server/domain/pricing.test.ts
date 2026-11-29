@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { PRICE_CODES } from '../../domain/constants.ts';
+import { PRICE_CODES, normalizeExtras } from '../../domain/constants.ts';
 import { basePriceCode, computeSlotPrice, computeStaffPay, getPriceMap, listPricelist, quoteTandem, setPrices } from './pricing.ts';
 import { TEST_PRICES as P, freshDb, makeDropzone } from './testing.ts';
 
@@ -43,6 +43,19 @@ describe('computeSlotPrice', () => {
 		const gross = P.tandem_slot! + P.tandem_handcam! + P.tandem_outside_video! + P.tandem_extra_altitude!;
 		expect(r.totalMinor).toBe(gross - P.tandem_deposit!);
 		expect(r.lines.at(-1)).toEqual({ code: 'deposit', label: 'Deposit paid', amountMinor: -P.tandem_deposit! });
+	});
+
+	test('both altitude upgrades are charged once: the last one listed wins', () => {
+		const sport = computeSlotPrice({ prices: P, jumpType: 'belly', extras: ['extra_altitude', 'max_altitude'] });
+		expect(sport.lines.map((l) => l.code)).toEqual(['sport_slot', 'max_altitude']);
+		const tandem = computeSlotPrice({ prices: P, jumpType: 'tandem', extras: ['max_altitude', 'handcam', 'extra_altitude'] });
+		expect(tandem.totalMinor).toBe(P.tandem_slot! + P.tandem_handcam! + P.tandem_extra_altitude!);
+	});
+
+	test('normalizeExtras dedupes and keeps one altitude upgrade', () => {
+		expect(normalizeExtras(['handcam', 'extra_altitude', 'handcam', 'max_altitude'])).toEqual(['handcam', 'max_altitude']);
+		expect(normalizeExtras(['max_altitude', 'gear_rental', 'extra_altitude'])).toEqual(['gear_rental', 'extra_altitude']);
+		expect(normalizeExtras(undefined)).toEqual([]);
 	});
 
 	test('total never goes below zero', () => {

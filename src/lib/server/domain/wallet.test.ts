@@ -121,6 +121,16 @@ describe('holds', () => {
 		expect(acc.pendingMinor).toBe(P.sport_slot! + P.gear_rental!);
 	});
 
+	test('a slot never stores or charges both altitude upgrades', async () => {
+		const { load, jumper } = await setup({ walletEnabled: false });
+		const slot = await addSlot(db, load.id, { userId: jumper.id, jumpType: 'belly', extras: ['max_altitude', 'extra_altitude'] });
+		expect(slot.extras).toEqual(['extra_altitude']);
+		expect(slot.totalMinor).toBe(P.sport_slot! + P.extra_altitude!);
+		const updated = await updateSlot(db, slot.id, { extras: ['extra_altitude', 'gear_rental', 'max_altitude'] });
+		expect(updated.extras).toEqual(['gear_rental', 'max_altitude']);
+		expect(updated.totalMinor).toBe(P.sport_slot! + P.gear_rental! + P.max_altitude!);
+	});
+
 	test('removing a slot / deleting a load releases holds', async () => {
 		const { dz, load, jumper } = await setup();
 		const other = await makeUser(db);

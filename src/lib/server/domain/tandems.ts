@@ -3,7 +3,7 @@ import type { Database } from '../db/index.ts';
 import { bookingSlots, dropzones, loads, payments, slots, tandemPassengers, users, type BookingSlot, type TandemPassenger } from '../db/schema.ts';
 import { newId } from '../auth/token.ts';
 import type { PaymentProvider, PaymentStatus, SlotExtra } from '../../domain/constants.ts';
-import { TANDEM_EXTRAS } from '../../domain/constants.ts';
+import { TANDEM_EXTRAS, normalizeExtras } from '../../domain/constants.ts';
 import { DomainError, assertFound } from './errors.ts';
 import { getPriceMap, quoteTandem } from './pricing.ts';
 import { addDays, ageOn, isIsoDate, weekdayIndex } from './time.ts';
@@ -80,7 +80,7 @@ export async function createPassenger(
 	validatePassenger(input, input.jumpDate);
 	const dz = assertFound((await db.select().from(dropzones).where(eq(dropzones.id, dropzoneId)).limit(1))[0], 'Dropzone');
 	const prices = await getPriceMap(db, dropzoneId);
-	const extras = [...new Set(input.extras ?? [])] as SlotExtra[];
+	const extras = normalizeExtras(input.extras);
 	const quote = quoteTandem(prices, extras);
 	const deposit = input.depositMinor ?? 0;
 	const rows = await db
@@ -112,7 +112,7 @@ export async function updatePassenger(db: Database, passengerId: string, patch: 
 	const set: Partial<TandemPassenger> = { ...patch };
 	if (patch.extras) {
 		const prices = await getPriceMap(db, p.dropzoneId);
-		set.extras = [...new Set(patch.extras)];
+		set.extras = normalizeExtras(patch.extras);
 		set.totalMinor = quoteTandem(prices, set.extras).perJumper.totalMinor;
 		set.paymentStatus = paymentStatusFor(set.totalMinor, p.amountPaidMinor, p.depositMinor);
 	}

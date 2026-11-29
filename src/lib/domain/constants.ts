@@ -194,6 +194,24 @@ export const SLOT_EXTRA_LABELS: Record<SlotExtra, string> = {
 	extreme_ride: 'Extreme ride',
 	beach_landing: 'Beach landing'
 };
+/** Add-ons a jumper can have only one of: the altitude upgrades are alternative exit heights. */
+export const EXCLUSIVE_EXTRAS: readonly (readonly SlotExtra[])[] = [['extra_altitude', 'max_altitude']];
+
+/**
+ * Stored/priced add-ons: duplicates dropped and, within an exclusive group, only the LAST one
+ * listed kept (a crafted post or an old form sending both altitude upgrades is charged once).
+ */
+export function normalizeExtras(extras: readonly SlotExtra[] | null | undefined): SlotExtra[] {
+	const out: SlotExtra[] = [];
+	for (const e of extras ?? []) {
+		if (out.includes(e)) continue;
+		const mates = EXCLUSIVE_EXTRAS.find((g) => g.includes(e)) ?? [];
+		for (let i = out.length - 1; i >= 0; i--) if (mates.includes(out[i])) out.splice(i, 1);
+		out.push(e);
+	}
+	return out;
+}
+
 export const SPORT_EXTRAS: readonly SlotExtra[] = ['gear_rental', 'extra_altitude', 'max_altitude', 'special_event'];
 export const TANDEM_EXTRAS: readonly SlotExtra[] = [
 	'handcam',

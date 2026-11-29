@@ -1,6 +1,7 @@
 /** Client-safe tandem/waiver vocabulary for the UI (no server imports). */
 import type { BadgeTone } from '#lib/ui/Badge.svelte';
 import type { IndemnitySectionType, PaymentStatus, SlotExtra, TandemStatus } from '#lib/domain/constants.ts';
+import { EXCLUSIVE_EXTRAS } from '#lib/domain/constants.ts';
 
 /** Display stage derived from status + payment + indemnity (the booking's journey). */
 export type TandemStage = 'booked' | 'deposit_paid' | 'signed' | 'manifested' | 'jumped' | 'cancelled';
@@ -148,9 +149,6 @@ export function calendarDayLabel(date: string, placesLeft: number): string {
 export function extraToggleLabel(extraTitle: string, jumperName: string | null): string {
 	return jumperName ? `Add ${extraTitle} for ${jumperName}` : `Add ${extraTitle}`;
 }
-
-/** Add-ons a jumper can have only one of: the altitude upgrades are alternative exit heights. */
-const EXCLUSIVE_EXTRAS: readonly (readonly SlotExtra[])[] = [['extra_altitude', 'max_altitude']];
 
 /**
  * A booking's add-on toggle: removes `code` if chosen, otherwise adds it and drops any add-on it

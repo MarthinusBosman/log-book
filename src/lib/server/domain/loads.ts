@@ -22,6 +22,7 @@ import {
 	SELF_SERVICE_LOAD_STATUSES,
 	JUMP_TYPE_LABELS,
 	SLOT_STAFF_ROLE_LABELS,
+	normalizeExtras,
 	type JumpType,
 	type LoadStatus,
 	type SlotExtra,
@@ -631,7 +632,7 @@ async function buildSlotRow(
 		weightKg ??= checkin?.weightKg ?? u.loadingWeightKg ?? u.weightKg ?? null;
 	}
 	if (!displayName) throw new DomainError('invalid', 'Jumper name is required');
-	const extras = [...new Set(input.extras ?? [])];
+	const extras = normalizeExtras(input.extras);
 	const price = computeSlotPrice({
 		prices,
 		jumpType: input.jumpType,
@@ -828,7 +829,7 @@ export async function updateSlot(
 		.set({
 			...patch,
 			weightKg: patch.weightKg ?? slot.weightKg,
-			extras: [...new Set(merged.extras)],
+			extras: normalizeExtras(merged.extras),
 			priceBreakdown: price.lines,
 			depositMinor: price.depositMinor,
 			totalMinor: price.totalMinor,
