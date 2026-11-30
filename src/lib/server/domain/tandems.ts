@@ -213,6 +213,16 @@ export function tandemOutstanding(p: Pick<TandemPassenger, 'totalMinor' | 'amoun
 	return Math.max(0, p.totalMinor - p.amountPaidMinor);
 }
 
+/**
+ * Money taken beyond a priced booking's total (e.g. the customer paid online after the desk took
+ * the balance, or add-ons were removed after paying): what the dropzone owes back. 0 for unpriced
+ * bookings (no total to compare against) and cancelled ones (their refunds are handled separately).
+ */
+export function tandemOverpaid(p: Pick<TandemPassenger, 'totalMinor' | 'amountPaidMinor' | 'status'>): number {
+	if (p.status === 'cancelled' || p.totalMinor <= 0) return 0;
+	return Math.max(0, p.amountPaidMinor - p.totalMinor);
+}
+
 // ── booking slots (online booking availability) ──
 
 /**

@@ -13,8 +13,11 @@ import {
 	createPassenger,
 	getPassenger,
 	recordTandemPayment,
-	tandemOutstanding
+	tandemOutstanding,
+	tandemOverpaid
 } from './tandems.ts';
+import { confirmOnlinePayment, createOnlineTandemPayment } from './online-payments.ts';
+import { tandemSummary } from './staff-admin.ts';
 import { setPrices } from './pricing.ts';
 import { addSection, addStarterSections, listSections, needsSportIndemnity, setIndemnityActive, signIndemnity } from './indemnity.ts';
 import { getDropzone } from './dropzone-admin.ts';
@@ -215,6 +218,36 @@ describe('tandems & online booking', () => {
 		await expect(recordTandemPayment(db, { passengerId: q.id, amountMinor: q.totalMinor + 1, provider: 'card', by: owner.id })).rejects.toThrow(/more than the R/);
 		expect((await getPassenger(db, q.id))!.amountPaidMinor).toBe(0);
 		expect((await recordTandemPayment(db, { passengerId: q.id, amountMinor: q.totalMinor, provider: 'card', by: owner.id })).paymentStatus).toBe('paid');
+	});
+
+	test('an online payment confirmed after the desk took the balance shows as overpaid, not hidden', async () => {
+		const { dz, owner } = await makeDropzone(db);
+		const p = await createPassenger(db, dz.id, { name: 'Race', jumpDate: DAY }, { now: NOW });
+		const q = await createPassenger(db, dz.id, { name: 'Owes', jumpDate: DAY }, { now: NOW });
+		expect(tandemOverpaid(p)).toBe(0);
+		// Customer opens the online checkout for the full balance...
+		const checkout = await createOnlineTandemPayment(db, {
+			dropzoneId: dz.id,
+			provider: 'paystack',
+			deposit: false,
+			allocations: [{ passengerId: p.id, amountMinor: p.totalMinor }],
+			returnTo: '/x',
+			now: NOW
+		});
+		// ...meanwhile the desk takes the balance in cash, then the provider confirms: real money, applied.
+		await recordTandemPayment(db, { passengerId: p.id, amountMinor: p.totalMinor, provider: 'cash', by: owner.id, now: NOW + 1000 });
+		const r = await confirmOnlinePayment(db, { paymentId: checkout.id, provider: 'paystack', outcome: 'succeeded', providerTxId: 'tx-race', amountMinor: p.totalMinor, currency: p.currency, now: NOW + 2000 });
+		expect(r.applied).toBe(true);
+		const after = (await getPassenger(db, p.id))!;
+		expect(after.amountPaidMinor).toBe(2 * p.totalMinor);
+		expect(tandemOutstanding(after)).toBe(0);
+		expect(tandemOverpaid(after)).toBe(p.totalMinor);
+		// Unpriced and cancelled bookings never count as overpaid.
+		expect(tandemOverpaid({ totalMinor: 0, amountPaidMinor: 500, status: 'booked' })).toBe(0);
+		expect(tandemOverpaid({ totalMinor: 100, amountPaidMinor: 500, status: 'cancelled' })).toBe(0);
+		// The report's outstanding is per booking: Race's overpayment doesn't hide what Owes still owes.
+		const t = await tandemSummary(db, dz.id, DAY, DAY);
+		expect(t.outstandingMinor).toBe(q.totalMinor);
 	});
 
 	test('a booking made before the DZ priced tandems is unpaid, not paid, and takes the price once it is set', async () => {

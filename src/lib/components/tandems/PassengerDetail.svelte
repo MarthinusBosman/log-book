@@ -203,6 +203,10 @@
 			<dd class={cn('text-right font-semibold tabular-nums', detail.outstandingMinor > 0 || noPrice ? 'text-warning' : 'text-success')}>
 				{noPrice ? '—' : money(detail.outstandingMinor)}
 			</dd>
+			{#if detail.overpaidMinor > 0}
+				<dt class="font-semibold text-warning">Overpaid</dt>
+				<dd class="text-right font-semibold tabular-nums text-warning">{money(detail.overpaidMinor)}</dd>
+			{/if}
 		</dl>
 		{#if noPrice}
 			<div role="status" data-testid="no-price" class="mt-3 flex gap-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm">
@@ -240,7 +244,18 @@
 				</div>
 			</div>
 		{/if}
-		{#if p.status !== 'cancelled' && p.totalMinor > 0 && detail.outstandingMinor <= 0}
+		{#if detail.overpaidMinor > 0}
+			<div role="status" data-testid="overpaid" class="mt-3 flex gap-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm">
+				<JIcon name="alert" class="mt-0.5 size-4 shrink-0 text-warning" />
+				<div class="min-w-0">
+					<p class="font-medium">Paid {money(detail.overpaidMinor)} too much</p>
+					<p class="mt-0.5 text-muted">
+						This booking took more than its {money(p.totalMinor)} total (for example an online payment that landed after the desk took the balance). Refund the
+						difference to the customer.
+					</p>
+				</div>
+			</div>
+		{:else if p.status !== 'cancelled' && p.totalMinor > 0 && detail.outstandingMinor <= 0}
 			<p data-testid="paid-in-full" class="mt-4 text-sm text-muted">Paid in full: nothing left to collect.</p>
 		{:else if p.status !== 'cancelled'}
 			<form method="POST" action={action('pay')} use:enhance={tracked('pay', { reset: true })} class="mt-4 grid grid-cols-2 gap-3">

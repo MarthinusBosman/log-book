@@ -39,6 +39,7 @@ import { DomainError, assertFound } from './errors.ts';
 import { aadAlertTitle, aadStatus, dueStatus, repackIntervalDays, repackStatus, DEFAULT_WARN_DAYS, type AadDueInfo, type DueInfo } from './gear.ts';
 import { grantRole } from './permissions.ts';
 import { membershipStatus, type MembershipState } from './profile.ts';
+import { tandemOutstanding } from './tandems.ts';
 import { addDays, isIsoDate, localDate } from './time.ts';
 
 // ── helpers ─────────────────────────────────────────────────────────────────
@@ -653,12 +654,15 @@ export async function tandemSummary(db: Database, dropzoneId: string, from: stri
 	const extras: Record<string, number> = {};
 	let totalMinor = 0;
 	let paidMinor = 0;
+	let outstandingMinor = 0;
 	let online = 0;
 	for (const p of list) {
 		byStatus[p.status] = (byStatus[p.status] ?? 0) + 1;
 		if (p.status === 'cancelled') continue;
 		totalMinor += p.totalMinor;
 		paidMinor += p.amountPaidMinor;
+		// Per booking: one overpaid booking must not hide another's unpaid balance.
+		outstandingMinor += tandemOutstanding(p);
 		if (p.onlineBooking) online++;
 		for (const e of p.extras ?? []) extras[e] = (extras[e] ?? 0) + 1;
 	}
@@ -681,7 +685,7 @@ export async function tandemSummary(db: Database, dropzoneId: string, from: stri
 		online,
 		totalMinor,
 		paidMinor,
-		outstandingMinor: Math.max(0, totalMinor - paidMinor)
+		outstandingMinor
 	};
 }
 

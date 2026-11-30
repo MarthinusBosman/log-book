@@ -324,6 +324,21 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	});
 	expect(again).toContain('failure');
 	expect(again).toContain('already paid in full');
+	// Taking an add-on off after paying (or an online payment landing after the desk took the
+	// balance) leaves money to give back: the drawer says so instead of "Paid in full".
+	await leeDrawer.getByRole('button', { name: 'Edit details' }).click();
+	await leeDrawer.getByRole('checkbox', { name: /Extra altitude/ }).check();
+	await leeDrawer.getByRole('button', { name: 'Save changes' }).click();
+	await expect(leeDrawer.getByTestId('pay-amount')).toBeVisible();
+	await expect(leeDrawer.getByTestId('overpaid')).toHaveCount(0);
+	await leeDrawer.getByRole('button', { name: 'Mark payment' }).click();
+	await expect(leeDrawer.getByTestId('paid-in-full')).toBeVisible();
+	await leeDrawer.getByRole('button', { name: 'Edit details' }).click();
+	await leeDrawer.getByRole('checkbox', { name: /Extra altitude/ }).uncheck();
+	await leeDrawer.getByRole('button', { name: 'Save changes' }).click();
+	await expect(leeDrawer.getByTestId('overpaid')).toContainText(/Paid R\s*[\d\s,.]+ too much/);
+	await expect(leeDrawer.getByTestId('paid-in-full')).toHaveCount(0);
+	await expect(leeDrawer.getByTestId('pay-amount')).toHaveCount(0);
 	await expect(leeDrawer.getByTestId('no-email-hint')).toHaveCount(0);
 	// Max Mate left email and mobile empty: Resend is off and the drawer says to send the link instead.
 	await page.goto(`/app/tandems?day=${tomorrow}`);
