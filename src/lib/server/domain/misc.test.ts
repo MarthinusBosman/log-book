@@ -11,6 +11,7 @@ import {
 	availabilityForDate,
 	createOnlineBooking,
 	createPassenger,
+	getPassenger,
 	recordTandemPayment,
 	tandemOutstanding
 } from './tandems.ts';
@@ -207,6 +208,13 @@ describe('tandems & online booking', () => {
 		const paid = await recordTandemPayment(db, { passengerId: p.id, amountMinor: tandemOutstanding(p), provider: 'card', by: owner.id });
 		expect(paid.paymentStatus).toBe('paid');
 		expect(tandemOutstanding(paid)).toBe(0);
+		// Paid in full: a second desk payment (stale drawer after an online payment) is refused.
+		await expect(recordTandemPayment(db, { passengerId: p.id, amountMinor: 100, provider: 'cash', by: owner.id })).rejects.toThrow(/already paid in full/);
+		// More than the balance is refused too; the exact balance goes through.
+		const q = await createPassenger(db, dz.id, { name: 'Bea', extras: [] });
+		await expect(recordTandemPayment(db, { passengerId: q.id, amountMinor: q.totalMinor + 1, provider: 'card', by: owner.id })).rejects.toThrow(/more than the R/);
+		expect((await getPassenger(db, q.id))!.amountPaidMinor).toBe(0);
+		expect((await recordTandemPayment(db, { passengerId: q.id, amountMinor: q.totalMinor, provider: 'card', by: owner.id })).paymentStatus).toBe('paid');
 	});
 
 	test('a booking made before the DZ priced tandems is unpaid, not paid, and takes the price once it is set', async () => {

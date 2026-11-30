@@ -310,7 +310,20 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	await page.waitForLoadState('networkidle');
 	await leeDrawer.getByRole('button', { name: 'Mark payment' }).click();
 	await expect(page.locator('[aria-live]').filter({ hasText: 'Tandem payment has been updated' }).first()).toBeVisible();
-	await expect(leeDrawer.getByTestId('pay-amount')).toHaveValue('');
+	// Paid in full: no payment form left to record the balance a second time.
+	await expect(leeDrawer.getByTestId('paid-in-full')).toHaveText('Paid in full: nothing left to collect.');
+	await expect(leeDrawer.getByTestId('pay-amount')).toHaveCount(0);
+	// A stale drawer posting the balance again (e.g. the customer paid online meanwhile) is refused.
+	const again = await page.evaluate(async () => {
+		const id = new URL(location.href).searchParams.get('p');
+		const fd = new FormData();
+		fd.set('amount', '3200');
+		fd.set('method', 'cash');
+		const r = await fetch(`/app/tandems/${id}?/pay`, { method: 'POST', body: fd, headers: { accept: 'application/json', 'x-sveltekit-action': 'true' } });
+		return JSON.stringify(await r.json());
+	});
+	expect(again).toContain('failure');
+	expect(again).toContain('already paid in full');
 	await expect(leeDrawer.getByTestId('no-email-hint')).toHaveCount(0);
 	// Max Mate left email and mobile empty: Resend is off and the drawer says to send the link instead.
 	await page.goto(`/app/tandems?day=${tomorrow}`);

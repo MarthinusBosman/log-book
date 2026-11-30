@@ -240,7 +240,9 @@
 				</div>
 			</div>
 		{/if}
-		{#if p.status !== 'cancelled'}
+		{#if p.status !== 'cancelled' && p.totalMinor > 0 && detail.outstandingMinor <= 0}
+			<p data-testid="paid-in-full" class="mt-4 text-sm text-muted">Paid in full: nothing left to collect.</p>
+		{:else if p.status !== 'cancelled'}
 			<form method="POST" action={action('pay')} use:enhance={tracked('pay', { reset: true })} class="mt-4 grid grid-cols-2 gap-3">
 				<Input
 					label="Amount received"

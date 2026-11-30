@@ -3,7 +3,7 @@ import type { Database } from '../db/index.ts';
 import { bookingSlots, dropzones, loads, payments, slots, tandemPassengers, users, type BookingSlot, type TandemPassenger } from '../db/schema.ts';
 import { newId } from '../auth/token.ts';
 import type { PaymentProvider, PaymentStatus, SlotExtra } from '../../domain/constants.ts';
-import { TANDEM_EXTRAS, normalizeExtras } from '../../domain/constants.ts';
+import { TANDEM_EXTRAS, formatMoney, normalizeExtras } from '../../domain/constants.ts';
 import { DomainError, assertFound } from './errors.ts';
 import { getPriceMap, quoteTandem } from './pricing.ts';
 import { addDays, ageOn, isIsoDate, weekdayIndex } from './time.ts';
@@ -166,6 +166,16 @@ export async function recordTandemPayment(
 ): Promise<TandemPassenger> {
 	if (!Number.isInteger(input.amountMinor) || input.amountMinor <= 0) throw new DomainError('invalid', 'Enter a valid amount');
 	const p = assertFound(await getPassenger(db, input.passengerId), 'Tandem passenger');
+	// Money taken at the desk can't exceed what is owed: a stale drawer (the customer paid online
+	// meanwhile) or a second tap would otherwise record the balance twice. Unpriced bookings
+	// (total 0) still take whatever was collected.
+	if (p.totalMinor > 0 && input.amountMinor > tandemOutstanding(p)) {
+		const owed = tandemOutstanding(p);
+		throw new DomainError(
+			'conflict',
+			owed === 0 ? 'Nothing to collect: this booking is already paid in full.' : `That's more than the ${formatMoney(owed, p.currency)} outstanding.`
+		);
+	}
 	const now = input.now ?? Date.now();
 	const paid = p.amountPaidMinor + input.amountMinor;
 	const deposit = input.isDeposit ? p.depositMinor + input.amountMinor : p.depositMinor;
