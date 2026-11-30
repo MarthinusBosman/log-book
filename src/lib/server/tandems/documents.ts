@@ -302,8 +302,8 @@ export async function tandemPdf(db: Database, storage: Storage, passengerId: str
 }
 
 /**
- * PDFs are no longer stored (rendered on demand). This drops a legacy stored PDF of a booking
- * ("Regenerate PDF" now just guarantees the next download is freshly rendered).
+ * PDFs are no longer stored (rendered on demand; downloads never read a stored file). This drops a
+ * legacy stored PDF of a booking when it is signed again (housekeeping sweeps the rest).
  */
 export async function dropStoredTandemPdf(db: Database, storage: Storage, passengerId: string): Promise<void> {
 	const p = assertFound(await getPassenger(db, passengerId), 'Tandem booking');

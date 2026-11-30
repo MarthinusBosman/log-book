@@ -13,8 +13,6 @@ import {
 } from '#lib/server/domain/tandems.ts';
 import { addTandemGroup, removeSlot } from '#lib/server/domain/loads.ts';
 import { DomainError, isDomainError } from '#lib/server/domain/errors.ts';
-import { getStorage } from '#lib/server/storage/index.ts';
-import { dropStoredTandemPdf } from '#lib/server/tandems/documents.ts';
 import { confirmationRecipient, failFrom, moneyToMinor, publicOrigin, sendConfirmationEmail, staffContext, str, type StaffContext } from '#lib/server/tandems/http.ts';
 import { parsePassengerForm } from '#lib/server/tandems/forms.ts';
 import { passengerDetail, tandemExtrasOffer, tandemLimits } from '#lib/server/tandems/detail.ts';
@@ -174,15 +172,5 @@ export const actions: Actions = {
 			return fail(502, { message: 'The email couldn’t be sent right now. Try again in a minute.' });
 		}
 		return { ok: true, message: to.guardian ? `Confirmation sent to the guardian, ${to.to}` : `Confirmation sent to ${to.to}` };
-	},
-
-	regenerate: async (event) => {
-		const { id } = await ctx(event);
-		try {
-			await dropStoredTandemPdf(event.locals.db, await getStorage(), id);
-			return { ok: true, message: 'Tandem PDF regenerated successfully' };
-		} catch (e) {
-			return failFrom(e);
-		}
 	}
 };

@@ -750,6 +750,8 @@ test.describe('South African dropzone', () => {
 		await expect(detail.getByText('No price', { exact: true }).first()).toBeVisible();
 		await expect(detail.getByText('Paid', { exact: true })).toHaveCount(0);
 		await expect(page.getByTestId('no-price')).toContainText('no Tandem jump price yet');
+		// PDFs render on demand: no dead "Regenerate PDF" button next to the indemnity.
+		await expect(detail.getByRole('button', { name: 'Regenerate PDF' })).toHaveCount(0);
 
 		// Once the DZ prices a tandem the note goes and the booking page quotes it.
 		await page.goto('/app/pricelist');

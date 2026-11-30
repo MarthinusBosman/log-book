@@ -274,9 +274,6 @@
 				<Button size="sm" variant="secondary" href="{regLink}#indemnity" target="_blank" rel="noopener">Open signing page</Button>
 			</div>
 		{/if}
-		<form method="POST" action={action('regenerate')} use:enhance={tracked('regen')} class="mt-3">
-			<Button size="sm" variant="ghost" type="submit" loading={busy === 'regen'}>Regenerate PDF</Button>
-		</form>
 	</section>
 
 	<!-- people -->
