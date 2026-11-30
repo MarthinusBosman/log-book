@@ -4,6 +4,7 @@ import { bookingSlots, dropzones, loads, payments, slots, tandemPassengers, user
 import { newId } from '../auth/token.ts';
 import type { PaymentProvider, PaymentStatus, SlotExtra } from '../../domain/constants.ts';
 import { TANDEM_EXTRAS, formatMoney, normalizeExtras } from '../../domain/constants.ts';
+import { runAtomic, type Statement } from './atomic.ts';
 import { DomainError, assertFound } from './errors.ts';
 import { getPriceMap, quoteTandem } from './pricing.ts';
 import { addDays, ageOn, isIsoDate, weekdayIndex } from './time.ts';
@@ -179,7 +180,8 @@ export async function recordTandemPayment(
 	const now = input.now ?? Date.now();
 	const paid = p.amountPaidMinor + input.amountMinor;
 	const deposit = input.isDeposit ? p.depositMinor + input.amountMinor : p.depositMinor;
-	await db.insert(payments).values({
+	const statements: Statement[] = [];
+	statements.push(db.insert(payments).values({
 		id: newId(),
 		dropzoneId: p.dropzoneId,
 		tandemPassengerId: p.id,
@@ -192,9 +194,9 @@ export async function recordTandemPayment(
 		createdBy: input.by ?? null,
 		createdAt: new Date(now),
 		completedAt: new Date(now)
-	});
-	return (
-		await db
+	}));
+	statements.push(
+		db
 			.update(tandemPassengers)
 			.set({
 				amountPaidMinor: paid,
@@ -204,8 +206,29 @@ export async function recordTandemPayment(
 				paymentStatus: paymentStatusFor(p.totalMinor, paid, deposit)
 			})
 			.where(eq(tandemPassengers.id, p.id))
-			.returning()
-	)[0];
+	);
+	const slotPaid = tandemSlotPaidStatement(db, { id: p.id, totalMinor: p.totalMinor, amountPaidMinor: paid }, input.provider, now);
+	if (slotPaid) statements.push(slotPaid);
+	await runAtomic(db, statements);
+	return assertFound(await getPassenger(db, p.id), 'Tandem passenger');
+}
+
+/**
+ * The passenger's manifest slot carries the booking's balance (price − deposit). Once the booking
+ * is paid in full, mark that slot paid too, so the board, the load's money line and the jump
+ * report don't show money as outstanding that the desk already took on the booking.
+ */
+export function tandemSlotPaidStatement(
+	db: Database,
+	p: Pick<TandemPassenger, 'id' | 'totalMinor' | 'amountPaidMinor'>,
+	provider: PaymentProvider,
+	now: number
+): Statement | null {
+	if (p.totalMinor <= 0 || p.amountPaidMinor < p.totalMinor) return null;
+	return db
+		.update(slots)
+		.set({ paid: true, paidAt: new Date(now), paidVia: provider })
+		.where(and(eq(slots.tandemPassengerId, p.id), isNull(slots.staffRole), eq(slots.paid, false)));
 }
 
 /** Outstanding = total − amount paid (deposit counts as paid). */

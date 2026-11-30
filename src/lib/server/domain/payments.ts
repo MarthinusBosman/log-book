@@ -1,12 +1,13 @@
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import type { Database } from '../db/index.ts';
-import { dropzones, loads, payments, slots, users, type Payment } from '../db/schema.ts';
+import { dropzones, loads, payments, slots, tandemPassengers, users, type Payment } from '../db/schema.ts';
 import { newId } from '../auth/token.ts';
 import { formatMoney, type PaymentProvider } from '../../domain/constants.ts';
 import { runAtomic, type Statement } from './atomic.ts';
 import { DomainError, assertFound } from './errors.ts';
 import { notify } from './notifications.ts';
 import { getOrCreateAccount, releaseHoldStatements, topUp } from './wallet.ts';
+import { paymentStatusFor } from './tandems.ts';
 
 /** Unpaid slots of a user at a DZ (Jumper Account "Unpaid" tab), with load info. */
 export async function unpaidSlots(db: Database, userId: string, dropzoneId: string) {
@@ -87,6 +88,21 @@ export async function markSlotsPaid(
 		completedAt: new Date(now)
 	};
 	statements.push(db.insert(payments).values(payment));
+	// A tandem passenger's slot is the booking's balance: credit the booking too, so the tandem
+	// drawer doesn't still ask for the money the desk just took on the manifest.
+	const paxSlots = list.filter((s) => s.tandemPassengerId && !s.staffRole);
+	if (paxSlots.length) {
+		const pax = await db.select().from(tandemPassengers).where(inArray(tandemPassengers.id, paxSlots.map((s) => s.tandemPassengerId!)));
+		for (const tp of pax) {
+			const paid = tp.amountPaidMinor + paxSlots.filter((s) => s.tandemPassengerId === tp.id).reduce((a, s) => a + s.totalMinor, 0);
+			statements.push(
+				db
+					.update(tandemPassengers)
+					.set({ amountPaidMinor: paid, paymentMethod: input.provider, paidAt: new Date(now), paymentStatus: paymentStatusFor(tp.totalMinor, paid, tp.depositMinor) })
+					.where(eq(tandemPassengers.id, tp.id))
+			);
+		}
+	}
 	statements.push(
 		db
 			.update(slots)

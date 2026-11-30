@@ -23,8 +23,10 @@ import {
 	JUMP_TYPE_LABELS,
 	SLOT_STAFF_ROLE_LABELS,
 	normalizeExtras,
+	PAYMENT_PROVIDERS,
 	type JumpType,
 	type LoadStatus,
+	type PaymentProvider,
 	type SlotExtra,
 	type SlotStaffRole
 } from '../../domain/constants.ts';
@@ -782,6 +784,14 @@ export async function addTandemGroup(
 	}
 	const created = await addSlots(db, input.loadId, list, opts);
 	await db.update(tandemPassengers).set({ manifested: true, status: 'manifested' }).where(eq(tandemPassengers.id, p.id));
+	// Booking already paid in full (e.g. online): the passenger's slot owes nothing more.
+	const pax = created.find((s) => s.tandemPassengerId === p.id && !s.staffRole);
+	if (pax && pax.totalMinor > 0 && p.totalMinor > 0 && p.amountPaidMinor >= p.totalMinor) {
+		const paidAt = new Date(opts.now ?? Date.now());
+		const paidVia: PaymentProvider = PAYMENT_PROVIDERS.find((x) => x === p.paymentMethod) ?? 'manual';
+		await db.update(slots).set({ paid: true, paidAt, paidVia }).where(eq(slots.id, pax.id));
+		Object.assign(pax, { paid: true, paidAt, paidVia });
+	}
 	return created;
 }
 

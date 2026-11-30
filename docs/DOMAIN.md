@@ -119,7 +119,7 @@ Optional trailing args (`now`, `opts`) are left out below.
   - `SlotInput = {userId? | displayName, weightKg?, jumpType, extras?, staffRole?, isLoadMaster?, groupId?, teamId?, teamName?, tandemPassengerId?, baseOverrideMinor?, depositMinor?, note?, colour?}`.
   - `opts = {by?, now?, allowExpired?, selfManifest?, skipWallet?}`.
 - `joinLoad(db, {loadId, userId, jumpType, extras?})` (self-manifest; the load must be open), `leaveLoad(db, loadId, userId)`.
-- `addTandemGroup(db, {loadId, passengerId, instructorUserId, videographerUserId?})` creates 2–3 slots that share a `groupId`.
+- `addTandemGroup(db, {loadId, passengerId, instructorUserId, videographerUserId?})` creates 2–3 slots that share a `groupId`. The passenger slot's price is the booking's balance (price − deposit); slot and booking stay in step on payment: the slot is created paid when the booking is already paid in full, `recordTandemPayment` / online confirmation mark it paid once the booking reaches its total (`tandemSlotPaidStatement`), and `markSlotsPaid` on it credits the booking.
 - `updateSlot(db, slotId, patch)` reprices and re-holds; it rolls back on `insufficient_funds`. A paid slot is never repriced (its total and breakdown stay what was paid, even if the price list or its staff role changes later). `removeSlot(db, slotId, {withGroup?})`, `moveSlot(db, slotId, toLoadId, {withGroup?})`.
 
 ### checkins.ts
@@ -173,7 +173,7 @@ Online payments through the dropzone's own provider account (docs/PAYMENTS.md): 
 
 ### payments.ts
 `unpaidSlots` / `paidSlots(db, userId, dzId)` (Jumper Account tabs), `outstandingByJumper(db, dzId, day)` (Jump Payments › Sporties),
-`markSlotsPaid(db, {dropzoneId, slotIds, provider: cash|card|eft|manual|stripe|payfast, by})` releases wallet holds and records a `payments` row,
+`markSlotsPaid(db, {dropzoneId, slotIds, provider: cash|card|eft|manual|stripe|payfast, by})` releases wallet holds and records a `payments` row (a tandem passenger's slot also credits its booking's `amountPaidMinor`),
 `sendPaymentReminder` (`payment_notice`). Staff pay per day lives in the jump report (`buildReport` perStaff, incl. pilot loads).
 Wallet top-up requests: `requestTopUp`, `listTopUpRequests`, `cancelTopUpRequest` (jumper), `listPendingTopUpsForDropzone` (staff dashboard "Top-ups to collect"),
 `settleTopUpRequest(db, {paymentId, dropzoneId, userId, by, outcome: paid|declined, provider: cash|card|eft|manual})` (jumper page; pay-at-manifest requests only; the jumper gets `topup_paid` / `topup_declined` linking to that DZ's wallet),

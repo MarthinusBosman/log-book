@@ -15,7 +15,7 @@ import type { PaymentProvider } from '../../domain/constants.ts';
 import { runAtomic, type Statement } from './atomic.ts';
 import { DomainError, assertFound } from './errors.ts';
 import { completeTopUpRequest, requestTopUp } from './payments.ts';
-import { paymentStatusFor } from './tandems.ts';
+import { paymentStatusFor, tandemSlotPaidStatement } from './tandems.ts';
 
 export type OnlinePurpose = 'wallet_topup' | 'tandem' | 'tandem_deposit';
 
@@ -189,6 +189,8 @@ export async function confirmOnlinePayment(db: Database, input: ConfirmInput): P
 					.set({ amountPaidMinor: paid, depositMinor: deposit, paymentMethod: input.provider, paidAt: new Date(now), paymentStatus: paymentStatusFor(tp.totalMinor, paid, deposit) })
 					.where(eq(tandemPassengers.id, tp.id))
 			);
+			const slotPaid = tandemSlotPaidStatement(db, { id: tp.id, totalMinor: tp.totalMinor, amountPaidMinor: paid }, input.provider, now);
+			if (slotPaid) statements.push(slotPaid);
 		}
 		statements.push(
 			db

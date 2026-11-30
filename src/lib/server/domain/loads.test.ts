@@ -30,7 +30,8 @@ import {
 } from './loads.ts';
 import { createAircraft } from './dropzone-admin.ts';
 import { checkIn } from './checkins.ts';
-import { createPassenger } from './tandems.ts';
+import { createPassenger, getPassenger, recordTandemPayment } from './tandems.ts';
+import { markSlotsPaid } from './payments.ts';
 import { getAccount } from './wallet.ts';
 import { DAY, NOW, TEST_PRICES as P, freshDb, makeDropzone, makeMember, makeUser } from './testing.ts';
 
@@ -239,6 +240,35 @@ describe('manifest rules', () => {
 		expect(after).toMatchObject({ manifested: true, status: 'manifested' });
 		const again = await addTandemGroup(db, { loadId: load.id, passengerId: pax.id, instructorUserId: ti.id }).catch((e) => e);
 		expect(isDomainError(again, 'already_on_load')).toBe(true);
+	});
+
+	test('a tandem slot and its booking agree on payment, whichever side takes the money', async () => {
+		const { dz, owner } = await makeDropzone(db);
+		const tis = [await makeMember(db, dz.id, ['tandem_instructor']), await makeMember(db, dz.id, ['tandem_instructor']), await makeMember(db, dz.id, ['tandem_instructor'])];
+		const ti = tis[0];
+		const [load] = await createLoads(db, { dropzoneId: dz.id, day: DAY, capacity: 9, now: NOW });
+		const slotOf = async (paxId: string) => (await db.select().from(slots).where(and(eq(slots.tandemPassengerId, paxId), eq(slots.jumpType, 'tandem')))).find((s) => !s.staffRole)!;
+		const deposit = P.tandem_deposit!;
+		// 1. Paid in full online before manifest: the slot is created paid.
+		const prepaid = await createPassenger(db, dz.id, { name: 'Prepaid', weightKg: 70, depositMinor: deposit, jumpDate: DAY }, { now: NOW });
+		await recordTandemPayment(db, { passengerId: prepaid.id, amountMinor: prepaid.totalMinor - deposit, provider: 'card', by: owner.id, now: NOW });
+		await addTandemGroup(db, { loadId: load.id, passengerId: prepaid.id, instructorUserId: ti.id }, { now: NOW });
+		expect(await slotOf(prepaid.id)).toMatchObject({ paid: true, paidVia: 'card' });
+		// 2. Desk takes the balance on the booking after manifest: the slot follows.
+		const desk = await createPassenger(db, dz.id, { name: 'Desk', weightKg: 70, depositMinor: deposit, jumpDate: DAY }, { now: NOW });
+		await addTandemGroup(db, { loadId: load.id, passengerId: desk.id, instructorUserId: tis[1].id }, { now: NOW });
+		expect((await slotOf(desk.id)).paid).toBe(false);
+		await recordTandemPayment(db, { passengerId: desk.id, amountMinor: 1000, provider: 'cash', by: owner.id, now: NOW });
+		expect((await slotOf(desk.id)).paid).toBe(false); // part payment: still owes
+		await recordTandemPayment(db, { passengerId: desk.id, amountMinor: desk.totalMinor - deposit - 1000, provider: 'cash', by: owner.id, now: NOW });
+		expect(await slotOf(desk.id)).toMatchObject({ paid: true, paidVia: 'cash' });
+		// 3. Desk marks the slot paid on the manifest: the booking is credited, so nobody collects twice.
+		const board = await createPassenger(db, dz.id, { name: 'Board', weightKg: 70, depositMinor: deposit, jumpDate: DAY }, { now: NOW });
+		await addTandemGroup(db, { loadId: load.id, passengerId: board.id, instructorUserId: tis[2].id }, { now: NOW });
+		const s = await slotOf(board.id);
+		await markSlotsPaid(db, { dropzoneId: dz.id, slotIds: [s.id], provider: 'eft', by: owner.id, now: NOW });
+		expect(await getPassenger(db, board.id)).toMatchObject({ amountPaidMinor: board.totalMinor, paymentStatus: 'paid', paymentMethod: 'eft' });
+		await expect(recordTandemPayment(db, { passengerId: board.id, amountMinor: 100, provider: 'cash', by: owner.id, now: NOW })).rejects.toThrow(/already paid in full/);
 	});
 
 	test('move slot checks the target load and notifies', async () => {
