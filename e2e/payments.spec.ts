@@ -220,11 +220,24 @@ test('payments: connect providers → tandem deposit via PayFast ITN → wallet 
 	await expect(page.getByTestId('payment-notice')).toHaveCount(0);
 	await expect(page.getByTestId('group-total')).toContainText(/5[\s ]?400/);
 
-	// The whole group's balance: the total line turns into "Paid in full".
+	// The whole group's balance, paid from another tab: the total line turns into "Paid in full".
+	await page.waitForLoadState('networkidle');
+	const other = await page.context().newPage();
+	await other.goto(bookingUrl.href);
+	await other.getByTestId('pay-with-paystack').click();
+	await expect(other.getByTestId('mock-amount')).toContainText('5400.00');
+	await other.getByTestId('mock-pay').click();
+	await expect(other.getByTestId('payment-notice')).toContainText('for 2 jumpers');
+	await expect(other.getByTestId('group-total')).toContainText('Paid in full');
+	await expect(other.getByTestId('pay-online')).toHaveCount(0);
+	await other.close();
+	// This tab's form is stale: the refusal keeps the group view (?g=, "Whole group") instead of
+	// following the bare `?/pay` URL to a lead-only page.
 	await page.getByTestId('pay-with-paystack').click();
-	await expect(page.getByTestId('mock-amount')).toContainText('5400.00');
-	await page.getByTestId('mock-pay').click();
-	await expect(page.getByTestId('payment-notice')).toContainText('for 2 jumpers');
+	await expect(page.getByText('Nothing left to pay').first()).toBeVisible();
+	await expect(page).toHaveURL(/[?&]g=/);
+	await expect(page.getByTestId('who-group')).toBeVisible();
+	await page.reload();
 	await expect(page.getByTestId('group-total')).toContainText('Paid in full');
 	await expect(page.getByTestId('pay-online')).toHaveCount(0);
 

@@ -195,7 +195,8 @@
 							paying = null;
 							toast.error(String((result.data as { message?: string })?.message ?? 'Payment could not start'));
 						}
-						await update({ reset: false });
+						// navigate: false — `?/pay` has no `?g=`; following it would drop the group view on a failure
+						await update({ reset: false, navigate: false });
 					};
 				}}
 			>

@@ -228,7 +228,8 @@
 			return async ({ result, update }) => {
 				busy = false;
 				if (result.type === 'failure') toast.error(String((result.data as { message?: string })?.message ?? 'Booking failed'));
-				await update({ reset: false });
+				// navigate: false — keep `?date=` and the scroll position when a booking is refused
+				await update({ reset: false, navigate: false });
 			};
 		}}
 		class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]"
