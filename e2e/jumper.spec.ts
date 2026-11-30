@@ -603,6 +603,9 @@ test('sign-off: a licensed jumper signs with a drawn signature; a second signer 
 	await page.goto('/app/logbook');
 	await expect(page.getByTestId('breakdown-scope')).toHaveText('Covers the 1 jump logged here, not all 120.');
 	await expect(page.getByText('1 logged jump', { exact: true })).toBeVisible();
+	// The sign-off tile reads as "x of logged", not an ambiguous "0 / 0"
+	await expect(page.getByText('0 of 1', { exact: true })).toBeVisible();
+	await expect(page.getByText('0 signed · 0 verified', { exact: true })).toBeVisible();
 	// The dashboard's Freefall tile words it the same way (it said a bare "1 logged")
 	await page.goto('/app');
 	await expect(page.getByTestId('jumper-dashboard').getByText('1 logged jump', { exact: true })).toBeVisible();
@@ -663,6 +666,9 @@ test('sign-off: a licensed jumper signs with a drawn signature; a second signer 
 	const src = (await img.getAttribute('src'))!;
 	expect((await a.request.get(src)).status()).toBe(200);
 	expect((await b.request.get(src)).status()).toBe(404);
+	await page.goto('/app/logbook');
+	await expect(page.getByText('1 of 1', { exact: true })).toBeVisible();
+	await expect(page.getByText('1 signed · 0 verified', { exact: true })).toBeVisible();
 	await ctxA.close();
 	await ctxB.close();
 });

@@ -6,7 +6,7 @@
 	import JIcon from '#lib/components/jumper/JIcon.svelte';
 	import BarList from '#lib/components/jumper/BarList.svelte';
 	import JumpCard from '#lib/components/jumper/JumpCard.svelte';
-	import { exportQuery, fmtDate, fmtFreefall, fmtNumber, loggedScope } from '#lib/components/jumper/format.ts';
+	import { exportQuery, fmtFreefall, fmtNumber, loggedScope } from '#lib/components/jumper/format.ts';
 	import { openInPlace, viewParamsHref } from '#lib/components/staffadmin/open-dialog.ts';
 	import { readChoice } from '#lib/components/staffadmin/list-view.ts';
 	import { syncViewToUrl } from '#lib/components/staffadmin/url-sync.svelte.ts';
@@ -56,7 +56,11 @@
 	<StatTile label="Total jumps" value={fmtNumber(data.totals.totalJumps)} hint={data.totals.logged !== data.totals.totalJumps ? `${data.totals.logged} logged here` : undefined} />
 	<StatTile label="Freefall" value={fmtFreefall(data.totals.totalFreefallSeconds)} hint={scope?.short ?? 'total time'} />
 	<StatTile label="Last 30 days" value={data.totals.last30Days} hint="{data.totals.last12Months} in 12 months" />
-	<StatTile label="Signed / verified" value="{data.totals.signed} / {data.totals.verified}" hint={data.totals.lastJumpDate ? `Last jump ${fmtDate(data.totals.lastJumpDate)}` : 'No jumps yet'} />
+	<StatTile
+		label="Signed off"
+		value={data.totals.logged ? `${data.totals.signedOff} of ${data.totals.logged}` : 0}
+		hint={data.totals.logged ? `${data.totals.signed} signed · ${data.totals.verified} verified` : 'No jumps yet'}
+	/>
 </div>
 
 {#if data.totals.logged > 0}

@@ -396,6 +396,8 @@ export type LogbookTotals = {
 	totalFreefallSeconds: number;
 	signed: number;
 	verified: number;
+	/** Jumps with any sign-off: signed by a jumper/instructor or verified by the DZ (counted once). */
+	signedOff: number;
 	lastJumpDate: string | null;
 	last30Days: number;
 	last12Months: number;
@@ -411,6 +413,7 @@ export async function logbookTotals(db: Database, userId: string, today: string)
 			ff: sql<number | null>`sum(${logbookJumps.freefallSeconds})`,
 			signed: sql<number>`sum(case when ${logbookJumps.signedAt} is not null then 1 else 0 end)`,
 			verified: sql<number>`sum(case when ${logbookJumps.verified} then 1 else 0 end)`,
+			signedOff: sql<number>`sum(case when ${logbookJumps.signedAt} is not null or ${logbookJumps.verified} then 1 else 0 end)`,
 			last: sql<string | null>`max(${logbookJumps.jumpDate})`,
 			l30: sql<number>`sum(case when ${logbookJumps.jumpDate} > ${d30} then 1 else 0 end)`,
 			l365: sql<number>`sum(case when ${logbookJumps.jumpDate} > ${d365} then 1 else 0 end)`,
@@ -426,6 +429,7 @@ export async function logbookTotals(db: Database, userId: string, today: string)
 		totalFreefallSeconds: Number(r?.ff ?? 0),
 		signed: Number(r?.signed ?? 0),
 		verified: Number(r?.verified ?? 0),
+		signedOff: Number(r?.signedOff ?? 0),
 		lastJumpDate: r?.last ?? null,
 		last30Days: Number(r?.l30 ?? 0),
 		last12Months: Number(r?.l365 ?? 0)

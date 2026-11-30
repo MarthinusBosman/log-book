@@ -216,10 +216,24 @@ describe('totals & import', () => {
 			totalFreefallSeconds: 110,
 			signed: 1,
 			verified: 0,
+			signedOff: 1,
 			lastJumpDate: '2026-11-10',
 			last30Days: 1,
 			last12Months: 1
 		});
+	});
+
+	test('signedOff counts a jump once when it is both signed and DZ verified', async () => {
+		const u = await makeUser(db);
+		const signer = await makeUser(db, { licence: 'D-1' });
+		const both = await addJump(db, u.id, { jumpDate: '2026-11-01' });
+		const verifiedOnly = await addJump(db, u.id, { jumpDate: '2026-11-02' });
+		await addJump(db, u.id, { jumpDate: '2026-11-03' });
+		await db.update(logbookJumps).set({ verified: true }).where(eq(logbookJumps.id, both.id));
+		await db.update(logbookJumps).set({ verified: true }).where(eq(logbookJumps.id, verifiedOnly.id));
+		await signJump(db, { jumpId: both.id, signerUserId: signer.id });
+		const t = await logbookTotals(db, u.id, DAY);
+		expect(t).toMatchObject({ logged: 3, signed: 1, verified: 2, signedOff: 2 });
 	});
 
 	test('import is idempotent on sourceRef', async () => {
