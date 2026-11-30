@@ -336,7 +336,7 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	await leeDrawer.getByRole('button', { name: 'Edit details' }).click();
 	await leeDrawer.getByRole('checkbox', { name: /Extra altitude/ }).uncheck();
 	await leeDrawer.getByRole('button', { name: 'Save changes' }).click();
-	await expect(leeDrawer.getByTestId('overpaid')).toContainText(/Paid R\s*[\d\s,.]+ too much/);
+	await expect(leeDrawer.getByTestId('overpaid')).toContainText(/Paid \D*400[,.]00 too much/);
 	await expect(leeDrawer.getByTestId('paid-in-full')).toHaveCount(0);
 	await expect(leeDrawer.getByTestId('pay-amount')).toHaveCount(0);
 	await expect(leeDrawer.getByTestId('no-email-hint')).toHaveCount(0);
