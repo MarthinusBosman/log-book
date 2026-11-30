@@ -212,16 +212,20 @@
 								<Badge tone={STAGE_TONES[stage]} dot>{STAGE_LABELS[stage]}</Badge>
 								{#if p.checkoutOpen}
 									<span data-testid="row-checkout-open" title="The customer started an online payment that isn't confirmed yet"><Badge tone="warning">Paying online</Badge></span>
+								{:else if p.overpaidMinor > 0}
+									<span data-testid="row-overpaid" title="Paid {money(p.overpaidMinor)} more than the booking total: refund the difference"
+										><Badge tone="warning">Overpaid</Badge></span
+									>
 								{:else if !noPrice}
 									<Badge tone={PAYMENT_TONES[p.paymentStatus]} class="hidden sm:inline-flex">{PAYMENT_LABELS[p.paymentStatus]}</Badge>
 								{/if}
 							</span>
 							<span
-								class="hidden w-24 text-right text-sm tabular-nums sm:block {due > 0 || noPrice ? 'text-warning' : 'text-muted'}"
+								class="hidden w-24 text-right text-sm tabular-nums sm:block {due > 0 || noPrice || p.overpaidMinor > 0 ? 'text-warning' : 'text-muted'}"
 								data-testid={noPrice ? 'row-no-price' : undefined}
 								title={noPrice ? 'Booked before a tandem price was set: open it to add the price' : undefined}
 							>
-								{noPrice ? 'No price' : due > 0 ? money(due) : 'Paid'}
+								{noPrice ? 'No price' : p.overpaidMinor > 0 ? `Refund ${money(p.overpaidMinor)}` : due > 0 ? money(due) : 'Paid'}
 							</span>
 						</a>
 					</li>

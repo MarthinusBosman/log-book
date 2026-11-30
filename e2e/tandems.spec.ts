@@ -340,8 +340,11 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	await expect(leeDrawer.getByTestId('paid-in-full')).toHaveCount(0);
 	await expect(leeDrawer.getByTestId('pay-amount')).toHaveCount(0);
 	await expect(leeDrawer.getByTestId('no-email-hint')).toHaveCount(0);
-	// Max Mate left email and mobile empty: Resend is off and the drawer says to send the link instead.
+	// The list flags the booking too (on phones as well), so staff spot refunds without opening each one.
 	await page.goto(`/app/tandems?day=${tomorrow}`);
+	await expect(page.getByTestId('tandem-row').filter({ hasText: 'Lee Lead' }).getByTestId('row-overpaid')).toBeVisible();
+	await expect(page.getByTestId('tandem-row').filter({ hasText: 'Max Mate' }).getByTestId('row-overpaid')).toHaveCount(0);
+	// Max Mate left email and mobile empty: Resend is off and the drawer says to send the link instead.
 	await page.getByTestId('tandem-row').filter({ hasText: 'Max Mate' }).click();
 	const maxDrawer = page.locator('dialog[open]');
 	await expect(maxDrawer.getByRole('button', { name: 'Resend confirmation' })).toBeDisabled();

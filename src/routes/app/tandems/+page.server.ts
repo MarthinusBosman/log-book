@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { createPassenger, countByDay, listPassengers } from '#lib/server/domain/tandems.ts';
+import { createPassenger, countByDay, listPassengers, tandemOverpaid } from '#lib/server/domain/tandems.ts';
 import { addDays, isIsoDate, localDate, weekdayIndex } from '#lib/server/domain/time.ts';
 import { DomainError } from '#lib/server/domain/errors.ts';
 import { passengersWithPendingCheckout } from '#lib/server/domain/online-payments.ts';
@@ -51,7 +51,7 @@ export const load: PageServerLoad = async (event) => {
 			const d = addDays(stripFrom, i);
 			return { date: d, count: counts[d] ?? 0 };
 		}),
-		passengers: rows.map((p) => ({ ...p, checkoutOpen: checkout.has(p.id) })),
+		passengers: rows.map((p) => ({ ...p, checkoutOpen: checkout.has(p.id), overpaidMinor: tandemOverpaid(p) })),
 		offer,
 		limits: tandemLimits(dz),
 		detail
