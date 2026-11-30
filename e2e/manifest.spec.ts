@@ -84,6 +84,17 @@ test('manifest: load lifecycle, slots, display and dashboard', async ({ page }) 
 	await expect(page.getByText('1 slot marked paid')).toBeVisible();
 	await expect(page.getByTestId('paid-total')).toContainText('450');
 	await expect(page.getByTestId('outstanding-total')).toHaveCount(0);
+	// a stale page posting the same slot again gets told nothing was charged, not "0 slots marked paid"
+	const veraId = await page.getByRole('checkbox', { name: 'Select Vera Visitor' }).getAttribute('value');
+	const again = await page.evaluate(async (id) => {
+		const fd = new FormData();
+		fd.set('slotId', id!);
+		fd.set('provider', 'cash');
+		const r = await fetch(`${location.pathname}?/markPaid`, { method: 'POST', body: fd, headers: { accept: 'application/json', 'x-sveltekit-action': 'true' } });
+		return JSON.stringify(await r.json());
+	}, veraId);
+	expect(again).toContain('failure');
+	expect(again).toContain('already paid or free');
 
 	// Overweight is rejected with a friendly message
 	await page.getByLabel('Jumper name').fill('Heavy Harry');

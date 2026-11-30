@@ -244,7 +244,9 @@ export const loadActions = {
 				provider: provider as 'cash' | 'card' | 'eft' | 'manual',
 				by: ev.locals.user!.id
 			});
-			return { ok: true, action: 'markPaid', paid: p?.slotIds.length ?? 0 };
+			// a stale page (someone else just took the money) or only free slots: say so instead of "0 slots marked paid"
+			if (!p) throw new DomainError('conflict', ids.length === 1 ? 'Nothing to charge: that slot is already paid or free.' : 'Nothing to charge: those slots are already paid or free.');
+			return { ok: true, action: 'markPaid', paid: p.slotIds.length };
 		});
 	}
 };
