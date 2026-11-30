@@ -1,7 +1,7 @@
 <script lang="ts">
 	import NoJsOutcome from '#lib/components/staffadmin/NoJsOutcome.svelte';
 	import { revealCurrent } from '#lib/components/staffadmin/list-view.ts';
-	import { Badge, Button, EmptyState, Icon, cn } from '#lib/ui/index.ts';
+	import { Badge, Button, EmptyState, Icon, cn, compactGet } from '#lib/ui/index.ts';
 	import FormBuilder from '#lib/components/waivers/FormBuilder.svelte';
 	import type { PageProps } from './$types';
 
@@ -62,7 +62,7 @@
 			/>
 		{/key}
 	{:else if data.tab === 'signed'}
-		<form method="GET" class="flex flex-col gap-2 sm:flex-row" data-sveltekit-keepfocus>
+		<form method="GET" class="flex flex-col gap-2 sm:flex-row" data-sveltekit-keepfocus use:compactGet>
 			<input type="hidden" name="tab" value="signed" />
 			<input
 				type="search"
@@ -117,7 +117,7 @@
 		{/if}
 	{:else}
 		<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-			<form method="GET" class="flex-1" data-sveltekit-keepfocus>
+			<form method="GET" class="flex-1" data-sveltekit-keepfocus use:compactGet>
 				<input type="hidden" name="tab" value="jumpers" />
 				<input
 					type="search"

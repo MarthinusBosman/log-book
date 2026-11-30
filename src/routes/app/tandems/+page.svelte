@@ -4,7 +4,7 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { Badge, Button, Dialog, EmptyState, Icon, toast, cn } from '#lib/ui/index.ts';
+	import { Badge, Button, Dialog, EmptyState, Icon, toast, cn, compactGet } from '#lib/ui/index.ts';
 	import { SLOT_EXTRA_LABELS, formatMoney } from '#lib/domain/constants.ts';
 	import PassengerDetail from '#lib/components/tandems/PassengerDetail.svelte';
 	import PassengerFields from '#lib/components/tandems/PassengerFields.svelte';
@@ -92,7 +92,7 @@
 
 <!-- search + date -->
 <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-	<form method="GET" class="relative flex-1" data-sveltekit-keepfocus>
+	<form method="GET" class="relative flex-1" data-sveltekit-keepfocus use:compactGet>
 		<input type="hidden" name="day" value={data.day} />
 		<Icon name="users" class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-subtle" />
 		<input

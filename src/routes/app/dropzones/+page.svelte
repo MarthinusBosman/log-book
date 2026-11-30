@@ -2,7 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { Badge, Button, EmptyState, cn, toast } from '#lib/ui/index.ts';
+	import { Badge, Button, EmptyState, cn, compactGet, toast } from '#lib/ui/index.ts';
 	import PageHeader from '#lib/components/jumper/PageHeader.svelte';
 	import JIcon from '#lib/components/jumper/JIcon.svelte';
 	import { openToday } from '#lib/components/jumper/hours.ts';
@@ -46,7 +46,7 @@
 
 <PageHeader title="Dropzones" icon="globe" description="Find a dropzone, follow your favourites and check in." />
 
-<form method="GET" class="mb-6 flex flex-col gap-2 sm:flex-row" data-sveltekit-keepfocus data-sveltekit-reset="false">
+<form method="GET" class="mb-6 flex flex-col gap-2 sm:flex-row" data-sveltekit-keepfocus data-sveltekit-reset="false" use:compactGet>
 	<label class="relative flex-1">
 		<span class="sr-only">Search</span>
 		<JIcon name="search" class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-subtle" />

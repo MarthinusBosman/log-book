@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import { Avatar, Badge, Button, Card, ConfirmAction, EmptyState, Icon, Input, Select, cn, toast } from '#lib/ui/index.ts';
+	import { Avatar, Badge, Button, Card, ConfirmAction, EmptyState, Icon, Input, Select, cn, compactGet, toast } from '#lib/ui/index.ts';
 	import PageHeader from '#lib/components/jumper/PageHeader.svelte';
 	import FormAlert from '#lib/components/jumper/FormAlert.svelte';
 	import JIcon from '#lib/components/jumper/JIcon.svelte';
@@ -82,7 +82,7 @@
 
 	<aside>
 		<Card title="Jump buddies" description="People you jump with. Quick to add to teams." padded={false}>
-			<form method="GET" class="flex gap-2 border-b border-border p-4">
+			<form method="GET" class="flex gap-2 border-b border-border p-4" use:compactGet>
 				<label class="relative flex-1">
 					<span class="sr-only">Search jumpers</span>
 					<JIcon name="search" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />

@@ -363,6 +363,12 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	await page.getByLabel('Form', { exact: true }).selectOption('tandem');
 	await expect(page).toHaveURL(/[?&]audience=tandem/);
 	await expect(page.getByTestId('signed-row').filter({ hasText: 'Pat Passenger' })).toBeVisible();
+	// Clearing the search leaves it out of the URL (?tab=signed&audience=tandem, no q=).
+	await page.getByLabel('Search signed waivers').fill('');
+	await page.getByLabel('Search signed waivers').press('Enter');
+	await expect(page).not.toHaveURL(/[?&]q=/);
+	await expect(page).toHaveURL(/[?&]audience=tandem/);
+	await expect(page.getByLabel('Search signed waivers')).toBeEnabled();
 
 	// On a phone a deep link to a later tab scrolls the tab strip so the active tab shows.
 	const viewport = page.viewportSize();
