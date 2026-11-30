@@ -259,6 +259,8 @@ test('self-manifest stops at boarding: the jumper can no longer join or leave', 
 		for (const status of ['called', 'boarding']) {
 			await card.getByTestId('next-step').click();
 			await expect(card).toHaveAttribute('data-status', status);
+			// "Open to jumpers" only while they can still join: a boarding load is locked for them
+			await expect(card.getByTestId('open-to-jumpers')).toHaveCount(status === 'called' ? 1 : 0);
 		}
 	}
 

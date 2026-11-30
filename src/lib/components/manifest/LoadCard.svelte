@@ -2,7 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { Button } from '#lib/ui/index.ts';
 	import { cn } from '#lib/ui/cn.ts';
-	import { EDITABLE_LOAD_STATUSES } from '#lib/domain/constants.ts';
+	import { EDITABLE_LOAD_STATUSES, SELF_SERVICE_LOAD_STATUSES } from '#lib/domain/constants.ts';
 	import type { CompleteSummary, LoadVM, SlotVM } from './types.ts';
 	import { page } from '$app/state';
 	import { cancelConfirm, clockTime, completeConfirm, deleteConfirm, formAction, nextStep } from './manifest.ts';
@@ -49,6 +49,7 @@
 	}: Props = $props();
 
 	const editable = $derived(EDITABLE_LOAD_STATUSES.includes(load.status));
+	const selfService = $derived(SELF_SERVICE_LOAD_STATUSES.includes(load.status));
 	const step = $derived(nextStep(load.status));
 	const done = $derived(load.status === 'completed' || load.status === 'cancelled');
 	let over = $state(false);
@@ -115,7 +116,8 @@
 					<a href="/app/manifest/{load.id}" class="font-semibold tracking-tight hover:text-primary">Load {load.loadNumber}</a>
 				{/if}
 				<StatusPill status={load.status} callDueAt={load.callDueAt} />
-				{#if load.isOpen && load.status !== 'open' && editable}<span class="text-[11px] font-medium text-success">Open to jumpers</span>{/if}
+				<!-- Only while jumpers can still self-manifest: a boarding load is locked for them even when it's open. -->
+				{#if load.isOpen && load.status !== 'open' && selfService}<span class="text-[11px] font-medium text-success" data-testid="open-to-jumpers">Open to jumpers</span>{/if}
 			</div>
 			<p class="mt-0.5 truncate text-xs text-muted">
 				{#if load.scheduledAt}<span class="font-medium text-fg tabular-nums">{clockTime(load.scheduledAt, timezone)}</span>{' · '}{/if}{load.aircraftName ?? 'No aircraft'}{' · '}{load.pilotName ? `Pilot ${load.pilotName}` : 'No pilot'}
