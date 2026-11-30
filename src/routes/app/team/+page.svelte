@@ -21,6 +21,8 @@
 
 <svelte:head><title>Teams</title></svelte:head>
 
+{#snippet newTeam()}<Button href="?new=1" data-testid="empty-new-team"><Icon name="plus" class="size-4" /> New team</Button>{/snippet}
+
 <PageHeader title="Teams" icon="team" description="Your teams and jump buddies. Manifest the whole team in one go.">
 	{#snippet actions()}
 		<Button href="?new=1" variant={showCreate ? 'secondary' : 'primary'} data-testid="new-team"><Icon name="plus" class="size-4" /> New team</Button>
@@ -50,9 +52,9 @@
 <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
 	<section class="lg:col-span-2">
 		{#if data.teams.length === 0}
-			<EmptyState title="No teams yet" description="Create a team, add your teammates and manifest everyone on the same load with one tap.">
+			<!-- the create card is already open: no second "New team" button in the empty state -->
+			<EmptyState title="No teams yet" description="Create a team, add your teammates and manifest everyone on the same load with one tap." action={showCreate ? undefined : newTeam}>
 				{#snippet icon()}<Icon name="team" class="size-6" />{/snippet}
-				{#snippet action()}<Button href="?new=1"><Icon name="plus" class="size-4" /> New team</Button>{/snippet}
 			</EmptyState>
 		{:else}
 			<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2" data-testid="team-list">

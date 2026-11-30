@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page as pageState } from '$app/state';
-	import { Badge, Button, EmptyState, Icon, cn } from '#lib/ui/index.ts';
+	import { Badge, Button, EmptyState, Icon, cn, compactGet } from '#lib/ui/index.ts';
 	import PageHeader from '#lib/components/jumper/PageHeader.svelte';
 	import StatTile from '#lib/components/jumper/StatTile.svelte';
 	import JIcon from '#lib/components/jumper/JIcon.svelte';
@@ -85,7 +85,7 @@
 		</section>
 
 		<section class="lg:order-1 lg:col-span-2">
-			<form method="GET" class="flex flex-col gap-2 sm:flex-row" data-testid="logbook-filters">
+			<form method="GET" class="flex flex-col gap-2 sm:flex-row" data-testid="logbook-filters" use:compactGet>
 				<label class="relative flex-1">
 					<span class="sr-only">Search</span>
 					<JIcon name="search" class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-subtle" />

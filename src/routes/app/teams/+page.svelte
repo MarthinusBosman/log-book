@@ -18,6 +18,8 @@
 
 <svelte:head><title>Dropzone teams</title></svelte:head>
 
+{#snippet newTeam()}<Button href="?new=1" data-testid="empty-new-dz-team"><Icon name="plus" class="size-4" /> New team</Button>{/snippet}
+
 <PageHeader icon="team" title="Dropzone teams" description="Teams you run at the dropzone, with their coach and video flyer. Manifest puts a whole team on a load from the Team tab.">
 	{#snippet actions()}
 		<Button href="?new=1" variant={showCreate ? 'secondary' : 'primary'} data-testid="new-dz-team"><Icon name="plus" class="size-4" /> New team</Button>
@@ -58,9 +60,9 @@
 
 <section class="mt-8">
 	{#if data.teams.length === 0}
-		<EmptyState title="No dropzone teams yet" description="Create teams for your regular groups (4-way, freefly, camps) so manifest can put everyone on a load in one go.">
+		<!-- the create card is already open: no second "New team" button in the empty state -->
+		<EmptyState title="No dropzone teams yet" description="Create teams for your regular groups (4-way, freefly, camps) so manifest can put everyone on a load in one go." action={showCreate ? undefined : newTeam}>
 			{#snippet icon()}<Icon name="team" class="size-6" />{/snippet}
-			{#snippet action()}<Button href="?new=1"><Icon name="plus" class="size-4" /> New team</Button>{/snippet}
 		</EmptyState>
 	{:else}
 		<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="dz-team-list">

@@ -99,6 +99,18 @@ test('jumper: check in, log + edit a jump, export, gear, profile, team, wallet',
 	await page.reload();
 	await expect(tabs.getByRole('link', { name: 'Year' })).toHaveAttribute('aria-current', 'true');
 	await expect(page.getByTestId('export-csv')).toHaveAttribute('href', '/app/logbook/export.csv');
+	// Filtering leaves empty fields out of the URL (?q=freefly&by=year, not ?q=freefly&type=&year=&by=year)
+	{
+		const filters = page.getByTestId('logbook-filters');
+		await filters.locator('input[name=q]').fill('freefly');
+		await filters.locator('input[name=q]').press('Enter');
+		await expect(page).toHaveURL(/[?&]q=freefly/);
+		expect(new URL(page.url()).search).not.toMatch(/(type|year)=/);
+		await expect(page).toHaveURL(/[?&]by=year/);
+		// the skipped fields are usable again for the next filter
+		await expect(filters.locator('select[name=type]')).toBeEnabled();
+		await expect(filters.locator('select[name=year]')).toBeEnabled();
+	}
 	{
 		const noJs = await browser.newContext({ javaScriptEnabled: false, baseURL: new URL(page.url()).origin, storageState: await page.context().storageState() });
 		const p = await noJs.newPage();

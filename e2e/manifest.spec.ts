@@ -793,7 +793,11 @@ test('Dropzone teams: staff create a DZ team, add members and coach, and manifes
 	await expect(page.locator('a[href="/app/teams"][aria-current=page]').first()).toBeAttached();
 	await expect(page.locator('a[href="/app/team"][aria-current=page]')).toHaveCount(0);
 	await expect(page.getByText('No dropzone teams yet')).toBeVisible();
+	await expect(page.getByTestId('empty-new-dz-team')).toBeVisible();
 	await page.getByTestId('new-dz-team').click();
+	// the create card is open: the empty state no longer repeats "New team"
+	await expect(page.getByTestId('create-dz-team')).toBeVisible();
+	await expect(page.getByTestId('empty-new-dz-team')).toHaveCount(0);
 	const create = page.getByTestId('create-dz-team');
 	await create.getByLabel('Team name').fill('Coast 4-way');
 	await create.getByLabel('Discipline').selectOption('Belly / FS');
