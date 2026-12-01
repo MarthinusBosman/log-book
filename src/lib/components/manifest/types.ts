@@ -81,6 +81,9 @@ export type CompleteSummary = {
 	charged: number;
 	notified: number;
 	staffPaid: number;
+	/** Slots still unpaid after completion (paid elsewhere or not at all): the desk's to-collect list. */
+	unpaid: { name: string; amountMinor: number }[];
+	currency: string;
 };
 
 /** Staff part of the /app dashboard. */

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Button, Dialog } from '#lib/ui/index.ts';
+	import { formatMoney } from '#lib/domain/constants.ts';
 	import MIcon from './MIcon.svelte';
 	import type { CompleteSummary } from './types.ts';
 
@@ -37,6 +38,27 @@
 				</div>
 			{/each}
 		</dl>
+		{#if summary.unpaid.length}
+			{@const total = summary.unpaid.reduce((t, u) => t + u.amountMinor, 0)}
+			{@const shown = summary.unpaid.slice(0, 6)}
+			<section class="mt-3 rounded-xl border border-warning/40 bg-warning/10 p-3 text-left" data-testid="complete-unpaid" aria-labelledby="complete-unpaid-title">
+				<h3 id="complete-unpaid-title" class="flex items-baseline justify-between gap-2 text-sm font-semibold">
+					<span>Still to collect</span>
+					<span class="tabular-nums">{formatMoney(total, summary.currency)}</span>
+				</h3>
+				<ul class="mt-1.5 space-y-0.5 text-sm">
+					{#each shown as u, i (i)}
+						<li class="flex justify-between gap-2">
+							<span class="min-w-0 truncate">{u.name}</span>
+							<span class="tabular-nums text-muted">{formatMoney(u.amountMinor, summary.currency)}</span>
+						</li>
+					{/each}
+				</ul>
+				{#if summary.unpaid.length > shown.length}
+					<p class="mt-1 text-xs text-muted">and {summary.unpaid.length - shown.length} more</p>
+				{/if}
+			</section>
+		{/if}
 		<Button class="mt-5 w-full" onclick={() => (open = false)}>Done</Button>
 	{/if}
 </Dialog>

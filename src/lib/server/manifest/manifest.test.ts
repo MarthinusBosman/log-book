@@ -5,7 +5,7 @@ import { freshDb, makeDropzone } from '../domain/testing.ts';
 import { zonedTime, wallClock } from './time.ts';
 import { displayTokenOf, newDisplayToken, publicDisplayDropzone, sameToken, setDisplayToken } from './display.ts';
 import { needsConfirm } from './context.ts';
-import { callPhase, completeConfirm, confirmed, formAction, formatCountdown, loadTimesPreview, pageWithoutAction, pickedOverFree, rentalApplies, rentalLabel, rentalLine, teamOptionLabel, totalLabel, slotExtrasFor, tandemOverFree, tandemVideoHint, pilotOptions, removeSlotConfirm, friendlyError, nextStep, shiftDay, slotMoney, quoteQuery } from '../../components/manifest/manifest.ts';
+import { callPhase, completeConfirm, confirmed, formAction, formatCountdown, loadTimesPreview, pageWithoutAction, pickedOverFree, rentalApplies, rentalLabel, rentalLine, teamOptionLabel, totalLabel, slotExtrasFor, tandemOverFree, tandemVideoHint, pilotOptions, removeSlotConfirm, friendlyError, nextStep, shiftDay, slotMoney, unpaidSlots, quoteQuery } from '../../components/manifest/manifest.ts';
 
 describe('confirmed (act confirm option)', () => {
 	test('no message = go ahead without asking', () => {
@@ -145,6 +145,25 @@ describe('public display token', () => {
 		const [row] = await db.select().from(dropzones).where(eq(dropzones.id, dz.id));
 		expect(displayTokenOf(row)).toBeNull();
 		expect(await publicDisplayDropzone(db, dz.slug, token)).toBeNull();
+	});
+});
+
+describe('unpaidSlots', () => {
+	test('lists unpaid priced slots, biggest first, skipping paid and free ones', () => {
+		expect(
+			unpaidSlots([
+				{ displayName: 'Ann', totalMinor: 45000, paid: false },
+				{ displayName: 'Ben', totalMinor: 45000, paid: true },
+				{ displayName: 'Cat', totalMinor: 0, paid: false },
+				{ displayName: 'Dan', totalMinor: 380000, paid: false },
+				{ displayName: 'Abe', totalMinor: 45000, paid: false }
+			])
+		).toEqual([
+			{ name: 'Dan', amountMinor: 380000 },
+			{ name: 'Abe', amountMinor: 45000 },
+			{ name: 'Ann', amountMinor: 45000 }
+		]);
+		expect(unpaidSlots([])).toEqual([]);
 	});
 });
 

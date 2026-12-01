@@ -19,7 +19,7 @@ import {
 	type SlotStaffRole
 } from '../../domain/constants.ts';
 import type { CompleteSummary } from '../../components/manifest/types.ts';
-import { cancelConfirm, completeConfirm, deleteConfirm, removeSlotConfirm, slotExtrasFor } from '../../components/manifest/manifest.ts';
+import { cancelConfirm, completeConfirm, deleteConfirm, removeSlotConfirm, slotExtrasFor, unpaidSlots } from '../../components/manifest/manifest.ts';
 import type { Load } from '../db/schema.ts';
 import { activeDropzone, bool, loadWithCap, needsConfirm, optMoney, optNum, optStr, runAction, str } from './context.ts';
 import { zonedTime } from './time.ts';
@@ -185,7 +185,9 @@ export const loadActions = {
 			logbookEntries: res.logbookEntries,
 			charged: res.chargedSlotIds.length,
 			notified: res.notified,
-			staffPaid: before.slots.filter((s) => s.staffPayMinor > 0).length + (res.load.pilotPayMinor ? 1 : 0)
+			staffPaid: before.slots.filter((s) => s.staffPayMinor > 0).length + (res.load.pilotPayMinor ? 1 : 0),
+			unpaid: unpaidSlots(res.load.slots),
+			currency: res.load.slots[0]?.currency ?? ''
 		};
 		return { summary };
 	}, (l) => ({ message: completeConfirm(l.loadNumber), label: 'Mark completed' })),

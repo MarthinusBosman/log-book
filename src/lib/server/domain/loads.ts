@@ -447,7 +447,7 @@ export async function cancelLoad(db: Database, loadId: string, opts: { now?: num
 	await setStatus(db, load, 'cancelled', { cancelledAt: new Date(now), isOpen: false }, now);
 }
 
-export type CompleteResult = { load: Load; logbookEntries: number; chargedSlotIds: string[]; notified: number };
+export type CompleteResult = { load: LoadWithSlots; logbookEntries: number; chargedSlotIds: string[]; notified: number };
 
 /**
  * Mark a load completed. In one atomic write:
@@ -561,7 +561,7 @@ export async function completeLoad(db: Database, loadId: string, opts: { now?: n
 	);
 	await runAtomic(db, statements);
 	return {
-		load: (await getLoad(db, loadId)) as Load,
+		load: await getLoad(db, loadId),
 		logbookEntries: jumps.length,
 		chargedSlotIds: capture.settledSlotIds,
 		notified: notifyIds.length

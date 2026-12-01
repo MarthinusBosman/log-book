@@ -231,6 +231,17 @@ export function groupHue(id: string): number {
 }
 
 /**
+ * Slots of a completed load that still have money to collect (completion charges wallet holds, so
+ * whatever is left unpaid was not covered by a wallet). Free slots are skipped; biggest amount first.
+ */
+export function unpaidSlots(slots: readonly { displayName: string; totalMinor: number; paid: boolean }[]) {
+	return slots
+		.filter((s) => !s.paid && s.totalMinor > 0)
+		.map((s) => ({ name: s.displayName, amountMinor: s.totalMinor }))
+		.sort((a, b) => b.amountMinor - a.amountMinor || a.name.localeCompare(b.name));
+}
+
+/**
  * Money summary for a load's slots. Wallet-held slots are charged automatically when the load
  * completes, so they are NOT outstanding: only unpaid slots without a hold are. Paid, held and
  * outstanding add up to the total (free slots count in none of them).

@@ -132,6 +132,8 @@ test('manifest: load lifecycle, slots, display and dashboard', async ({ page }) 
 	}
 	await next.click();
 	await expect(page.getByTestId('complete-summary')).toContainText('Load 1 completed');
+	// everyone paid: no "Still to collect" list
+	expect(await page.getByTestId('complete-unpaid').count()).toBe(0);
 	await page.getByRole('button', { name: 'Done' }).click();
 	await expect(loadCard).toHaveAttribute('data-status', 'completed');
 
@@ -164,6 +166,62 @@ test('manifest: load lifecycle, slots, display and dashboard', async ({ page }) 
 	const nodes = JSON.parse((await res.text()).split('\n')[0]).nodes as { type: string }[];
 	expect(nodes.map((n) => n?.type)).toEqual(['skip', 'skip', 'data', 'skip']);
 	await expect(page.getByTestId('staff-today')).toContainText('of 1 manifested');
+});
+
+test('manifest: the completion summary lists slots still to collect', async ({ page }) => {
+	const project = test.info().project.name;
+	await page.goto('/signup');
+	await page.getByLabel('Full name').fill('Cora Collect');
+	await page.getByLabel('Email').fill(`collect-${Date.now()}-${project}@example.com`);
+	await page.getByLabel('Password').fill('blue-skies-123');
+	await page.getByRole('button', { name: 'Create account' }).click();
+	await expect(page).toHaveURL(/\/app$/);
+	await page.goto('/app/dropzones/new');
+	await page.getByLabel('Dropzone name').fill(`Collect E2E ${project} ${Date.now()}`);
+	await page.getByRole('button', { name: 'Create dropzone' }).click();
+	await expect(page).toHaveURL(/\/app$/);
+	await page.goto('/app/pricelist');
+	await page.getByLabel('Sport slot', { exact: true }).fill('450');
+	await page.getByRole('button', { name: 'Save all' }).first().click();
+	await expect(page.getByText('Price list updated')).toBeVisible();
+
+	await page.goto('/app/manifest');
+	await page.waitForLoadState('networkidle');
+	await page.getByTestId('new-load').click();
+	const dialog = page.getByRole('dialog');
+	await dialog.getByLabel('Airplane name / number').fill('ZS-COL');
+	await dialog.getByLabel('Slots (pax)').fill('8');
+	await dialog.getByLabel('Weight limit (kg)').fill('400');
+	await dialog.getByRole('button', { name: 'Create load', exact: true }).click();
+	const card = page.getByTestId('load-card');
+	await expect(card).toBeVisible();
+
+	await card.getByRole('link', { name: 'Add slots' }).click();
+	await page.getByRole('tab', { name: 'Custom' }).click();
+	for (const name of ['Una Unpaid', 'Pia Paid']) {
+		await page.getByLabel('Jumper name').fill(name);
+		await page.getByLabel('Slot weight (kg)').fill('70');
+		await page.getByRole('button', { name: 'Create jumper slot' }).click();
+		await expect(page.locator(`[data-testid=detail-slot][data-slot-name="${name}"]`)).toBeVisible();
+	}
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('checkbox', { name: 'Select Pia Paid' }).check();
+	await page.getByRole('button', { name: /Mark paid/ }).click();
+	await expect(page.getByText('1 slot marked paid')).toBeVisible();
+
+	const next = page.getByTestId('next-step');
+	for (const status of ['called', 'boarding', 'departed', 'landed']) {
+		await next.click();
+		await expect(page.getByTestId('load-card')).toHaveAttribute('data-status', status);
+	}
+	await next.click();
+	await expect(page.getByTestId('complete-summary')).toContainText('Load 1 completed');
+	const unpaid = page.getByTestId('complete-unpaid');
+	await expect(unpaid).toContainText('Still to collect');
+	await expect(unpaid.getByRole('listitem')).toHaveCount(1);
+	await expect(unpaid).toContainText('Una Unpaid');
+	await expect(unpaid).toContainText('450');
+	await expect(unpaid).not.toContainText('Pia Paid');
 });
 
 test('manifest without JS: destructive load actions ask on a confirmation step first', async ({ page, browser }) => {
