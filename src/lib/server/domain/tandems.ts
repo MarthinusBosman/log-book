@@ -263,7 +263,7 @@ export async function addBookingSlots(
 		/** "Now" in DZ time: dates before it, and today's times not after it, are skipped (customers can't book them). */
 		notBefore?: { date: string; time: string };
 	}
-): Promise<{ added: number; existing: number; past: number; first: string }> {
+): Promise<{ added: number; existing: number; past: number; first: string; last: string }> {
 	if (!/^\d{2}:\d{2}$/.test(input.time)) throw new DomainError('invalid', 'Please set a time for the booking slot');
 	if (!isIsoDate(input.date)) throw new DomainError('invalid', 'Please choose a date');
 	if (!Number.isInteger(input.capacity) || input.capacity < 1) throw new DomainError('invalid', 'Amount of slots must be at least 1');
@@ -292,7 +292,7 @@ export async function addBookingSlots(
 			.returning({ id: bookingSlots.id });
 		added += r.length;
 	}
-	return { added, existing: dates.length - added, past, first: dates[0] };
+	return { added, existing: dates.length - added, past, first: dates[0], last: dates.at(-1)! };
 }
 
 /** Delete a booking slot (scoped to the dropzone when given). Existing bookings keep their date/time. */

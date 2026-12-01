@@ -172,15 +172,15 @@ describe('tandems & online booking', () => {
 		const old = await addBookingSlots(db, { dropzoneId: dz.id, date: '2026-11-13', time: '12:00', capacity: 2, notBefore }).catch((e) => e);
 		expect(isDomainError(old) && old.message).toBe('That date has already passed. Pick today or a later date.');
 		// A repeat starting today drops only today's passed time; a later time today stays.
-		expect(await addBookingSlots(db, { dropzoneId: dz.id, date: DAY, time: '09:00', capacity: 2, repeat: 'weekly', notBefore })).toEqual({ added: 4, existing: 0, past: 1, first: '2026-11-21' });
-		expect(await addBookingSlots(db, { dropzoneId: dz.id, date: DAY, time: '11:00', capacity: 2, notBefore })).toEqual({ added: 1, existing: 0, past: 0, first: DAY });
+		expect(await addBookingSlots(db, { dropzoneId: dz.id, date: DAY, time: '09:00', capacity: 2, repeat: 'weekly', notBefore })).toEqual({ added: 4, existing: 0, past: 1, first: '2026-11-21', last: '2026-12-12' });
+		expect(await addBookingSlots(db, { dropzoneId: dz.id, date: DAY, time: '11:00', capacity: 2, notBefore })).toEqual({ added: 1, existing: 0, past: 0, first: DAY, last: DAY });
 		expect((await availabilityForDate(db, dz.id, DAY)).map((s) => s.time)).toEqual(['11:00']);
 	});
 
 	test('booking slots: repeats dedupe, capacity enforced, deposit per jumper', async () => {
 		const { dz } = await makeDropzone(db);
-		expect(await addBookingSlots(db, { dropzoneId: dz.id, date: DAY, time: '09:00', capacity: 3, repeat: 'weekly' })).toEqual({ added: 5, existing: 0, past: 0, first: DAY });
-		expect(await addBookingSlots(db, { dropzoneId: dz.id, date: DAY, time: '09:00', capacity: 3, repeat: 'daily' })).toEqual({ added: 25, existing: 5, past: 0, first: DAY });
+		expect(await addBookingSlots(db, { dropzoneId: dz.id, date: DAY, time: '09:00', capacity: 3, repeat: 'weekly' })).toEqual({ added: 5, existing: 0, past: 0, first: DAY, last: '2026-12-12' });
+		expect(await addBookingSlots(db, { dropzoneId: dz.id, date: DAY, time: '09:00', capacity: 3, repeat: 'daily' })).toEqual({ added: 25, existing: 5, past: 0, first: DAY, last: '2026-12-13' });
 		const r = await createOnlineBooking(db, {
 			dropzoneId: dz.id,
 			date: DAY,

@@ -854,7 +854,7 @@ test('slots: dates months ahead stay listed and say when customers can book them
 	await page.getByLabel('Date', { exact: true }).fill(day(1));
 	await page.getByLabel('Repeat').selectOption('daily');
 	await page.getByRole('button', { name: 'Add slots' }).click();
-	await expect(toasts.filter({ hasText: '30 slots added.' }).first()).toBeVisible();
+	await expect(toasts.filter({ hasText: /30 slots added\. Every day from \w{3} \d+ \w{3}( \d{4})? to / }).first()).toBeVisible();
 	await expect(page.getByTestId('slot-day')).toHaveCount(14);
 	await page.getByLabel('Date', { exact: true }).fill(d120);
 	await page.getByLabel('Repeat').selectOption('none');
@@ -891,7 +891,7 @@ test('slots: a time that has already passed today is refused, repeats start on t
 	// Weekly from today: today's passed time is skipped, the other four weeks are added.
 	await page.getByLabel('Repeat').selectOption('weekly');
 	await page.getByRole('button', { name: 'Add slots' }).click();
-	await expect(toasts.filter({ hasText: '4 slots added. Today’s 00:00 has already passed, so they start' }).first()).toBeVisible();
+	await expect(toasts.filter({ hasText: /4 slots added\. Every \w{3} from .+ \(today’s 00:00 has already passed\)\./ }).first()).toBeVisible();
 	await expect(page.getByTestId('slot-day')).toHaveCount(4);
 	await expect(page.getByTestId('slot-day').filter({ hasText: 'Today' })).toHaveCount(0);
 });

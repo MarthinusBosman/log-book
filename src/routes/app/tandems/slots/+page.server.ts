@@ -1,8 +1,9 @@
 import { addBookingSlots, addWeeklySlot, availabilityRange, deleteBookingSlot, listBookingSlots, updateBookingSlotCapacity } from '#lib/server/domain/tandems.ts';
 import { addDays, localDate } from '#lib/server/domain/time.ts';
 import { tandemExtrasOffer } from '#lib/server/tandems/detail.ts';
-import { DEFAULT_SLOT_TIME, fmtDay } from '#lib/components/tandems/model.ts';
+import { DEFAULT_SLOT_TIME } from '#lib/components/tandems/model.ts';
 import { BOOKING_HORIZON_DAYS, bookingOpensOn, nowTime } from '#lib/server/tandems/public.ts';
+import { slotsAddedMessage } from '#lib/server/tandems/slots.ts';
 import { failFrom, optNum, staffContext, str } from '#lib/server/tandems/http.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -45,27 +46,20 @@ export const actions: Actions = {
 		const { dz } = await staffContext(event, 'tandems.manage');
 		const f = await event.request.formData();
 		try {
-			const repeat = str(f, 'repeat');
+			const r0 = str(f, 'repeat');
+			const repeat = r0 === 'daily' || r0 === 'weekly' ? r0 : 'none';
 			const today = localDate(Date.now(), dz.timezone);
+			const input = { date: str(f, 'date'), time: str(f, 'time'), repeat, today } as const;
 			const r = await addBookingSlots(event.locals.db, {
 				dropzoneId: dz.id,
-				date: str(f, 'date'),
-				time: str(f, 'time'),
+				date: input.date,
+				time: input.time,
 				capacity: optNum(f, 'capacity') ?? 0,
-				repeat: repeat === 'daily' || repeat === 'weekly' ? repeat : 'none',
+				repeat,
 				notBefore: { date: today, time: nowTime(dz.timezone) }
 			});
-			const date = r.first;
-			const added = r.existing ? `${r.added} more slots added, ${r.existing} already existed.` : `${r.added} slot${r.added === 1 ? '' : 's'} added.`;
-			// A repeat that starts on a time already gone today begins on the next date instead.
-			const from = fmtDay(date, { weekday: 'short', day: 'numeric', month: 'short' });
-			const skipped = r.past ? ` ${r.past === 1 && str(f, 'date') === today ? `Today’s ${str(f, 'time')} has` : `${r.past} of the dates had`} already passed, so they start ${from}.` : '';
-			// Customers see slots up to BOOKING_HORIZON_DAYS ahead: say when a far-off one opens.
-			const opens = bookingOpensOn(date);
-			const later =
-				opens > today ? ` ${r.added > 1 ? 'The first opens' : 'It opens'} for booking on ${fmtDay(opens, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} (customers book up to ${BOOKING_HORIZON_DAYS} days ahead).` : '';
 			// `addedDate` keeps that day in the (collapsed) list so a far-off slot doesn't vanish behind "Show all".
-			return { ok: true, message: `${added}${skipped}${later}`, addedDate: date };
+			return { ok: true, message: slotsAddedMessage(r, input), addedDate: r.first };
 		} catch (e) {
 			return failFrom(e);
 		}
