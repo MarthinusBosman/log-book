@@ -674,6 +674,8 @@ export async function tandemSummary(db: Database, dropzoneId: string, from: stri
 			bookingTime: p.bookingTime,
 			status: p.status,
 			paymentStatus: p.paymentStatus,
+			manifested: p.manifested,
+			indemnitySignedAt: p.indemnitySignedAt,
 			extras: p.extras,
 			totalMinor: p.totalMinor,
 			amountPaidMinor: p.amountPaidMinor,

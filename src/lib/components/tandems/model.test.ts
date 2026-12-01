@@ -1,5 +1,27 @@
 import { describe, expect, test } from 'bun:test';
-import { addOnsSuffix, calendarDayLabel, extraToggleLabel, fmtDay, isFullyPaid, isUnpriced, tandemStage, toggleExtra } from './model.ts';
+import { addOnsSuffix, calendarDayLabel, extraToggleLabel, fmtDay, isFullyPaid, isUnpriced, stageCounts, tandemStage, toggleExtra } from './model.ts';
+
+describe('stageCounts', () => {
+	test('counts in journey order with the tandem list labels, cancelled last, empty stages skipped', () => {
+		const b = { paymentStatus: 'unpaid' as const, manifested: false, indemnitySignedAt: null, totalMinor: 320000, amountPaidMinor: 0 };
+		const rows = stageCounts([
+			{ ...b, status: 'completed' },
+			{ ...b, status: 'cancelled' },
+			{ ...b, status: 'registered', indemnitySignedAt: '2026-11-14T08:00:00Z' },
+			{ ...b, status: 'completed' },
+			{ ...b, status: 'booked', manifested: true },
+			{ ...b, status: 'booked' }
+		]);
+		expect(rows.map((r) => [r.label, r.count])).toEqual([
+			['Booked', 1],
+			['Indemnity signed', 1],
+			['Manifested', 1],
+			['Jumped', 2],
+			['Cancelled', 1]
+		]);
+		expect(stageCounts([])).toEqual([]);
+	});
+});
 
 describe('fmtDay', () => {
 	test('reads the same with or without a year (no comma after the weekday)', () => {

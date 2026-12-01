@@ -57,6 +57,19 @@ export function tandemStage(p: StageInput): TandemStage {
 	return 'booked';
 }
 
+/**
+ * Bookings per stage in journey order (cancelled last), skipping empty stages: the same
+ * vocabulary the tandem list uses, so reports don't show raw statuses like "Registered".
+ */
+export function stageCounts(list: StageInput[]): { stage: TandemStage; label: string; count: number }[] {
+	const counts = new Map<TandemStage, number>();
+	for (const p of list) {
+		const s = tandemStage(p);
+		counts.set(s, (counts.get(s) ?? 0) + 1);
+	}
+	return [...STAGE_ORDER, 'cancelled' as const].filter((s) => counts.has(s)).map((s) => ({ stage: s, label: STAGE_LABELS[s], count: counts.get(s)! }));
+}
+
 export const PAYMENT_LABELS: Record<PaymentStatus, string> = {
 	unpaid: 'Unpaid',
 	deposit_paid: 'Deposit paid',

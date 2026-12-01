@@ -10,6 +10,7 @@
 	import { staffWork } from '#lib/components/staffadmin/staff-work.ts';
 	import { fmtDate } from '#lib/components/jumper/format.ts';
 	import { SLOT_EXTRA_LABELS, formatMoney, paymentMethodLabel, type SlotExtra } from '#lib/domain/constants.ts';
+	import { stageCounts } from '#lib/components/tandems/model.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -41,7 +42,6 @@
 		{ label: 'Outside cam', v: t.outsideVideo },
 		{ label: 'Extreme ride', v: t.extremeRide }
 	]);
-	const statusLabel = (s: string) => s.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 	const net = $derived(data.wallet.totals.topupMinor - data.wallet.totals.chargeMinor);
 </script>
 
@@ -97,7 +97,7 @@
 	</Card>
 
 	<Card>
-		{@render head('Per aircraft', 'Loads flown (slots in brackets)', 'aircraft')}
+		{@render head('Per aircraft', 'Loads flown, with the slots on them', 'aircraft')}
 		<BarList
 			class="mt-4"
 			label="Loads per aircraft"
@@ -148,9 +148,8 @@
 		</div>
 		<BarList
 			class="mt-4"
-			label="Tandems by status"
-			color="var(--color-warning)"
-			rows={Object.entries(data.tandems.byStatus).map(([s, n]) => ({ label: statusLabel(s), value: n }))}
+			label="Tandems by stage"
+			rows={stageCounts(data.tandems.passengers).map((s) => ({ label: s.label, value: s.count }))}
 			empty="No tandem bookings in this range."
 		/>
 		{#if Object.keys(data.tandems.extras).length}

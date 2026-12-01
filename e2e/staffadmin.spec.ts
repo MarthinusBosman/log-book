@@ -510,6 +510,8 @@ test('owner runs the back office', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await go(page, '/app/reports');
 	await expect(page.getByText('Wallet top-ups vs charges')).toBeVisible();
+	// Tandem bookings are counted by the tandem list's stages (Booked … Jumped), not raw statuses.
+	await expect(page.getByRole('list', { name: 'Tandems by stage' })).toBeVisible();
 	const csv = await page.request.get('/app/reports/export?kind=wallet');
 	expect(csv.status()).toBe(200);
 	expect(await csv.text()).toContain('Top-ups');
