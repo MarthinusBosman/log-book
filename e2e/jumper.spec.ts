@@ -743,11 +743,17 @@ test('wallet top-up amounts: a minus sign is refused and "1,000" means a thousan
 	await page.locator('#amount').fill('-5');
 	await page.getByTestId('topup-submit').click();
 	await expect(form).toContainText('Enter a valid amount');
+	// The bad amount is marked on the field itself (screen readers hear the message) and keeps focus.
+	await expect(page.locator('#amount')).toHaveAttribute('aria-invalid', 'true');
+	await expect(page.locator('#amount')).toHaveAttribute('aria-describedby', 'topup-error');
+	await expect(page.locator('#topup-error')).toHaveText('Enter a valid amount');
+	await expect(page.locator('#amount')).toBeFocused();
 	await expect(page.getByTestId('pending-topups')).toHaveCount(0);
 
 	await page.locator('#amount').fill('1,000');
 	await page.getByTestId('topup-submit').click();
 	await expect(page.getByTestId('pending-topups')).toContainText(/R\s?1\s?000,00/);
+	await expect(page.locator('#amount')).not.toHaveAttribute('aria-invalid', 'true');
 	await page.locator('#amount').fill('150,50');
 	await page.getByTestId('topup-submit').click();
 	await expect(page.getByTestId('pending-topups')).toContainText(/R\s?150,50/);

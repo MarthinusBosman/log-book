@@ -13,7 +13,10 @@
 	import { formatMoneyShort, parseMoney, priceToInput } from '#lib/components/staffadmin/money.ts';
 
 	let { data, form }: PageProps = $props();
-	const f = $derived(form as { action?: string; message?: string; success?: string; redirect?: string } | null);
+	const f = $derived(form as { action?: string; field?: string; message?: string; success?: string; redirect?: string } | null);
+	// A bad amount marks the field itself (aria-invalid, described by the message) and takes focus back to it.
+	const amountInvalid = $derived(f?.action === 'topup' && f.field === 'amount');
+	let amountInput = $state<HTMLInputElement>();
 	const cur = $derived(data.account?.currency ?? data.dz.currency);
 	const money = (m: number) => formatMoney(m, cur);
 	// The tab follows ?tab= (links work without JS; reload/back keep it). The default (Unpaid when
@@ -66,7 +69,7 @@
 			else if (result.type === 'success' && d?.success) {
 				toast.success(d.success);
 				if (name === 'topup') amount = '';
-			}
+			} else if (name === 'topup' && result.type === 'failure' && (d as { field?: string } | undefined)?.field === 'amount') amountInput?.focus();
 		};
 	};
 </script>
@@ -112,7 +115,7 @@
 				<form method="POST" action="?/topup" class="space-y-4" use:enhance={submit('topup')} data-testid="topup-form">
 					<div>
 						<label for="amount" class="text-sm font-medium">Amount ({cur})</label>
-						<input id="amount" name="amount" bind:value={amount} inputmode="decimal" placeholder="0.00" required class="mt-1.5 h-14 w-full rounded-xl border border-border bg-surface px-4 text-2xl font-semibold tabular-nums outline-none hover:border-border-strong focus:border-primary focus:ring-4 focus:ring-primary/15" />
+						<input id="amount" name="amount" bind:this={amountInput} bind:value={amount} inputmode="decimal" placeholder="0.00" required aria-invalid={amountInvalid ? true : undefined} aria-describedby={amountInvalid ? 'topup-error' : undefined} class="mt-1.5 h-14 w-full rounded-xl border border-border bg-surface px-4 text-2xl font-semibold tabular-nums outline-none hover:border-border-strong focus:border-primary focus:ring-4 focus:ring-primary/15 aria-invalid:border-danger aria-invalid:focus:ring-danger/15" />
 						<div class="mt-2 grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap" aria-label="Quick amounts" role="group">
 							{#each presets as p (p)}
 								<button type="button" aria-pressed={amountMinor === p} class={cn('h-8 rounded-lg border px-2 text-sm whitespace-nowrap tabular-nums transition-colors sm:px-3', amountMinor === p ? 'border-primary/50 bg-primary/10 font-medium text-primary' : 'border-border text-muted hover:border-border-strong hover:text-fg')} onclick={() => (amount = String(p / 100))} data-testid="topup-preset">{formatMoneyShort(p, cur)}</button>
@@ -131,7 +134,7 @@
 							</label>
 						{/each}
 					</fieldset>
-					<FormAlert message={f?.action === 'topup' ? f.message : null} />
+					<FormAlert id="topup-error" message={f?.action === 'topup' ? f.message : null} />
 					<Button type="submit" size="lg" class="w-full" loading={busy === 'topup'} data-testid="topup-submit">{#if online}Continue to {providerLabel} <Icon name="arrowRight" class="size-5" />{:else}<Icon name="plus" class="size-5" /> Request top-up{/if}</Button>
 				</form>
 			</Card>

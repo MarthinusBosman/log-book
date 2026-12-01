@@ -98,8 +98,8 @@ export const actions: Actions = {
 		const dz = await dzBySlug(locals, params.slug);
 		const form = await request.formData();
 		const amountMinor = moneyMinor(form, 'amount');
-		if (!Number.isFinite(amountMinor) || amountMinor <= 0) return fail(400, { action: 'topup', message: 'Enter a valid amount' });
-		if (amountMinor > 10_000_000) return fail(400, { action: 'topup', message: 'That amount is too large for one top-up' });
+		if (!Number.isFinite(amountMinor) || amountMinor <= 0) return fail(400, { action: 'topup', field: 'amount', message: 'Enter a valid amount' });
+		if (amountMinor > 10_000_000) return fail(400, { action: 'topup', field: 'amount', message: 'That amount is too large for one top-up' });
 		const providerId = str(form, 'provider') || 'manual';
 		let next: string | null = null;
 		try {

@@ -2,8 +2,8 @@
 	import { cn } from '#lib/ui/index.ts';
 	import JIcon from './JIcon.svelte';
 
-	type Props = { message?: string | null; tone?: 'error' | 'success' | 'info'; class?: string };
-	let { message, tone = 'error', class: className }: Props = $props();
+	type Props = { message?: string | null; tone?: 'error' | 'success' | 'info'; class?: string; id?: string };
+	let { message, tone = 'error', class: className, id }: Props = $props();
 	const tones = {
 		error: 'border-danger/30 bg-danger/10 text-danger',
 		success: 'border-success/30 bg-success/10 text-success',
@@ -13,6 +13,7 @@
 
 {#if message}
 	<p
+		{id}
 		class={cn('flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm', tones[tone], className)}
 		role={tone === 'error' ? 'alert' : 'status'}
 		data-testid="form-{tone}"
