@@ -2,13 +2,13 @@
 	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import { JUMP_TYPE_LABELS, LOAD_STATUS_LABELS, SELF_SERVICE_LOAD_STATUSES, formatMoney, type JumpType, type LoadStatus } from '#lib/domain/constants.ts';
+	import { JUMP_TYPE_LABELS, SELF_SERVICE_LOAD_STATUSES, formatMoney, type JumpType, type LoadStatus } from '#lib/domain/constants.ts';
 	import { Badge, Button, cn, toast } from '#lib/ui/index.ts';
 	import ConfirmAction from '#lib/ui/ConfirmAction.svelte';
 	import type { LoadCard, PriceTable } from '#lib/server/jumper/manifest.ts';
 	import JIcon from './JIcon.svelte';
 	import JoinForm from './JoinForm.svelte';
-	import { countdown, fmtTime, type JoinWallet } from './format.ts';
+	import { countdown, fmtTime, jumperLoadStatusLabel, type JoinWallet } from './format.ts';
 
 	type Team = { id: string; name: string; members: { id: string; name: string }[]; coach: boolean; video: boolean };
 	type Props = {
@@ -86,7 +86,7 @@
 		<div class="min-w-0">
 			<div class="flex flex-wrap items-center gap-2">
 				<h3 class="text-lg font-semibold tracking-tight">Load {load.loadNumber}</h3>
-				<Badge {tone} dot>{LOAD_STATUS_LABELS[load.status as LoadStatus]}</Badge>
+				<Badge {tone} dot>{jumperLoadStatusLabel(load.status as LoadStatus, load.callDueAt, now)}</Badge>
 				{#if load.refuel}<Badge tone="warning">Plane refuel</Badge>{/if}
 				{#if load.shutdownMinutes}<Badge tone="warning">Shutdown {load.shutdownMinutes} min</Badge>{/if}
 			</div>
@@ -97,7 +97,7 @@
 		<div class="shrink-0 text-right">
 			{#if call}
 				<p class="font-mono text-2xl font-semibold text-warning tabular-nums">{call}</p>
-				<p class="text-xs text-muted">to call</p>
+				<p class="text-xs text-muted">to gear up</p>
 			{:else}
 				<p class={cn('text-2xl font-semibold tabular-nums', load.full ? 'text-subtle' : 'text-fg')}>{load.free}</p>
 				<p class="text-xs text-muted">slot{load.free === 1 ? '' : 's'} left</p>

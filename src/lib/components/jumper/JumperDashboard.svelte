@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { JUMP_TYPE_LABELS, LOAD_STATUS_LABELS, formatMoney, type JumpType } from '#lib/domain/constants.ts';
+	import { JUMP_TYPE_LABELS, formatMoney, type JumpType } from '#lib/domain/constants.ts';
 	import { Badge, Button, Icon, cn } from '#lib/ui/index.ts';
 	import type { IconName } from '#lib/ui/Icon.svelte';
 	import type { JumperDashboardData } from '#lib/server/jumper/dashboard.ts';
 	import JIcon, { type JIconName } from './JIcon.svelte';
 	import StatTile from './StatTile.svelte';
-	import { DUE_TONES, countdown, dueLabel, fmtDate, fmtFreefall, fmtNumber, fmtTime, loggedScope } from './format.ts';
+	import { DUE_TONES, countdown, dueLabel, fmtDate, fmtFreefall, fmtNumber, fmtTime, jumperLoadStatusLabel, loggedScope } from './format.ts';
 
 	// No "Find a dropzone" button here: the dashboard page shows that nudge (with "Create one")
 	// above this card when the user has no dropzone, so it would appear twice.
@@ -60,7 +60,7 @@
 								: ''}
 						</p>
 					</div>
-					<Badge tone={statusTone(next.load.status)} dot>{LOAD_STATUS_LABELS[next.load.status]}</Badge>
+					<Badge tone={statusTone(next.load.status)} dot>{jumperLoadStatusLabel(next.load.status, next.load.callDueAt, now)}</Badge>
 				</div>
 				<div class="relative mt-6 flex flex-wrap items-end justify-between gap-4">
 					<div>
@@ -68,8 +68,11 @@
 							<p class="text-sm text-muted">Gear up and go</p>
 							<p class="text-4xl font-semibold tracking-tight text-danger sm:text-5xl">Boarding</p>
 						{:else if callLeft}
-							<p class="text-sm text-muted">20 min call · time to gear up</p>
+							<p class="text-sm text-muted">{jumperLoadStatusLabel(next.load.status, next.load.callDueAt, now)} · time to gear up</p>
 							<p class="font-mono text-5xl font-semibold tracking-tight text-warning tabular-nums sm:text-6xl" data-testid="countdown">{callLeft}</p>
+						{:else if next.load.status === 'called'}
+							<p class="text-sm text-muted">Call time is up</p>
+							<p class="text-4xl font-semibold tracking-tight text-warning sm:text-5xl" data-testid="call-over">Gear up</p>
 						{:else if schedLeft}
 							<p class="text-sm text-muted">Scheduled {fmtTime(next.load.scheduledAt, page.data.timezone ?? undefined)}</p>
 							<p class="font-mono text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl" data-testid="countdown">{schedLeft}</p>

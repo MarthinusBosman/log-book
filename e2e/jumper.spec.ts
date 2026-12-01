@@ -254,9 +254,25 @@ test('self-manifest stops at boarding: the jumper can no longer join or leave', 
 
 	// Manifest: 20 min call → boarding on both loads
 	await page.goto('/app/manifest');
+	// The jumper's card follows the call timer: "20 min call" + countdown "to gear up", then
+	// "Gear up" once the call time is up (it used to say "to call" and stay on "20 min call").
+	const staffCard1 = page.locator('[data-testid=load-card][data-load-number="1"]');
+	await staffCard1.getByTestId('next-step').click();
+	await expect(staffCard1).toHaveAttribute('data-status', 'called');
+	const jumperTab = await page.context().newPage();
+	await jumperTab.clock.install();
+	await jumperTab.goto('/app/check-in');
+	const calledCard = jumperTab.locator('[data-testid=load-card][data-load="1"]');
+	await expect(calledCard).toContainText('20 min call');
+	await expect(calledCard).toContainText('to gear up');
+	await jumperTab.clock.fastForward('21:00');
+	await expect(calledCard).toContainText('Gear up');
+	await expect(calledCard).not.toContainText('20 min call');
+	await expect(calledCard).not.toContainText('to gear up');
+	await jumperTab.close();
 	for (const n of ['1', '2']) {
 		const card = page.locator(`[data-testid=load-card][data-load-number="${n}"]`);
-		for (const status of ['called', 'boarding']) {
+		for (const status of n === '1' ? ['boarding'] : ['called', 'boarding']) {
 			await card.getByTestId('next-step').click();
 			await expect(card).toHaveAttribute('data-status', status);
 			// "Open to jumpers" only while they can still join: a boarding load is locked for them

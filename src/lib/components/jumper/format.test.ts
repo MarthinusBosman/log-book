@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { aadDueText, countdown, exportQuery, fmtFreefall, groupByDay, joinableCount, loggedScope, relativeTime, walletShortfall } from './format.ts';
+import { aadDueText, countdown, exportQuery, fmtFreefall, groupByDay, joinableCount, jumperLoadStatusLabel, loggedScope, relativeTime, walletShortfall } from './format.ts';
 
 test('relativeTime prints older instants on the given timezone calendar', () => {
 	const now = Date.parse('2026-11-18T10:00:00Z');
@@ -89,6 +89,20 @@ describe('countdown', () => {
 		expect(countdown(now + (65 * 60) * 1000, now)).toBe('1h 05m');
 		expect(countdown(now, now)).toBeNull();
 		expect(countdown(now - 1000, now)).toBeNull();
+	});
+});
+
+describe('jumperLoadStatusLabel', () => {
+	test('a called load follows the call timer like the hangar board', () => {
+		const now = 1_000_000;
+		const min = 60_000;
+		expect(jumperLoadStatusLabel('called', now + 15 * min, now)).toBe('20 min call');
+		expect(jumperLoadStatusLabel('called', now + 8 * min, now)).toBe('10 min call');
+		expect(jumperLoadStatusLabel('called', now + 3 * min, now)).toBe('5 min call');
+		expect(jumperLoadStatusLabel('called', now - 1000, now)).toBe('Gear up');
+		expect(jumperLoadStatusLabel('called', null, now)).toBe('20 min call');
+		expect(jumperLoadStatusLabel('open', null, now)).toBe('Open');
+		expect(jumperLoadStatusLabel('boarding', now - min, now)).toBe('Boarding');
 	});
 });
 

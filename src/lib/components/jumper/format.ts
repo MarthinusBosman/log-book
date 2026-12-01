@@ -1,5 +1,6 @@
 /** Client-safe display helpers for the jumper area. */
-import type { DueStatus } from '#lib/domain/constants.ts';
+import { LOAD_STATUS_LABELS, type DueStatus, type LoadStatus } from '#lib/domain/constants.ts';
+import { CALL_PHASE_LABELS, callPhase } from '#lib/components/manifest/manifest.ts';
 import type { BadgeTone } from '#lib/ui/Badge.svelte';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -152,6 +153,16 @@ export function aadDueText(aad: { status: DueStatus; daysLeft: number | null; du
 		return { badge, sub: `End of life ${fmtDate(aad.dueOn)}` };
 	}
 	return { badge: dueLabel(aad, { ok: 'OK' }), sub: `Service due ${fmtDate(aad.dueOn)}` };
+}
+
+/**
+ * Status label a jumper sees for a load. A called load follows the call timer like the hangar
+ * board ('20 min call' → '10 min call' → '5 min call' → 'Gear up' once the call time is up)
+ * instead of a fixed '20 min call'.
+ */
+export function jumperLoadStatusLabel(status: LoadStatus, callDueAt: number | null | undefined, now: number): string {
+	if (status === 'called' && callDueAt != null) return CALL_PHASE_LABELS[callPhase(status, callDueAt, now)];
+	return LOAD_STATUS_LABELS[status];
 }
 
 /**
