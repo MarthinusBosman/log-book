@@ -221,7 +221,7 @@
 	</form>
 
 	<div class="space-y-6">
-		<Card title="Photo" description="Landscape images look best.">
+		<Card id="photo" class="scroll-mt-18 lg:scroll-mt-4" title="Photo" description="Landscape images look best.">
 			<ImageUpload
 				action="?/photo"
 				removeAction={data.dz.photoUrl ? '?/removePhoto' : null}

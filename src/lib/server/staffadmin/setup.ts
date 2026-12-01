@@ -48,7 +48,7 @@ export async function setupChecklist(
 			href: '/app/settings#location',
 			done: dz.lat != null && dz.lng != null
 		},
-		{ id: 'photo', title: 'Add a photo', body: 'Shown in the directory and on your booking page.', href: '/app/settings', done: !!dz.photoFileId, optional: true },
+		{ id: 'photo', title: 'Add a photo', body: 'Shown in the directory and on your booking page.', href: '/app/settings#photo', done: !!dz.photoFileId, optional: true },
 		{ id: 'aircraft', title: 'Add your aircraft', body: 'Capacity and weight limit for every load.', href: '/app/aircraft', done: hasPlane },
 		{ id: 'prices', title: 'Set your prices', body: 'Manifest prices every slot from the pricelist.', href: '/app/pricelist', done: hasPrices },
 		{ id: 'staff', title: 'Invite your staff', body: 'Manifest, instructors, pilots and riggers.', href: '/app/settings/members', done: hasStaff },

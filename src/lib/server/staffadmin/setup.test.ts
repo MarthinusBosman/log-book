@@ -29,6 +29,7 @@ describe('setup checklist', () => {
 		// the photo is optional: it never keeps the card on screen by itself
 		const steps = (await setupChecklist(db, { ...dz, description: 'Hi', openDays: ['sat'], lat: -33.03, lng: 18.17 }, NOW)).map((s) => (s.id === 'prices' ? { ...s, done: true } : s));
 		expect(steps.find((s) => s.id === 'photo')!.done).toBe(false);
+		expect(steps.find((s) => s.id === 'photo')!.href).toBe('/app/settings#photo'); // lands on the Photo card, below the fold
 		expect(setupPending(steps)).toBe(false);
 	});
 

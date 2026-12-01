@@ -29,6 +29,14 @@ test('location: paste a Google Maps pair or link into one field, use my location
 	await pinStep.click();
 	await expect(page).toHaveURL(/\/app\/settings#location$/);
 	await expect.poll(() => gapBelowTopBar(page, 'location')).toBeGreaterThanOrEqual(8);
+	// The optional photo step lands on the Photo card (below the fold), not the top of Settings.
+	await page.goto('/app');
+	const photoStep = page.getByTestId('setup-checklist').getByRole('link', { name: /Add a photo/ });
+	await expect(photoStep).toHaveAttribute('href', '/app/settings#photo');
+	await photoStep.click();
+	await expect(page).toHaveURL(/\/app\/settings#photo$/);
+	await expect.poll(() => gapBelowTopBar(page, 'photo')).toBeGreaterThanOrEqual(8);
+	await expect(page.locator('#photo')).toBeInViewport();
 	await page.goto('/app/settings');
 	await page.waitForLoadState('networkidle');
 	const lat = page.getByLabel('Latitude');
