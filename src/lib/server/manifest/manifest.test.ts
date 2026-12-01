@@ -5,7 +5,7 @@ import { freshDb, makeDropzone } from '../domain/testing.ts';
 import { zonedTime, wallClock } from './time.ts';
 import { displayTokenOf, newDisplayToken, publicDisplayDropzone, sameToken, setDisplayToken } from './display.ts';
 import { needsConfirm } from './context.ts';
-import { callPhase, completeConfirm, confirmed, formAction, formatCountdown, loadTimesPreview, pageWithoutAction, pickedOverFree, rentalApplies, rentalLabel, rentalLine, teamOptionLabel, totalLabel, slotExtrasFor, tandemOverFree, tandemVideoHint, pilotOptions, removeSlotConfirm, friendlyError, nextStep, shiftDay, slotMoney, unpaidSlots, quoteQuery } from '../../components/manifest/manifest.ts';
+import { callPhase, completeConfirm, confirmed, formAction, formatCountdown, loadTimesPreview, pageWithoutAction, pickedOverFree, rentalApplies, rentalLabel, rentalLine, teamOptionLabel, totalLabel, slotExtrasFor, tandemOverFree, tandemVideoHint, pilotOptions, removeSlotConfirm, friendlyError, nextStep, shiftDay, slotMoney, slotPayState, unpaidSlots, quoteQuery } from '../../components/manifest/manifest.ts';
 
 describe('confirmed (act confirm option)', () => {
 	test('no message = go ahead without asking', () => {
@@ -145,6 +145,16 @@ describe('public display token', () => {
 		const [row] = await db.select().from(dropzones).where(eq(dropzones.id, dz.id));
 		expect(displayTokenOf(row)).toBeNull();
 		expect(await publicDisplayDropzone(db, dz.slug, token)).toBeNull();
+	});
+});
+
+describe('slotPayState', () => {
+	test('spells out how a slot stands: paid with method, reserved in wallet, or unpaid', () => {
+		expect(slotPayState({ paid: true, paidVia: 'cash', held: false })).toBe('paid · Cash');
+		expect(slotPayState({ paid: true, paidVia: 'wallet', held: false })).toBe('paid · Wallet');
+		expect(slotPayState({ paid: true, paidVia: null, held: false })).toBe('paid');
+		expect(slotPayState({ paid: false, paidVia: null, held: true })).toBe('reserved');
+		expect(slotPayState({ paid: false, paidVia: null, held: false })).toBe('unpaid');
 	});
 });
 

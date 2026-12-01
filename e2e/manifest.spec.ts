@@ -208,6 +208,15 @@ test('manifest: the completion summary lists slots still to collect', async ({ p
 	await page.getByRole('checkbox', { name: 'Select Pia Paid' }).check();
 	await page.getByRole('button', { name: /Mark paid/ }).click();
 	await expect(page.getByText('1 slot marked paid')).toBeVisible();
+	const detailUrl = page.url();
+	// The board card spells the payment state out under each amount (no hover titles on phones).
+	await page.goto('/app/manifest');
+	const boardSlot = (name: string) => page.getByTestId('slot-row').filter({ hasText: name });
+	await expect(boardSlot('Pia Paid').getByTestId('slot-pay-state')).toHaveText(/^paid · \w+/);
+	await expect(boardSlot('Pia Paid')).toContainText('450');
+	await expect(boardSlot('Una Unpaid').getByTestId('slot-pay-state')).toHaveText('unpaid');
+	await page.goto(detailUrl);
+	await page.waitForLoadState('networkidle');
 
 	const next = page.getByTestId('next-step');
 	for (const status of ['called', 'boarding', 'departed', 'landed']) {

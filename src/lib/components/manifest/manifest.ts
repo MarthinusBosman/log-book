@@ -2,7 +2,7 @@
  * Client-safe manifest helpers: friendly copy for domain error codes, load-status flow,
  * call-timer phases and formatting. No server imports.
  */
-import { formatMoney, type JumpType, type LoadStatus, type SlotExtra } from '../../domain/constants.ts';
+import { formatMoney, paymentMethodLabel, type JumpType, type LoadStatus, type SlotExtra } from '../../domain/constants.ts';
 import { parseMoney } from '../staffadmin/money.ts';
 
 export function friendlyError(code: string, message: string, details?: Record<string, unknown>, currency = 'USD'): string {
@@ -239,6 +239,15 @@ export function unpaidSlots(slots: readonly { displayName: string; totalMinor: n
 		.filter((s) => !s.paid && s.totalMinor > 0)
 		.map((s) => ({ name: s.displayName, amountMinor: s.totalMinor }))
 		.sort((a, b) => b.amountMinor - a.amountMinor || a.name.localeCompare(b.name));
+}
+
+/**
+ * Short payment state under a slot's amount on the board: "paid · Cash", "paid · Wallet",
+ * "reserved" (held in the jumper's wallet, charged when the load completes) or "unpaid".
+ */
+export function slotPayState(s: { paid: boolean; paidVia: string | null; held: boolean }): string {
+	if (s.paid) return s.paidVia ? `paid · ${paymentMethodLabel(s.paidVia)}` : 'paid';
+	return s.held ? 'reserved' : 'unpaid';
 }
 
 /**

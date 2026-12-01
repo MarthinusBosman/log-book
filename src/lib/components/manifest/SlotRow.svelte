@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { JUMP_TYPE_LABELS, formatMoney, paymentMethodLabel } from '#lib/domain/constants.ts';
+	import { JUMP_TYPE_LABELS, formatMoney } from '#lib/domain/constants.ts';
 	import { cn } from '#lib/ui/cn.ts';
 	import type { SlotVM } from './types.ts';
 	import SlotTags from './SlotTags.svelte';
 	import MIcon from './MIcon.svelte';
 	import Avatar from '#lib/ui/Avatar.svelte';
-	import { groupHue } from './manifest.ts';
+	import { groupHue, slotPayState } from './manifest.ts';
 
 	type Props = {
 		slot: SlotVM;
@@ -20,6 +20,7 @@
 	};
 	let { slot, currency, href, draggable = false, showMoney = true, ondragstart, ondragend, class: className }: Props = $props();
 
+	const payState = $derived(slotPayState(slot));
 	const stripe = $derived(slot.colour ?? (slot.groupId ? `hsl(${groupHue(slot.groupId)} 70% 55%)` : (slot.tiColour ?? 'transparent')));
 </script>
 
@@ -55,13 +56,14 @@
 		<span class="shrink-0 text-right text-xs">
 			{#if slot.staffRole && slot.totalMinor === 0}
 				<span class="text-subtle">Staff</span>
-			{:else if slot.paid}
-				<span class="inline-flex items-center gap-1 font-medium text-success" title="Paid{slot.paidVia ? ` (${paymentMethodLabel(slot.paidVia)})` : ''}"><MIcon name="check" class="size-3.5" />Paid</span>
+			{:else if slot.totalMinor <= 0}
+				<span class="text-subtle">Free</span>
 			{:else}
-				<span class={cn('font-medium tabular-nums', slot.held ? 'text-muted' : 'text-warning')} title={slot.held ? 'Reserved in wallet' : 'Unpaid'}>
-					{formatMoney(slot.totalMinor, currency)}
+				<!-- Amount on top, state spelled out below (titles don't show on phones) -->
+				<span class={cn('inline-flex items-center gap-1 font-medium tabular-nums', slot.paid ? 'text-success' : slot.held ? 'text-muted' : 'text-warning')}>
+					{#if slot.paid}<MIcon name="check" class="size-3.5" />{/if}{formatMoney(slot.totalMinor, currency)}
 				</span>
-				<span class="block text-[10px] text-subtle">{slot.held ? 'wallet' : 'unpaid'}</span>
+				<span class="block text-[10px] text-subtle" data-testid="slot-pay-state">{payState}</span>
 			{/if}
 		</span>
 	{/if}
