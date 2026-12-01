@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { aadDueText, countdown, exportQuery, fmtFreefall, groupByDay, joinableCount, jumperLoadStatusLabel, loggedScope, relativeTime, slotChangeMessage, walletShortfall } from './format.ts';
+import { aadDueText, countdown, exportQuery, fmtFreefall, groupByDay, joinableCount, jumperLoadStatusLabel, loggedScope, relativeTime, slotChangeMessage, walletShortfall, wingLoadingBand } from './format.ts';
 
 test('slotChangeMessage names what changed', () => {
 	expect(slotChangeMessage({ jumpType: 'belly', extras: [] }, { jumpType: 'freefly', extras: [] })).toBe('Jump type changed to Freeflying');
@@ -136,4 +136,16 @@ test('aadDueText names end of life when that date drives the AAD status', () => 
 	expect(aadDueText({ status: 'overdue', daysLeft: -3, dueOn: '2026-11-11', cause: 'service' })).toEqual({ badge: 'Overdue by 3 days', sub: 'Service due 11 Nov 2026' });
 	expect(aadDueText({ status: 'ok', daysLeft: 200, dueOn: '2027-06-02', cause: 'service' }).badge).toBe('OK · 200 days');
 	expect(aadDueText({ status: 'unknown', daysLeft: null, dueOn: null, cause: null })).toEqual({ badge: 'Not set', sub: 'No dates set' });
+});
+
+test('wingLoadingBand: words with the colour, bands at 1.2 and 1.6', () => {
+	expect(wingLoadingBand(null)).toBeNull();
+	expect(wingLoadingBand(0)).toBeNull();
+	expect(wingLoadingBand(1.14)).toMatchObject({ tone: 'success', label: 'Moderate' });
+	expect(wingLoadingBand(1.2)?.tone).toBe('success');
+	expect(wingLoadingBand(1.21)).toMatchObject({ tone: 'warning', label: 'Elevated' });
+	expect(wingLoadingBand(1.6)?.tone).toBe('warning');
+	const high = wingLoadingBand(1.67);
+	expect(high).toMatchObject({ tone: 'danger', label: 'High' });
+	expect(high?.hint).toContain('downsizing');
 });

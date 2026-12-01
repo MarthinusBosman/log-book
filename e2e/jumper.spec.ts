@@ -155,12 +155,23 @@ test('jumper: check in, log + edit a jump, export, gear, profile, team, wallet',
 	await page.getByLabel('Size (sq ft)').first().fill('170');
 	await page.getByLabel('Exit weight (kg)').fill('88');
 	await expect(page.getByTestId('wing-loading')).toContainText('1.14');
+	// The colour band is spelled out, not colour alone
+	await expect(page.getByTestId('wing-loading')).toContainText('Moderate');
+	await page.getByLabel('Size (sq ft)').first().fill('115');
+	await expect(page.getByTestId('wing-loading')).toContainText('1.69 lb/ft² · High');
+	await expect(page.getByTestId('wing-loading-hint')).toContainText('downsizing rules');
+	await page.getByLabel('Size (sq ft)').first().fill('170');
+	await expect(page.getByTestId('wing-loading')).toContainText('1.14');
 	await page.getByLabel('Reserve canopy *').fill('PD 160');
 	await page.getByLabel('Last repack date *').fill('2026-01-01');
 	await page.getByTestId('save-rig').click();
 	await expect(page).toHaveURL(/\/app\/my-gear\/[0-9a-f-]+/);
+	// No weight in the profile yet: the weight typed on the form is kept with the rig
+	await expect(page.getByLabel('Exit weight (kg)')).toHaveValue('88');
+	await expect(page.getByTestId('wing-loading')).toContainText('1.14 lb/ft² · Moderate');
 	await page.goto('/app/my-gear');
 	await expect(page.getByTestId('rig-card')).toHaveCount(1);
+	await expect(page.getByTestId('rig-wing-loading')).toHaveAttribute('title', 'Wing loading 1.14 lb/ft² · Moderate');
 
 	// Profile credentials
 	await page.goto('/app/profile?tab=credentials');

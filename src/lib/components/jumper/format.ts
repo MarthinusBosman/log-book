@@ -211,6 +211,19 @@ export function slotChangeMessage(
 	return 'Nothing changed';
 }
 
+/** How a wing loading reads: colour tone plus words, so the colour is never the only cue. */
+export type WingLoadingBand = { tone: 'success' | 'warning' | 'danger'; label: string; hint: string };
+
+const DOWNSIZE_ADVICE = "Check your federation's canopy downsizing rules for your licence and jump numbers.";
+
+/** Pure: band for a wing loading in lb/ft² (null when unknown). Bands: ≤ 1.2, ≤ 1.6, above. */
+export function wingLoadingBand(wl: number | null | undefined): WingLoadingBand | null {
+	if (wl === null || wl === undefined || !(wl > 0)) return null;
+	if (wl > 1.6) return { tone: 'danger', label: 'High', hint: `Above 1.6 lb/ft² is high-performance loading. ${DOWNSIZE_ADVICE}` };
+	if (wl > 1.2) return { tone: 'warning', label: 'Elevated', hint: `Above 1.2 lb/ft². ${DOWNSIZE_ADVICE}` };
+	return { tone: 'success', label: 'Moderate', hint: 'Up to 1.2 lb/ft².' };
+}
+
 /** Jumper's wallet as the self-manifest join form sees it. */
 export type JoinWallet = {
 	availableMinor: number;

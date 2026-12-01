@@ -3,12 +3,17 @@
 	import { Button, Input } from '#lib/ui/index.ts';
 	import FormAlert from './FormAlert.svelte';
 	import Textarea from './Textarea.svelte';
+	import { wingLoadingBand } from './format.ts';
 
 	type Values = Partial<{
 		name: string | null;
 		container: string | null;
 		mainCanopy: string | null;
 		mainSizeSqft: number | string | null;
+		/** Echo of a failed post (the form's own weight field). */
+		exitWeightKg: number | string | null;
+		/** Saved wing loading (edit form): gives back the weight when the profile has none. */
+		wingLoading: number | null;
 		reserveCanopy: string | null;
 		reserveSizeSqft: number | string | null;
 		reserveRepackedOn: string | null;
@@ -26,13 +31,20 @@
 	// svelte-ignore state_referenced_locally
 	let main = $state<number | string | null>(values.mainSizeSqft ?? '');
 	// svelte-ignore state_referenced_locally
-	let weight = $state<number | string | null>(exitWeightKg ?? '');
+	let weight = $state<number | string | null>(values.exitWeightKg ?? exitWeightKg ?? savedWeight());
+	/** Exit weight behind a saved wing loading (whole kg), for rigs saved without a profile weight. */
+	function savedWeight(): number | string {
+		const s = Number(values.mainSizeSqft);
+		return values.wingLoading && s > 0 ? Math.round((values.wingLoading * s) / 2.20462) : '';
+	}
 	const wl = $derived.by(() => {
 		const s = Number(main);
 		const w = Number(weight);
 		return s > 0 && w > 0 ? Math.round(((w * 2.20462) / s) * 100) / 100 : null;
 	});
-	const wlTone = $derived(wl === null ? '' : wl > 1.6 ? 'text-danger' : wl > 1.2 ? 'text-warning' : 'text-success');
+	const band = $derived(wingLoadingBand(wl));
+	const toneClass = { success: 'text-success', warning: 'text-warning', danger: 'text-danger' } as const;
+	const wlTone = $derived(band ? toneClass[band.tone] : '');
 </script>
 
 <form
@@ -61,11 +73,14 @@
 		<div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
 			<Input label="Main canopy *" name="mainCanopy" placeholder="Sabre3, Pilot…" value={values.mainCanopy ?? ''} class="col-span-2 sm:col-span-1" required />
 			<Input label="Size (sq ft)" name="mainSizeSqft" type="number" inputmode="numeric" min="20" max="500" bind:value={main} />
-			<Input label="Exit weight (kg)" type="number" inputmode="decimal" min="30" max="200" bind:value={weight} hint="From your profile" />
+			<Input label="Exit weight (kg)" name="exitWeightKg" type="number" inputmode="decimal" step="any" min="30" max="250" bind:value={weight} hint={exitWeightKg ? 'From your profile' : 'Not in your profile yet: kept with this rig'} />
 		</div>
-		<div class="flex items-center justify-between rounded-xl border border-border bg-surface-2/50 px-4 py-3" data-testid="wing-loading">
-			<span class="text-sm text-muted">Wing loading</span>
-			<span class="text-lg font-semibold tabular-nums {wlTone}">{wl === null ? '—' : `${wl.toFixed(2)} lb/ft²`}</span>
+		<div class="rounded-xl border border-border bg-surface-2/50 px-4 py-3" data-testid="wing-loading">
+			<div class="flex items-center justify-between gap-3">
+				<span class="text-sm text-muted">Wing loading</span>
+				<span class="text-lg font-semibold tabular-nums {wlTone}">{wl === null ? '—' : `${wl.toFixed(2)} lb/ft²`}{band ? ` · ${band.label}` : ''}</span>
+			</div>
+			{#if band}<p class="mt-1 text-xs text-muted" data-testid="wing-loading-hint">{band.hint}</p>{/if}
 		</div>
 	</section>
 

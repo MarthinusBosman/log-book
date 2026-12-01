@@ -187,6 +187,7 @@ describe('rig form echo', () => {
 			container: 'Mirage G4',
 			mainCanopy: 'Sabre3',
 			mainSizeSqft: 170,
+			exitWeightKg: null,
 			reserveCanopy: null,
 			reserveSizeSqft: '15x',
 			reserveRepackedOn: '0202-05-01',

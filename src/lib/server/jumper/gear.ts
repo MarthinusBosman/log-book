@@ -71,6 +71,7 @@ export function rigFormEcho(form: FormData) {
 		container: text('container'),
 		mainCanopy: text('mainCanopy'),
 		mainSizeSqft: num('mainSizeSqft'),
+		exitWeightKg: num('exitWeightKg'),
 		reserveCanopy: text('reserveCanopy'),
 		reserveSizeSqft: num('reserveSizeSqft'),
 		reserveRepackedOn: text('reserveRepackedOn'),
@@ -99,6 +100,10 @@ export function parseRigForm(form: FormData, exitWeightKg: number | null): RigIn
 	if (!opt(form, 'mainCanopy')) throw new DomainError('invalid', 'Main canopy is required');
 	if (!opt(form, 'reserveCanopy')) throw new DomainError('invalid', 'Reserve canopy is required');
 	const main = size(form, 'mainSizeSqft', 'Main');
+	// The profile weight wins (the rig list recomputes from it); the weight typed on the form only
+	// counts when the profile has none, so the wing loading the jumper saw is kept with the rig.
+	const typed = num(form, 'exitWeightKg');
+	const weight = exitWeightKg ?? (typed !== null && Number.isFinite(typed) && typed >= 30 && typed <= 250 ? typed : null);
 	const interval = int(form, 'repackIntervalDays');
 	if (interval !== null && (!Number.isFinite(interval) || interval < 30 || interval > 400)) throw new DomainError('invalid', 'Repack interval must be 30–400 days');
 	const repacked = opt(form, 'reserveRepackedOn');
@@ -109,7 +114,7 @@ export function parseRigForm(form: FormData, exitWeightKg: number | null): RigIn
 		container,
 		mainCanopy: opt(form, 'mainCanopy'),
 		mainSizeSqft: main,
-		wingLoading: wingLoading(exitWeightKg, main),
+		wingLoading: wingLoading(weight, main),
 		reserveCanopy: opt(form, 'reserveCanopy'),
 		reserveSizeSqft: size(form, 'reserveSizeSqft', 'Reserve'),
 		reserveRepackedOn: repacked,

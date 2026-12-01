@@ -2,10 +2,11 @@
 	import { Badge, Icon, cn } from '#lib/ui/index.ts';
 	import type { RigView } from '#lib/server/jumper/gear.ts';
 	import JIcon from './JIcon.svelte';
-	import { DUE_TONES, aadDueText, dueLabel, fmtDate } from './format.ts';
+	import { DUE_TONES, aadDueText, dueLabel, fmtDate, wingLoadingBand } from './format.ts';
 
 	let { rig, level = 3 }: { rig: RigView; level?: 2 | 3 } = $props();
 	const aadText = $derived(aadDueText(rig.aadDue));
+	const wlBand = $derived(wingLoadingBand(rig.wingLoading));
 	const bar = { ok: 'bg-success', due_soon: 'bg-warning', overdue: 'bg-danger', unknown: 'bg-border-strong' } as const;
 </script>
 
@@ -18,7 +19,7 @@
 					<svelte:element this={`h${level}`} class="truncate font-semibold tracking-tight">{rig.title}</svelte:element>
 					<p class="truncate text-sm text-muted">{[rig.container !== rig.title ? rig.container : null, rig.mainCanopy && `${rig.mainCanopy}${rig.mainSizeSqft ? ` ${rig.mainSizeSqft}` : ''}`].filter(Boolean).join(' · ') || 'No canopy details'}</p>
 				</div>
-				{#if rig.wingLoading}<span class="shrink-0 rounded-lg bg-surface-2 px-2 py-1 text-xs font-medium tabular-nums">WL {rig.wingLoading.toFixed(2)}</span>{/if}
+				{#if rig.wingLoading}<span class="shrink-0 rounded-lg bg-surface-2 px-2 py-1 text-xs font-medium tabular-nums" title="Wing loading {rig.wingLoading.toFixed(2)} lb/ft²{wlBand ? ` · ${wlBand.label}` : ''}" data-testid="rig-wing-loading"><span aria-hidden="true">WL</span><span class="sr-only">Wing loading</span> {rig.wingLoading.toFixed(2)}</span>{/if}
 			</div>
 		</div>
 	</div>
