@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { aadDueText, countdown, exportQuery, fmtFreefall, groupByDay, joinableCount, jumperLoadStatusLabel, loggedScope, relativeTime, walletShortfall } from './format.ts';
+import { aadDueText, countdown, exportQuery, fmtFreefall, groupByDay, joinableCount, jumperLoadStatusLabel, loggedScope, relativeTime, slotChangeMessage, walletShortfall } from './format.ts';
+
+test('slotChangeMessage names what changed', () => {
+	expect(slotChangeMessage({ jumpType: 'belly', extras: [] }, { jumpType: 'freefly', extras: [] })).toBe('Jump type changed to Freeflying');
+	expect(slotChangeMessage({ jumpType: 'belly', extras: ['handcam'] }, { jumpType: 'belly', extras: [] })).toBe('Add-ons updated');
+	expect(slotChangeMessage({ jumpType: 'belly', extras: [] }, { jumpType: 'angle', extras: ['extra_altitude'] })).toBe('Changed to Angle and updated your add-ons');
+	// same add-ons in another order (or duplicated) is no change
+	expect(slotChangeMessage({ jumpType: 'belly', extras: ['handcam', 'gear_rental'] }, { jumpType: 'belly', extras: ['gear_rental', 'handcam', 'handcam'] })).toBe('Nothing changed');
+});
 
 test('relativeTime prints older instants on the given timezone calendar', () => {
 	const now = Date.parse('2026-11-18T10:00:00Z');

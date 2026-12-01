@@ -1146,7 +1146,15 @@ test('changing or leaving a load works before hydration / without JS, and leavin
 	await load.getByTestId('change-slot').click();
 	await expect(load.getByRole('button', { name: 'Save changes' })).toBeVisible();
 	expect(page.url()).toBe(url);
+	// Saving names what changed (it used to say "Jump type has been changed" for any save)
+	await load.locator('label', { hasText: 'Freeflying' }).click();
+	await load.getByRole('button', { name: 'Save changes' }).click();
+	await expect(page.locator('[role=status], [aria-live]').filter({ hasText: 'Jump type changed to Freeflying' }).first()).toBeVisible();
+	await expect(load.getByRole('button', { name: 'Save changes' })).toHaveCount(0);
 	await load.getByTestId('change-slot').click();
+	await expect(load.getByRole('button', { name: 'Save changes' })).toBeVisible();
+	await load.getByRole('button', { name: 'Save changes' }).click();
+	await expect(page.locator('[role=status], [aria-live]').filter({ hasText: 'Nothing changed' }).first()).toBeVisible();
 	await expect(load.getByRole('button', { name: 'Save changes' })).toHaveCount(0);
 	const leave = load.getByTestId('leave-load');
 	await leave.locator('summary').click();

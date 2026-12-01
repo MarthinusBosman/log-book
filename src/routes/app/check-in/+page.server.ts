@@ -15,6 +15,7 @@ import { CHANGE_JUMP_TYPES, TEAM_JUMP_TYPES, loadCard, priceTable } from '#lib/s
 import { bool, domainFail, num, requireUser, str } from '#lib/server/jumper/forms.ts';
 import { SOLO_JUMP_TYPES, SPORT_EXTRAS, type JumpType, type SlotExtra } from '#lib/domain/constants.ts';
 import { membershipWarningFor } from '#lib/server/memberships/service.ts';
+import { slotChangeMessage } from '#lib/components/jumper/format.ts';
 import { requestDropzone } from '#lib/server/request-cache.ts';
 import { DZ_COOKIE } from '#lib/server/dropzones/index.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -255,8 +256,9 @@ export const actions: Actions = {
 			const slot = (await locals.db.select().from(slots).where(and(eq(slots.id, slotId), eq(slots.userId, user.id))).limit(1))[0];
 			if (!slot) throw new DomainError('not_found', 'Slot not found');
 			if (slot.staffRole) throw new DomainError('forbidden', 'Staff slots are managed by manifest');
-			await loads.updateSlot(locals.db, slotId, { jumpType: asJumpType(str(form, 'jumpType'), CHANGE_JUMP_TYPES), extras: asExtras(form) }, { by: user.id, selfService: true });
-			return { action: 'change', loadId: slot.loadId, success: 'Jump type has been changed' };
+			const next = { jumpType: asJumpType(str(form, 'jumpType'), CHANGE_JUMP_TYPES), extras: asExtras(form) };
+			await loads.updateSlot(locals.db, slotId, next, { by: user.id, selfService: true });
+			return { action: 'change', loadId: slot.loadId, success: slotChangeMessage(slot, next) };
 		} catch (e) {
 			return domainFail(e, { action: 'change' });
 		}

@@ -1,5 +1,13 @@
 /** Client-safe display helpers for the jumper area. */
-import { LOAD_STATUS_LABELS, type DueStatus, type LoadStatus } from '#lib/domain/constants.ts';
+import {
+	JUMP_TYPE_LABELS,
+	LOAD_STATUS_LABELS,
+	normalizeExtras,
+	type DueStatus,
+	type JumpType,
+	type LoadStatus,
+	type SlotExtra
+} from '#lib/domain/constants.ts';
 import { CALL_PHASE_LABELS, callPhase } from '#lib/components/manifest/manifest.ts';
 import type { BadgeTone } from '#lib/ui/Badge.svelte';
 
@@ -183,6 +191,24 @@ export function countdown(target: number, now: number): string | null {
 /** Loads a jumper can still join (self-service status, not full, not already on it); matches the dashboard's "N open now". */
 export function joinableCount(loads: { status: string; full: boolean; mine: unknown }[], selfService: readonly string[]): number {
 	return loads.filter((l) => selfService.includes(l.status) && !l.full && !l.mine).length;
+}
+
+/**
+ * Toast after a jumper's Change: says what actually changed ('Jump type changed to Freeflying',
+ * 'Add-ons updated', both, or 'Nothing changed') instead of always claiming a new jump type.
+ */
+export function slotChangeMessage(
+	before: { jumpType: string; extras: readonly SlotExtra[] },
+	after: { jumpType: JumpType; extras: readonly SlotExtra[] }
+): string {
+	const typeChanged = before.jumpType !== after.jumpType;
+	const a = normalizeExtras(before.extras).sort().join();
+	const b = normalizeExtras(after.extras).sort().join();
+	const extrasChanged = a !== b;
+	if (typeChanged && extrasChanged) return `Changed to ${JUMP_TYPE_LABELS[after.jumpType]} and updated your add-ons`;
+	if (typeChanged) return `Jump type changed to ${JUMP_TYPE_LABELS[after.jumpType]}`;
+	if (extrasChanged) return 'Add-ons updated';
+	return 'Nothing changed';
 }
 
 /** Jumper's wallet as the self-manifest join form sees it. */
