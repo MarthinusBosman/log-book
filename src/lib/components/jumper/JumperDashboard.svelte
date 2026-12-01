@@ -23,6 +23,9 @@
 	const next = $derived(data.next);
 	const callLeft = $derived(next?.load.callDueAt && next.load.status === 'called' ? countdown(next.load.callDueAt, now) : null);
 	const schedLeft = $derived(next?.load.scheduledAt && next.load.status !== 'called' ? countdown(next.load.scheduledAt, now) : null);
+	// Called / boarding: the big line below already says the status ("20 min call · time to gear
+	// up", "Gear up", "Boarding"), so the corner badge would repeat it word for word.
+	const statusInBody = $derived(next?.load.status === 'called' || next?.load.status === 'boarding');
 	const statusTone = (s: string) => (s === 'called' ? 'warning' : s === 'boarding' ? 'danger' : 'brand');
 
 	type Action = { href: string; label: string; hint: string; icon?: IconName; jicon?: JIconName; testid: string };
@@ -60,7 +63,9 @@
 								: ''}
 						</p>
 					</div>
-					<Badge tone={statusTone(next.load.status)} dot>{jumperLoadStatusLabel(next.load.status, next.load.callDueAt, now)}</Badge>
+					{#if !statusInBody}
+						<span data-testid="load-status"><Badge tone={statusTone(next.load.status)} dot>{jumperLoadStatusLabel(next.load.status, next.load.callDueAt, now)}</Badge></span>
+					{/if}
 				</div>
 				<div class="relative mt-6 flex flex-wrap items-end justify-between gap-4">
 					<div>

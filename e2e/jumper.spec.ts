@@ -291,10 +291,14 @@ test('self-manifest stops at boarding: the jumper can no longer join or leave', 
 	await expect(hero).toContainText('time to gear up');
 	await expect(hero.getByTestId('countdown')).toHaveText(/^(19|20)m \d\ds$/);
 	await expect(hero.getByTestId('call-over')).toHaveCount(0);
+	// The status is said once: no corner badge repeating "20 min call" while the body shows it.
+	await expect(hero.getByTestId('load-status')).toHaveCount(0);
+	expect((await hero.innerText()).match(/min call/g)).toHaveLength(1);
 	await dashTab.clock.fastForward('21:00');
 	await expect(hero.getByTestId('call-over')).toHaveText('Gear up');
 	await expect(hero).toContainText('Call time is up');
 	await expect(hero.getByTestId('countdown')).toHaveCount(0);
+	expect((await hero.innerText()).match(/Gear up/g)).toHaveLength(1);
 	await dashTab.close();
 	for (const n of ['1', '2']) {
 		const card = page.locator(`[data-testid=load-card][data-load-number="${n}"]`);
