@@ -281,6 +281,21 @@ test('self-manifest stops at boarding: the jumper can no longer join or leave', 
 	await expect(calledCard).not.toContainText('20 min call');
 	await expect(calledCard).not.toContainText('to gear up');
 	await jumperTab.close();
+	// The dashboard's "Your next load" hero follows the same timer: countdown to gear up, then
+	// "Gear up" once the call time is up (and the countdown goes away).
+	const dashTab = await page.context().newPage();
+	await dashTab.clock.install();
+	await dashTab.goto('/app');
+	const hero = dashTab.getByTestId('jumper-dashboard').getByTestId('next-load');
+	await expect(hero).toContainText('Load 1');
+	await expect(hero).toContainText('time to gear up');
+	await expect(hero.getByTestId('countdown')).toHaveText(/^(19|20)m \d\ds$/);
+	await expect(hero.getByTestId('call-over')).toHaveCount(0);
+	await dashTab.clock.fastForward('21:00');
+	await expect(hero.getByTestId('call-over')).toHaveText('Gear up');
+	await expect(hero).toContainText('Call time is up');
+	await expect(hero.getByTestId('countdown')).toHaveCount(0);
+	await dashTab.close();
 	for (const n of ['1', '2']) {
 		const card = page.locator(`[data-testid=load-card][data-load-number="${n}"]`);
 		for (const status of n === '1' ? ['boarding'] : ['called', 'boarding']) {
