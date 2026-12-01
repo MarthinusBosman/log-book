@@ -25,9 +25,11 @@ describe('setup checklist', () => {
 		await makeMember(db, dz.id, ['manifest']);
 		await addSection(db, { dropzoneId: dz.id, audience: 'sport', title: 'Risk', content: 'Dangerous.' });
 		await addBookingSlots(db, { dropzoneId: dz.id, date: '2026-11-14', time: '09:00', capacity: 4 });
-		expect(await pending({ ...dz, description: 'Hi', openDays: ['sat'], photoFileId: 'f', lat: -33.03, lng: 18.17 })).toEqual(['prices']);
+		expect(await pending({ ...dz, description: 'Hi', openDays: ['sat'], photoFileId: 'f', lat: -33.03, lng: 18.17, indemnitySportActive: true })).toEqual(['prices']);
 		// the photo is optional: it never keeps the card on screen by itself
-		const steps = (await setupChecklist(db, { ...dz, description: 'Hi', openDays: ['sat'], lat: -33.03, lng: 18.17 }, NOW)).map((s) => (s.id === 'prices' ? { ...s, done: true } : s));
+		const steps = (
+			await setupChecklist(db, { ...dz, description: 'Hi', openDays: ['sat'], lat: -33.03, lng: 18.17, indemnitySportActive: true }, NOW)
+		).map((s) => (s.id === 'prices' ? { ...s, done: true } : s));
 		expect(steps.find((s) => s.id === 'photo')!.done).toBe(false);
 		expect(steps.find((s) => s.id === 'photo')!.href).toBe('/app/settings#photo'); // lands on the Photo card, below the fold
 		expect(setupPending(steps)).toBe(false);
@@ -40,6 +42,18 @@ describe('setup checklist', () => {
 		expect((await step({ ...dz, lat: -33.03, lng: null })).done).toBe(false);
 		expect((await step({ ...dz, lat: 0, lng: 0 })).done).toBe(true); // 0 is a real coordinate
 		expect((await step({ ...dz, lat: -33.03, lng: 18.17 })).optional).toBeUndefined(); // keeps the card on screen
+	});
+
+	test('the waivers step needs a form that is switched on, not just written', async () => {
+		const { dz } = await makeDropzone(db);
+		const step = async (d: typeof dz) => (await setupChecklist(db, d, NOW)).find((s) => s.id === 'waivers')!;
+		expect((await step({ ...dz, indemnityTandemActive: true })).done).toBe(false); // nothing written yet
+		await addSection(db, { dropzoneId: dz.id, audience: 'tandem', title: 'Risk', content: 'Dangerous.' });
+		const off = await step({ ...dz, indemnityTandemActive: false, indemnitySportActive: false });
+		expect(off.done).toBe(false);
+		expect(off.body).toMatch(/switched off/);
+		expect((await step({ ...dz, indemnityTandemActive: true })).done).toBe(true);
+		expect((await step({ ...dz, indemnityTandemActive: false, indemnitySportActive: true })).body).not.toMatch(/switched off/);
 	});
 
 	test('a priced dropzone has the prices step done', async () => {

@@ -14,7 +14,7 @@ export const setupPending = (steps: SetupStep[]) => steps.some((s) => !s.done &&
 
 export async function setupChecklist(
 	db: Database,
-	dz: Pick<Dropzone, 'id' | 'slug' | 'description' | 'openDays' | 'photoFileId' | 'timezone' | 'lat' | 'lng'>,
+	dz: Pick<Dropzone, 'id' | 'slug' | 'description' | 'openDays' | 'photoFileId' | 'timezone' | 'lat' | 'lng' | 'indemnityTandemActive' | 'indemnitySportActive'>,
 	now: number = Date.now()
 ): Promise<SetupStep[]> {
 	const today = localDate(now, dz.timezone);
@@ -39,6 +39,7 @@ export async function setupChecklist(
 		.from(sql`(select 1)`);
 	const r = rows[0];
 	const [hasPlane, hasPrices, hasStaff, hasWaiver, hasSlots] = [r?.plane, r?.prices, r?.staff, r?.waiver, r?.slots].map((v) => Number(v) === 1);
+	const waiverOn = dz.indemnityTandemActive || dz.indemnitySportActive;
 	return [
 		{ id: 'profile', title: 'Describe your dropzone', body: 'Description, opening days and hours.', href: '/app/settings', done: !!dz.description?.trim() && dz.openDays.length > 0 },
 		{
@@ -52,7 +53,14 @@ export async function setupChecklist(
 		{ id: 'aircraft', title: 'Add your aircraft', body: 'Capacity and weight limit for every load.', href: '/app/aircraft', done: hasPlane },
 		{ id: 'prices', title: 'Set your prices', body: 'Manifest prices every slot from the pricelist.', href: '/app/pricelist', done: hasPrices },
 		{ id: 'staff', title: 'Invite your staff', body: 'Manifest, instructors, pilots and riggers.', href: '/app/settings/members', done: hasStaff },
-		{ id: 'waivers', title: 'Write your waivers', body: 'Tandem and sport-jumper indemnity forms.', href: '/app/waivers', done: hasWaiver },
+		{
+			id: 'waivers',
+			title: 'Write your waivers',
+			// Written isn't enough: nobody is asked to sign until a form is switched on.
+			body: hasWaiver && !waiverOn ? 'Written but switched off: activate a form so people sign it.' : 'Tandem and sport-jumper indemnity forms.',
+			href: '/app/waivers',
+			done: hasWaiver && waiverOn
+		},
 		{ id: 'booking', title: 'Open tandem bookings', body: `Booking times for /dz/${dz.slug}.`, href: '/app/tandems/slots', done: hasSlots }
 	];
 }

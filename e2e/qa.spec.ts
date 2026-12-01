@@ -47,7 +47,7 @@ test('owner onboarding → jumper sees only jumper nav, is prompted for the waiv
 	await expect(page.getByTestId('setup-checklist')).toContainText('0 of 8 done');
 	await expect(page.locator('a[href="/app/pricelist"]').first()).toBeAttached();
 
-	// Sport waiver: activate + one section → the "write your waivers" step ticks off
+	// Sport waiver: one section + activate → the "write your waivers" step ticks off
 	await page.goto('/app/waivers?tab=sport');
 	await page.waitForLoadState('networkidle');
 	// No live sport form yet: "Sign as jumper" would only lead to "No online waiver"
@@ -63,6 +63,12 @@ test('owner onboarding → jumper sees only jumper nav, is prompted for the waiv
 	const card = await page.getByTestId('builder-sport').getByTestId('section').first().boundingBox();
 	const text = await page.getByTestId('builder-sport').getByTestId('section-text').first().boundingBox();
 	expect(text!.width).toBeGreaterThan(card!.width * (mobile ? 0.75 : 0.6));
+	// Written but still switched off: nobody signs it yet, so the step stays open and says why
+	await page.goto('/app');
+	await expect(page.getByTestId('setup-checklist')).toContainText('0 of 8 done');
+	await expect(page.getByTestId('setup-checklist').getByRole('link', { name: /Write your waivers/ })).toContainText('switched off');
+	await page.goto('/app/waivers?tab=sport');
+	await page.waitForLoadState('networkidle');
 	await page.getByTestId('toggle-sport').click();
 	await expect(page.getByTestId('toggle-sport')).toHaveText('Switch off');
 	await expect(signAsJumper).toBeVisible();
