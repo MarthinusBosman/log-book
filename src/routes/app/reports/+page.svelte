@@ -7,6 +7,7 @@
 	import ColumnChart from '#lib/components/staffadmin/charts/ColumnChart.svelte';
 	import BarList from '#lib/components/staffadmin/charts/BarList.svelte';
 	import { timeSeries } from '#lib/components/staffadmin/series.ts';
+	import { walletFlowSummary } from '#lib/components/staffadmin/wallet-flow.ts';
 	import { staffWork } from '#lib/components/staffadmin/staff-work.ts';
 	import { fmtDate } from '#lib/components/jumper/format.ts';
 	import { SLOT_EXTRA_LABELS, formatMoney, paymentMethodLabel, type SlotExtra } from '#lib/domain/constants.ts';
@@ -42,7 +43,6 @@
 		{ label: 'Outside cam', v: t.outsideVideo },
 		{ label: 'Extreme ride', v: t.extremeRide }
 	]);
-	const net = $derived(data.wallet.totals.topupMinor - data.wallet.totals.chargeMinor);
 </script>
 
 <svelte:head><title>Reports</title></svelte:head>
@@ -165,7 +165,7 @@
 
 	{#if data.walletEnabled || data.wallet.days.length}
 		<Card class="lg:col-span-3">
-			{@render head('Wallet top-ups vs charges', `Net ${net >= 0 ? '+' : ''}${money(net)} · refunds ${money(data.wallet.totals.refundMinor)} · staff pay ${money(data.wallet.totals.staffPayMinor)}`, 'wallet')}
+			{@render head('Wallet top-ups vs charges', walletFlowSummary(data.wallet.totals, data.staffPayToWallet, money), 'wallet')}
 			<div class="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_16rem]">
 				<ColumnChart
 					label="Wallet top-ups vs charges per {bucketWord}"

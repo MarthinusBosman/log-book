@@ -14,6 +14,7 @@ export const load: PageServerLoad = async (event) => {
 		today: ctx.today,
 		currency: ctx.dz.currency,
 		dzName: ctx.dz.name,
-		walletEnabled: ctx.dz.walletEnabled
+		walletEnabled: ctx.dz.walletEnabled,
+		staffPayToWallet: !!ctx.dz.settings.staffPayToWallet
 	};
 };

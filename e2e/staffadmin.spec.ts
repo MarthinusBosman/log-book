@@ -510,6 +510,10 @@ test('owner runs the back office', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await go(page, '/app/reports');
 	await expect(page.getByText('Wallet top-ups vs charges')).toBeVisible();
+	// This DZ pays staff outside the wallet, so the wallet card doesn't claim an R 0 staff pay
+	// next to the "Staff & pilot pay" tile.
+	await expect(page.getByText(/^Net [+-]?R/)).toBeVisible();
+	expect(await page.getByText(/staff pay/i).count()).toBe(0);
 	// Tandem bookings are counted by the tandem list's stages (Booked … Jumped), not raw statuses.
 	await expect(page.getByRole('list', { name: 'Tandems by stage' })).toBeVisible();
 	const csv = await page.request.get('/app/reports/export?kind=wallet');
