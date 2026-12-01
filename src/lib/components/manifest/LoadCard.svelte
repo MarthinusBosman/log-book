@@ -2,10 +2,10 @@
 	import { enhance } from '$app/forms';
 	import { Button } from '#lib/ui/index.ts';
 	import { cn } from '#lib/ui/cn.ts';
-	import { EDITABLE_LOAD_STATUSES, SELF_SERVICE_LOAD_STATUSES } from '#lib/domain/constants.ts';
+	import { EDITABLE_LOAD_STATUSES, SELF_SERVICE_LOAD_STATUSES, formatMoney } from '#lib/domain/constants.ts';
 	import type { CompleteSummary, LoadVM, SlotVM } from './types.ts';
 	import { page } from '$app/state';
-	import { cancelConfirm, clockTime, completeConfirm, deleteConfirm, formAction, nextStep } from './manifest.ts';
+	import { cancelConfirm, clockTime, completeConfirm, deleteConfirm, formAction, nextStep, toCollect } from './manifest.ts';
 	import { act } from './forms.ts';
 	import StatusPill from './StatusPill.svelte';
 	import Meter from './Meter.svelte';
@@ -52,6 +52,7 @@
 	const selfService = $derived(SELF_SERVICE_LOAD_STATUSES.includes(load.status));
 	const step = $derived(nextStep(load.status));
 	const done = $derived(load.status === 'completed' || load.status === 'cancelled');
+	const owed = $derived(toCollect([load]));
 	let over = $state(false);
 	let busy = $state(false);
 
@@ -75,7 +76,8 @@
 	class={cn(
 		'flex flex-col rounded-2xl border bg-surface transition-[border-color,box-shadow,opacity] duration-150',
 		load.status === 'called' ? 'border-warning/40 shadow-[0_0_0_1px_rgb(251_191_36/0.12)]' : load.status === 'boarding' ? 'border-danger/40' : 'border-border',
-		done && 'opacity-75',
+		// Finished cards are told apart by the grey number tile + status pill, not opacity: a dimmed
+		// card drops small muted text below WCAG contrast.
 		dropTarget && editable && 'border-dashed border-primary/60',
 		over && 'border-primary bg-primary/5 ring-4 ring-primary/15',
 		className
@@ -255,8 +257,13 @@
 			{/if}
 		</footer>
 	{:else if !detail}
-		<footer class="flex items-center justify-end border-t border-border px-3 py-2">
-			<a href="/app/manifest/{load.id}" class="text-xs font-medium text-muted hover:text-fg">View details →</a>
+		<footer class="flex items-center gap-2 border-t border-border px-3 py-2">
+			{#if owed.count}
+				<span class="inline-flex items-center gap-1 text-xs font-medium text-warning" data-testid="load-to-collect">
+					<MIcon name="alert" class="size-3.5" />{owed.count} unpaid · {formatMoney(owed.minor, currency)}
+				</span>
+			{/if}
+			<a href="/app/manifest/{load.id}" class="ml-auto text-xs font-medium text-muted hover:text-fg">View details →</a>
 		</footer>
 	{/if}
 </article>

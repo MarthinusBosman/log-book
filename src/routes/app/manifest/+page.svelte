@@ -8,7 +8,8 @@
 	import CompleteSummaryDialog from '#lib/components/manifest/CompleteSummaryDialog.svelte';
 	import MIcon from '#lib/components/manifest/MIcon.svelte';
 	import { clock, poll } from '#lib/components/manifest/live.svelte.ts';
-	import { ACTIVE_STATUSES, prettyDay, shiftDay } from '#lib/components/manifest/manifest.ts';
+	import { ACTIVE_STATUSES, prettyDay, shiftDay, toCollect } from '#lib/components/manifest/manifest.ts';
+	import { formatMoney } from '#lib/domain/constants.ts';
 	import type { CompleteSummary, LoadVM, SlotVM } from '#lib/components/manifest/types.ts';
 	import { page } from '$app/state';
 	import { newDialogHref, openInPlace, wantsNewDialog } from '#lib/components/staffadmin/open-dialog.ts';
@@ -34,6 +35,7 @@
 
 	const active = $derived(data.loads.filter((l) => ACTIVE_STATUSES.includes(l.status) || l.status === 'departed' || l.status === 'landed'));
 	const finished = $derived(data.loads.filter((l) => l.status === 'completed' || l.status === 'cancelled'));
+	const owed = $derived(toCollect(finished));
 	const totals = $derived({
 		slots: data.loads.filter((l) => l.status !== 'cancelled').reduce((a, l) => a + l.slots.length, 0),
 		flown: data.loads.filter((l) => l.status === 'completed').length,
@@ -153,6 +155,7 @@
 			<summary class="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-muted hover:text-fg [&::-webkit-details-marker]:hidden">
 				<MIcon name="chevronRight" class="size-4 transition-transform group-open:rotate-90" />
 				Completed & cancelled <span class="rounded-md bg-surface-2 px-1.5 text-xs tabular-nums">{finished.length}</span>
+				{#if owed.count}<span class="text-xs font-medium text-warning" data-testid="day-to-collect">{formatMoney(owed.minor, data.dz.currency)} to collect</span>{/if}
 			</summary>
 			<div class="mt-4 grid grid-cols-1 items-start gap-4 md:grid-cols-2 2xl:grid-cols-3">
 				{#each finished as load (load.id)}

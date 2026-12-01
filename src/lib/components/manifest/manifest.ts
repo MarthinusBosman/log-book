@@ -271,6 +271,25 @@ export function slotMoney(slots: readonly { totalMinor: number; paid: boolean; h
 }
 
 /**
+ * Money still to collect on the day's COMPLETED loads (cancelled loads owe nothing): how many
+ * slots and how much. Shown on finished load cards and the "Completed & cancelled" header so the
+ * desk sees open money without expanding every card.
+ */
+export function toCollect(loads: readonly { status: LoadStatus; slots: readonly { totalMinor: number; paid: boolean; held: boolean }[] }[]) {
+	let count = 0;
+	let minor = 0;
+	for (const l of loads) {
+		if (l.status !== 'completed') continue;
+		for (const s of l.slots) {
+			if (s.paid || s.held || s.totalMinor <= 0) continue;
+			count++;
+			minor += s.totalMinor;
+		}
+	}
+	return { count, minor };
+}
+
+/**
  * Ask `message` via `ask` (window.confirm in the browser); true when the user agreed or there's
  * nothing to ask. Used by `act({ confirm })` so "Cancel" really cancels the enhanced submit.
  */

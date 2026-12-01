@@ -5,7 +5,7 @@ import { freshDb, makeDropzone } from '../domain/testing.ts';
 import { zonedTime, wallClock } from './time.ts';
 import { displayTokenOf, newDisplayToken, publicDisplayDropzone, sameToken, setDisplayToken } from './display.ts';
 import { needsConfirm } from './context.ts';
-import { callPhase, completeConfirm, confirmed, formAction, formatCountdown, loadTimesPreview, pageWithoutAction, pickedOverFree, rentalApplies, rentalLabel, rentalLine, teamOptionLabel, totalLabel, slotExtrasFor, tandemOverFree, tandemVideoHint, pilotOptions, removeSlotConfirm, friendlyError, nextStep, shiftDay, slotMoney, slotPayState, unpaidSlots, quoteQuery } from '../../components/manifest/manifest.ts';
+import { callPhase, completeConfirm, confirmed, formAction, formatCountdown, loadTimesPreview, pageWithoutAction, pickedOverFree, rentalApplies, rentalLabel, rentalLine, teamOptionLabel, totalLabel, slotExtrasFor, tandemOverFree, tandemVideoHint, pilotOptions, removeSlotConfirm, friendlyError, nextStep, shiftDay, slotMoney, slotPayState, toCollect, unpaidSlots, quoteQuery } from '../../components/manifest/manifest.ts';
 
 describe('confirmed (act confirm option)', () => {
 	test('no message = go ahead without asking', () => {
@@ -187,6 +187,21 @@ describe('slotMoney', () => {
 		]);
 		expect(m).toEqual({ totalMinor: 145000, paidMinor: 45000, heldMinor: 45000, outstandingMinor: 55000 });
 		expect(m.paidMinor + m.heldMinor + m.outstandingMinor).toBe(m.totalMinor);
+	});
+});
+
+describe('toCollect', () => {
+	test('counts unpaid priced slots on completed loads only', () => {
+		const slot = (totalMinor: number, paid = false, held = false) => ({ totalMinor, paid, held });
+		expect(
+			toCollect([
+				{ status: 'completed', slots: [slot(45000), slot(45000, true), slot(0), slot(380000)] },
+				{ status: 'cancelled', slots: [slot(45000)] },
+				{ status: 'open', slots: [slot(45000), slot(45000, false, true)] },
+				{ status: 'completed', slots: [slot(55000, false, true)] }
+			])
+		).toEqual({ count: 2, minor: 425000 });
+		expect(toCollect([])).toEqual({ count: 0, minor: 0 });
 	});
 });
 

@@ -231,6 +231,12 @@ test('manifest: the completion summary lists slots still to collect', async ({ p
 	await expect(unpaid).toContainText('Una Unpaid');
 	await expect(unpaid).toContainText('450');
 	await expect(unpaid).not.toContainText('Pia Paid');
+	// Back on the board the finished load (and the day) still flag the money to collect.
+	await page.goto('/app/manifest');
+	await expect(page.getByTestId('day-to-collect')).toContainText('450');
+	await expect(page.getByTestId('day-to-collect')).toContainText('to collect');
+	const finishedCard = page.locator('[data-testid=load-card][data-status=completed]');
+	await expect(finishedCard.getByTestId('load-to-collect')).toContainText(/^1 unpaid · .*450/);
 });
 
 test('manifest without JS: destructive load actions ask on a confirmation step first', async ({ page, browser }) => {
