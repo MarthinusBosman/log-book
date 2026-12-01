@@ -4,6 +4,7 @@
 	import type { StaffTodayVM } from './types.ts';
 	import { clock, poll } from './live.svelte.ts';
 	import { clockTime } from './manifest.ts';
+	import { formatMoney } from '../../domain/constants.ts';
 	import StatusPill from './StatusPill.svelte';
 	import Meter from './Meter.svelte';
 	import SlotTags from './SlotTags.svelte';
@@ -41,6 +42,23 @@
 			{#snippet icon()}<Icon name="tandem" class="size-4" />{/snippet}
 		</Stat>
 	</div>
+
+	{#if today.toCollect.count}
+		<a
+			href="/app/manifest?finished=1#finished"
+			class="flex items-center justify-between gap-3 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm hover:bg-warning/15 sm:px-5"
+			data-testid="today-to-collect"
+		>
+			<span class="flex min-w-0 items-center gap-2">
+				<Icon name="wallet" class="size-4 shrink-0 text-warning" />
+				<span class="min-w-0">
+					<span class="font-medium">{formatMoney(today.toCollect.minor, today.currency)} still to collect</span>
+					<span class="text-muted"> · {today.toCollect.count} unpaid {today.toCollect.count === 1 ? 'slot' : 'slots'} on finished loads</span>
+				</span>
+			</span>
+			<MIcon name="chevronRight" class="size-4 shrink-0 text-muted" />
+		</a>
+	{/if}
 
 	<div class="rounded-2xl border border-border bg-surface" data-testid="next-load">
 		<header class="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">

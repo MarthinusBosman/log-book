@@ -237,6 +237,15 @@ test('manifest: the completion summary lists slots still to collect', async ({ p
 	await expect(page.getByTestId('day-to-collect')).toContainText('to collect');
 	const finishedCard = page.locator('[data-testid=load-card][data-status=completed]');
 	await expect(finishedCard.getByTestId('load-to-collect')).toContainText(/^1 unpaid · .*450/);
+	// The staff dashboard flags the same money and links to the expanded finished section.
+	await page.goto('/app');
+	const banner = page.getByTestId('today-to-collect');
+	await expect(banner).toContainText('450');
+	await expect(banner).toContainText('1 unpaid slot on finished loads');
+	await banner.click();
+	await expect(page).toHaveURL(/\/app\/manifest\?finished=1#finished$/);
+	await expect(page.locator('details#finished')).toHaveAttribute('open', '');
+	await expect(finishedCard.getByTestId('load-to-collect')).toBeVisible();
 });
 
 test('manifest without JS: destructive load actions ask on a confirmation step first', async ({ page, browser }) => {

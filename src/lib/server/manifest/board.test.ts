@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import type { Database } from '../db/index.ts';
 import { DAY, NOW, freshDb, makeDropzone, makeMember, makeUser } from '../domain/testing.ts';
-import { addSlots, addTandemGroup, boardLoad, cancelLoad, createLoads, departLoad, listLoadsForDay } from '../domain/loads.ts';
+import { addSlot, addSlots, addTandemGroup, boardLoad, cancelLoad, completeLoad, createLoads, departLoad, listLoadsForDay } from '../domain/loads.ts';
+import { markSlotsPaid } from '../domain/payments.ts';
 import { createPassenger } from '../domain/tandems.ts';
 import { createRig } from '../domain/gear.ts';
 import { flagMembershipWarnings, slotPeople } from '../memberships/service.ts';
@@ -32,6 +33,29 @@ describe('manifest board view-models', () => {
 		const byUser = Object.fromEntries(vm.slots.filter((s) => s.userId).map((s) => [s.userId, s]));
 		expect(byUser[lapsed.id]).toMatchObject({ avatar: '/files/a.webp', membershipWarning: 'PASA expired' });
 		expect(byUser[fine.id]).toMatchObject({ avatar: null, membershipWarning: null });
+	});
+
+	test('staffToday sums money still to collect on completed loads only', async () => {
+		const db = freshDb();
+		const { dz } = await makeDropzone(db);
+		const [done, open] = await createLoads(db, { dropzoneId: dz.id, day: DAY, capacity: 8, aircraftName: 'Caravan', count: 2 });
+		await addSlots(db, done.id, [
+			{ displayName: 'Una', weightKg: 70, jumpType: 'belly', baseOverrideMinor: 45000 },
+			{ displayName: 'Pia', weightKg: 70, jumpType: 'belly', baseOverrideMinor: 45000 },
+			{ displayName: 'Fay', weightKg: 70, jumpType: 'belly', baseOverrideMinor: 0 }
+		]);
+		await addSlot(db, open.id, { displayName: 'Ola', weightKg: 70, jumpType: 'belly', baseOverrideMinor: 45000 });
+		const pia = (await boardLoads(db, dz, DAY)).find((l) => l.id === done.id)!.slots.find((s) => s.displayName === 'Pia')!;
+		const desk = await makeUser(db);
+		await markSlotsPaid(db, { dropzoneId: dz.id, slotIds: [pia.id], provider: 'cash', by: desk.id, now: NOW });
+		expect((await staffToday(db, dz, NOW)).toCollect).toEqual({ count: 0, minor: 0 });
+
+		await completeLoad(db, done.id, { now: NOW });
+		const today = await staffToday(db, dz, NOW);
+		// Una only: Pia paid, Fay free, Ola's load hasn't flown yet
+		expect(today.toCollect.count).toBe(1);
+		expect(today.toCollect.minor).toBeGreaterThanOrEqual(45000);
+		expect(today.currency).toBe(dz.currency);
 	});
 
 	test('boardLoads flags "Reserve overdue" on own-gear slots only (not rentals or TIs); gearWarnings: false skips it', async () => {

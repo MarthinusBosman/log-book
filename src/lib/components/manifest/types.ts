@@ -95,5 +95,8 @@ export type StaffTodayVM = {
 	slotsSold: number;
 	tandems: number;
 	tandemsDone: number;
+	/** Unpaid slots on today's completed loads (see `toCollect`). */
+	toCollect: { count: number; minor: number };
+	currency: string;
 	nextLoad: LoadVM | null;
 };

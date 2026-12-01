@@ -151,7 +151,7 @@
 	{/if}
 
 	{#if finished.length}
-		<details class="group mt-8" open={active.length === 0}>
+		<details id="finished" class="group mt-8 scroll-mt-20" open={active.length === 0 || page.url.searchParams.has('finished')}>
 			<summary class="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-muted hover:text-fg [&::-webkit-details-marker]:hidden">
 				<MIcon name="chevronRight" class="size-4 transition-transform group-open:rotate-90" />
 				Completed & cancelled <span class="rounded-md bg-surface-2 px-1.5 text-xs tabular-nums">{finished.length}</span>

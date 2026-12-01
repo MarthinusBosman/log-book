@@ -10,7 +10,7 @@ import { gearOverdueUsers } from '../domain/gear.ts';
 import { flagMembershipWarnings, slotPeople, type SlotPerson } from '../memberships/service.ts';
 import { EDITABLE_LOAD_STATUSES, type JumpType } from '../../domain/constants.ts';
 import type { DisplayLoadVM, LoadVM, SlotVM, StaffTodayVM } from '../../components/manifest/types.ts';
-import { ACTIVE_STATUSES } from '../../components/manifest/manifest.ts';
+import { ACTIVE_STATUSES, toCollect } from '../../components/manifest/manifest.ts';
 
 const ms = (d: Date | null | undefined) => (d ? d.getTime() : null);
 
@@ -182,6 +182,8 @@ export async function staffToday(db: Database, dz: Dropzone, now = Date.now()): 
 		slotsSold: sold,
 		tandems: tandemRows.length,
 		tandemsDone: tandemRows.filter((t) => t.status === 'completed').length,
+		toCollect: toCollect(list),
+		currency: dz.currency,
 		nextLoad: list.find((l) => ACTIVE_STATUSES.includes(l.status)) ?? null
 	};
 }
