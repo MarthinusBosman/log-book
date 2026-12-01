@@ -33,8 +33,10 @@
 	});
 	const quiet = (name = 'x') => () => {
 		busy = name;
-		return async ({ update, result }: { update: () => Promise<void>; result: { type: string; data?: unknown } }) => {
-			await update();
+		return async ({ update, result }: { update: (o?: { reset?: boolean }) => Promise<void>; result: { type: string; data?: unknown } }) => {
+			// The settings form shows saved values: a form reset after a client-side navigation put
+			// them back to empty/"None" (no server-rendered defaults), so the next Save cleared the coach.
+			await update({ reset: name !== 'update' });
 			busy = null;
 			const d = result.data as { success?: string; message?: string } | undefined;
 			if (result.type === 'success' && d?.success) toast.success(d.success);

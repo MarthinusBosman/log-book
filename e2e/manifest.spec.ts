@@ -896,11 +896,26 @@ test('Dropzone teams: staff create a DZ team, add members and coach, and manifes
 	await page.getByTestId('team-settings').getByLabel('Coach').selectOption({ label: 'Dora Dzteams' });
 	await page.getByTestId('team-settings').getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByText('Team updated')).toBeVisible();
+	// the settings form keeps its values after saving (a form reset used to blank the Name field)
+	await expect(page.getByTestId('team-settings').getByLabel('Name')).toHaveValue('Coast 4-way');
+	await expect(page.getByTestId('team-settings').getByLabel('Coach')).toHaveValue(/.+/);
 
 	await page.goto('/app/teams');
 	const card = page.getByTestId('dz-team-list').locator('li', { hasText: 'Coast 4-way' });
 	await expect(card).toContainText('Belly / FS · 1 member');
 	await expect(card).toContainText('Coach Dora Dzteams');
+
+	// reached by client-side navigation (no server-rendered value attributes), saving again must
+	// not reset the settings form: the Name field went blank and the Coach fell back to "None"
+	await page.waitForLoadState('networkidle');
+	await card.getByRole('link').click();
+	await expect(page).toHaveURL(teamUrl);
+	const settings = page.getByTestId('team-settings');
+	await expect(settings.getByLabel('Name')).toHaveValue('Coast 4-way');
+	await settings.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Team updated')).toBeVisible();
+	await expect(settings.getByLabel('Name')).toHaveValue('Coast 4-way');
+	await expect(settings.getByLabel('Coach').locator('option:checked')).toHaveText('Dora Dzteams');
 
 	// manifest's Team tab offers it without anyone checked in
 	await page.goto('/app/manifest');
