@@ -363,7 +363,7 @@
 			<input type="hidden" name="id" value={servicing.id} />
 			<Select label="Work done" name="kind" bind:value={serviceKind} options={serviceOptions} />
 			<div class="grid grid-cols-2 gap-3">
-				<Input label="Date" name="performedOn" type="date" required min="1900-01-01" max={data.today} value={data.today} />
+				<Input label="Date" name="performedOn" type="date" required min="1900-01-01" max={data.today} value={data.today} defaultValue={data.today} />
 				<Input label="Rigger no." name="riggerNumber" placeholder="Optional" />
 			</div>
 			<div class="aad-next-due" data-testid="aad-next-due">

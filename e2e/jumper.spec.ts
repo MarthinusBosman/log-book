@@ -551,6 +551,18 @@ test('recording an AAD service asks for the next due date and moves it — also 
 	await expect(plain.getByText('No service recorded yet.')).toHaveCount(0);
 	await expect(plain.locator('input[name=aadServiceDueOn]')).toHaveValue('2030-06-01');
 	await noJs.close();
+
+	// Hydrated: after recording a repack the form resets, but the date stays prefilled with today
+	await page.reload();
+	await page.waitForLoadState('networkidle');
+	const date = service.getByLabel('Date', { exact: true });
+	const today = await date.inputValue();
+	expect(today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+	await service.getByLabel('Rigger', { exact: true }).fill('Jo Rigger');
+	await service.getByRole('button', { name: 'Record' }).click();
+	await expect(page.getByText('Jo Rigger')).toBeVisible();
+	await expect(service.getByLabel('Rigger', { exact: true })).toHaveValue('');
+	await expect(date).toHaveValue(today);
 });
 
 test('deleting a jump, rig or team asks first — also before hydration / without JS', async ({ page, browser }) => {

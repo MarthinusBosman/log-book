@@ -53,7 +53,7 @@
 			<form method="POST" action="?/service" class="space-y-3" use:enhance={() => { busy = true; return async ({ update }) => { await update(); busy = false; }; }} data-testid="service-form">
 				<Select label="What was done" name="kind" bind:value={kind} options={Object.entries(KIND_LABELS).map(([value, label]) => ({ value, label }))} />
 				<div class="grid grid-cols-2 gap-3">
-					<Input label="Date" name="performedOn" type="date" value={today} min="1900-01-01" max={today} required />
+					<Input label="Date" name="performedOn" type="date" value={today} defaultValue={today} min="1900-01-01" max={today} required />
 					<!-- Always rendered; CSS shows it for an AAD service, so it works before hydration / without JS. -->
 					<div class="aad-next-due" data-testid="aad-next-due">
 						<Input label="Next service due" name="nextDueOn" type="date" min={today} required={kind === 'aad_service'} />
