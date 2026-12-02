@@ -60,8 +60,8 @@
 					</div>
 				</div>
 				<div class="grid grid-cols-2 gap-3">
-					<Input label="Rigger" name="performedByName" placeholder="Name" />
-					<Input label="Rigger no." name="riggerNumber" />
+					<Input label="Rigger" name="performedByName" placeholder="Name" value={data.rigger.name} defaultValue={data.rigger.name} />
+					<Input label="Rigger no." name="riggerNumber" placeholder="Optional" value={data.rigger.number} defaultValue={data.rigger.number} />
 				</div>
 				<Input label="Notes" name="notes" />
 				<FormAlert message={f?.action === 'service' ? f.message : null} />

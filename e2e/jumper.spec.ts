@@ -583,16 +583,25 @@ test('recording an AAD service asks for the next due date and moves it — also 
 	await noJs.close();
 
 	// Hydrated: after recording a repack the form resets, but the date stays prefilled with today
+	// and the rigger (name + number) is carried over from that service for next time
 	await page.reload();
 	await page.waitForLoadState('networkidle');
 	const date = service.getByLabel('Date', { exact: true });
 	const today = await date.inputValue();
 	expect(today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-	await service.getByLabel('Rigger', { exact: true }).fill('Jo Rigger');
-	await service.getByRole('button', { name: 'Record' }).click();
-	await expect(page.getByText('Jo Rigger')).toBeVisible();
 	await expect(service.getByLabel('Rigger', { exact: true })).toHaveValue('');
+	await service.getByLabel('Rigger', { exact: true }).fill('Jo Rigger');
+	await service.getByLabel('Rigger no.').fill('R-42');
+	await service.getByLabel('Notes').fill('Fresh pack');
+	await service.getByRole('button', { name: 'Record' }).click();
+	await expect(page.getByText('Jo Rigger · #R-42')).toBeVisible();
+	await expect(service.getByLabel('Notes')).toHaveValue('');
+	await expect(service.getByLabel('Rigger', { exact: true })).toHaveValue('Jo Rigger');
+	await expect(service.getByLabel('Rigger no.')).toHaveValue('R-42');
 	await expect(date).toHaveValue(today);
+	await page.reload();
+	await expect(service.getByLabel('Rigger', { exact: true })).toHaveValue('Jo Rigger');
+	await expect(service.getByLabel('Rigger no.')).toHaveValue('R-42');
 });
 
 test('deleting a jump, rig or team asks first — also before hydration / without JS', async ({ page, browser }) => {

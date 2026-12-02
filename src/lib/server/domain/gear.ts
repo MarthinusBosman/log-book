@@ -243,8 +243,18 @@ export async function lastRiggerNumber(db: Database, userId: string): Promise<st
 	return row?.n ?? null;
 }
 
+/** Newest first; same-day records by entry order (newest entered first). */
 export async function listServiceHistory(db: Database, rigId: string) {
-	return db.select().from(gearServiceEvents).where(eq(gearServiceEvents.rigId, rigId)).orderBy(desc(gearServiceEvents.performedOn));
+	return db.select().from(gearServiceEvents).where(eq(gearServiceEvents.rigId, rigId)).orderBy(desc(gearServiceEvents.performedOn), desc(gearServiceEvents.createdAt));
+}
+
+/**
+ * Rigger name + number from the newest record (of a `listServiceHistory` result) that named one,
+ * so a jumper's "Record service" form starts with the rigger they used last time.
+ */
+export function lastRiggerOf(history: { performedByName: string | null; riggerNumber: string | null }[]): { name: string; number: string } {
+	const h = history.find((e) => e.performedByName || e.riggerNumber);
+	return { name: h?.performedByName ?? '', number: h?.riggerNumber ?? '' };
 }
 
 async function dzGearSettings(db: Database, dropzoneId: string) {

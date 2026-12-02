@@ -9,6 +9,7 @@ import {
 	dropzoneGearStatus,
 	gearDateProblem,
 	lastRiggerNumber,
+	lastRiggerOf,
 	listServiceHistory,
 	nextUserRepack,
 	notifyRiggersOfDueRepacks,
@@ -121,6 +122,22 @@ describe('gear (db)', () => {
 		await recordService(db, { rigId: rig.id, kind: 'reserve_repack', performedOn: '2026-11-03', performedByUserId: other.id, riggerNumber: 'X-9', now: at(3) });
 		expect(await lastRiggerNumber(db, rigger.id)).toBe('R-123');
 		expect(await lastRiggerNumber(db, other.id)).toBe('X-9');
+	});
+
+	test('lastRiggerOf: newest record naming a rigger; same-day records by entry order', async () => {
+		const owner = await makeUser(db);
+		const rig = await createRig(db, { userId: owner.id }, { container: 'Javelin', reserveRepackedOn: '2026-05-01' });
+		const at = (m: number) => Date.parse('2026-11-10T08:00:00Z') + m * 60_000;
+		expect(lastRiggerOf(await listServiceHistory(db, rig.id))).toEqual({ name: '', number: '' });
+		await recordService(db, { rigId: rig.id, kind: 'reserve_repack', performedOn: '2026-11-01', performedByName: 'Old Rigger', riggerNumber: 'R-1', now: at(0) });
+		await recordService(db, { rigId: rig.id, kind: 'reserve_repack', performedOn: '2026-11-05', performedByName: 'Rita Rigger', now: at(1) });
+		await recordService(db, { rigId: rig.id, kind: 'reserve_repack', performedOn: '2026-11-05', performedByName: 'Jo Rigger', riggerNumber: 'R-7', now: at(2) });
+		await recordService(db, { rigId: rig.id, kind: 'inspection', performedOn: '2026-11-06', notes: 'Looked fine', now: at(3) });
+		// Backdated entry typed later doesn't win over a newer service date
+		await recordService(db, { rigId: rig.id, kind: 'main_reline', performedOn: '2026-10-01', performedByName: 'Late Entry', now: at(4) });
+		const history = await listServiceHistory(db, rig.id);
+		expect(history.map((h) => h.performedByName)).toEqual([null, 'Jo Rigger', 'Rita Rigger', 'Old Rigger', 'Late Entry']);
+		expect(lastRiggerOf(history)).toEqual({ name: 'Jo Rigger', number: 'R-7' });
 	});
 
 	test('gear dates: mangled or future years are rejected with plain messages', async () => {

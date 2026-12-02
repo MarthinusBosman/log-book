@@ -1,5 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
-import { deleteRig, getRig, listServiceHistory, recordService, updateRig } from '#lib/server/domain/gear.ts';
+import { deleteRig, getRig, lastRiggerOf, listServiceHistory, recordService, updateRig } from '#lib/server/domain/gear.ts';
 import { DomainError } from '#lib/server/domain/errors.ts';
 import { domainFail, opt, requireUser, str } from '#lib/server/jumper/forms.ts';
 import { gearContext, parseRigForm, rigFormEcho, rigView } from '#lib/server/jumper/gear.ts';
@@ -17,9 +17,11 @@ export const load: PageServerLoad = async ({ locals, params, url, parent }) => {
 	const { current } = await parent();
 	const rig = await ownRig(locals, user.id, params.id);
 	const [ctx, history] = await Promise.all([gearContext(locals, user.id, current?.dropzone.id), listServiceHistory(locals.db, rig.id)]);
+	// Most jumpers use the same rigger every time: prefill from the latest service that named one.
 	return {
 		ctx,
 		rig: rigView(rig, ctx),
+		rigger: lastRiggerOf(history),
 		history: history.map((h) => ({ id: h.id, kind: h.kind, performedOn: h.performedOn, by: h.performedByName, riggerNumber: h.riggerNumber, notes: h.notes })),
 		added: url.searchParams.has('added')
 	};
