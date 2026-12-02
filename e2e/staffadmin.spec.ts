@@ -232,6 +232,7 @@ test('owner runs the back office', async ({ page }) => {
 	await dialog(plain).getByLabel('Last reserve repack').fill('2026-11-01');
 	await dialog(plain).getByRole('button', { name: 'Add to register' }).click();
 	await expect(plain.getByRole('cell', { name: /^Student 2/ })).toBeVisible();
+	await expect(plain.getByRole('row', { name: /Student 2/ })).toContainText('Packed 1 Nov 2026');
 	// The rig filter chips are links too, and a native search keeps the active chip.
 	const plainChips = plain.getByRole('navigation', { name: 'Filter rigs' });
 	await plainChips.getByRole('link', { name: /Available/ }).click();
@@ -268,6 +269,9 @@ test('owner runs the back office', async ({ page }) => {
 	await dialog(plain).getByRole('button', { name: 'Save' }).click();
 	await expect(plain.getByTestId('no-js-outcome')).toContainText('Service recorded for Student 2');
 	await expect(plain.getByRole('row', { name: /Student 2/ }).getByText('No date')).toHaveCount(0);
+	// Due dates read like the rest of the app ("1 Nov 2027"), not ISO.
+	await expect(plain.getByRole('row', { name: /Student 2/ }).getByText('1 Nov 2027', { exact: true })).toBeVisible();
+	await expect(plain.getByRole('row', { name: /Student 2/ })).not.toContainText('2027-11-01');
 	await plain.getByRole('link', { name: 'Edit Student 2' }).click();
 	await expect(plain).toHaveURL(/\/app\/gear\?edit=[\w-]+$/);
 	await expect(dialog(plain).getByLabel('Name / number')).toHaveValue('Student 2');

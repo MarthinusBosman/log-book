@@ -1,4 +1,5 @@
 import type { DueStatus } from '#lib/domain/constants.ts';
+import { fmtDate } from '#lib/components/jumper/format.ts';
 
 export type DueBadgeInput = {
 	status: DueStatus;
@@ -8,10 +9,14 @@ export type DueBadgeInput = {
 	cause?: 'service' | 'end_of_life' | null;
 };
 
-/** Pure: badge text + optional sub line for the staff gear tables (DZ rigs + Members' gear). */
+/**
+ * Pure: badge text + optional sub line for the staff gear tables (DZ rigs + Members' gear).
+ * Dates read like the jumper's rig card ("30 Jan 2027"), not ISO.
+ */
 export function dueBadgeText(d: DueBadgeInput, empty = 'Not set'): { text: string; sub: string | null } {
 	if (d.daysLeft == null) return { text: empty, sub: null };
 	const eol = d.cause === 'end_of_life';
+	const day = d.dueOn ? fmtDate(d.dueOn) : '';
 	const text =
 		d.daysLeft < 0
 			? eol
@@ -23,7 +28,7 @@ export function dueBadgeText(d: DueBadgeInput, empty = 'Not set'): { text: strin
 					: 'Due today'
 				: d.status === 'due_soon'
 					? `${d.daysLeft}d left`
-					: (d.dueOn ?? '');
-	if (eol) return { text, sub: d.status === 'ok' ? 'End of life' : `End of life ${d.dueOn}` };
-	return { text, sub: d.dueOn && d.status !== 'ok' ? d.dueOn : null };
+					: day;
+	if (eol) return { text, sub: d.status === 'ok' ? 'End of life' : `End of life ${day}` };
+	return { text, sub: day && d.status !== 'ok' ? day : null };
 }

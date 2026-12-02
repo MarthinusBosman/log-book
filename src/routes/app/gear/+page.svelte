@@ -10,6 +10,7 @@
 	import { Avatar, Badge, Button, Dialog, EmptyState, Icon, Input, Select, Stat, Tabs } from '#lib/ui/index.ts';
 	import PageHeader from '#lib/components/staffadmin/PageHeader.svelte';
 	import DueBadge from '#lib/components/staffadmin/DueBadge.svelte';
+	import { fmtDate } from '#lib/components/jumper/format.ts';
 	import SearchBox from '#lib/components/staffadmin/SearchBox.svelte';
 	import Textarea from '#lib/components/staffadmin/Textarea.svelte';
 	import { toastEnhance } from '#lib/components/staffadmin/enhance.ts';
@@ -202,7 +203,7 @@
 							</td>
 							<td class="px-3 py-3" data-label="Repack due">
 								<DueBadge status={r.repack.status} dueOn={r.repack.dueOn} daysLeft={r.repack.daysLeft} />
-								<p class="mt-0.5 pl-1 text-[11px] whitespace-nowrap text-subtle tabular-nums">Packed {r.rig.reserveRepackedOn ?? '—'}</p>
+								<p class="mt-0.5 pl-1 text-[11px] whitespace-nowrap text-subtle tabular-nums">Packed {fmtDate(r.rig.reserveRepackedOn)}</p>
 							</td>
 							<td class="px-3 py-3" data-label="AAD">
 								<DueBadge status={r.aad.status} dueOn={r.aad.dueOn} daysLeft={r.aad.daysLeft} cause={r.aad.cause} empty="No date" />
