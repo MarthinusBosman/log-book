@@ -70,7 +70,7 @@
 		const to = radioKeyTarget(timesEnabled, from, e.key);
 		if (to === null) return;
 		e.preventDefault();
-		time = times[to].time;
+		pickTime(times[to].time);
 		const group = (e.currentTarget as HTMLElement).parentElement;
 		(group?.children[to] as HTMLElement | undefined)?.focus();
 	}
@@ -88,6 +88,12 @@
 	// than jumpers: keep the count and say so next to the times (Continue is blocked until fixed).
 	const tooFew = $derived(!!time && slotLeft > 0 && slotLeft < count);
 	const placesLeft = (n: number) => `${n} place${n === 1 ? '' : 's'} left`;
+	/** Set by Continue on step 1 when the day or time is still missing; picking a day or time clears it. */
+	let pickError = $state<'day' | 'time' | null>(null);
+	function pickTime(t: string) {
+		time = t;
+		pickError = null;
+	}
 
 	const money = (m: number) => formatMoney(m, data.dz.currency);
 	const extraPrice = (code: SlotExtra) => data.offer.extras.find((e) => e.code === code)?.priceMinor ?? 0;
@@ -146,7 +152,15 @@
 	function validStep(): boolean {
 		if (step === 0) {
 			if (!date || !time) {
-				toast.error('Please choose a date and a time');
+				// Say exactly what's missing next to the picker (a toast covered the jumper count on
+				// phones and asked for a date that was already picked), then focus where to fix it.
+				pickError = date ? 'time' : 'day';
+				tick().then(() => {
+					const fs = formEl?.querySelector<HTMLFieldSetElement>('fieldset[data-step="0"]');
+					const target = fs?.querySelector<HTMLButtonElement>(pickError === 'time' ? '[role=radio][tabindex="0"]' : '[data-date][tabindex="0"]');
+					target?.focus({ preventScroll: true });
+					target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+				});
 				return false;
 			}
 			if (slotLeft < count) {
@@ -242,11 +256,16 @@
 			<fieldset data-step="0" hidden={step !== 0} class="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,22rem)_1fr]">
 				<legend class="sr-only">Date and time</legend>
 				<div class="rounded-2xl border border-border bg-surface p-4">
-					<MonthCalendar available={available} min={data.today} max={data.horizon} bind:value={date} onselect={() => (time = null)} />
+					<MonthCalendar available={available} min={data.today} max={data.horizon} bind:value={date} onselect={() => ((time = null), (pickError = null))} />
 				</div>
 				<div class="flex flex-col gap-4">
 					<div>
 						<p class="text-sm font-medium">{date ? fmtDay(date, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Choose a day'}</p>
+						{#if pickError}
+							<p data-testid="pick-error" role="alert" class="mt-1 text-sm text-danger">
+								{pickError === 'day' ? 'Pick a day on the calendar first.' : `Pick a time on ${fmtDay(date ?? '')}.`}
+							</p>
+						{/if}
 						{#if date}
 							<div class="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-3" role="radiogroup" aria-label="Time">
 								{#each times as t, i (t.time)}
@@ -256,7 +275,7 @@
 										aria-checked={time === t.time}
 										disabled={!t.remaining}
 										tabindex={i === timeTabStop ? 0 : -1}
-										onclick={() => (time = t.time)}
+										onclick={() => pickTime(t.time)}
 										onkeydown={(e) => timeKey(e, i)}
 										data-time={t.time}
 										class={cn(

@@ -70,7 +70,15 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	await page.getByTestId('book-cta').click();
 	await expect(page).toHaveURL(new RegExp(`/dz/${slug}/book`));
 	await page.locator(`[data-date="${tomorrow}"]`).click();
+	// Continue with a day but no time: an inline message names what's missing and focus moves to
+	// the times (it used to be a toast asking for "a date and a time" over the jumper count).
+	await clickVisible(page, ['next', 'next-mobile']);
+	await expect(page.getByTestId('pick-error')).toHaveText(/^Pick a time on \p{L}{3} \d{1,2} \p{L}{3}\.$/u);
+	await expect(page.getByTestId('step-heading')).toHaveText('When would you like to jump?');
+	await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('role'))).toBe('radio');
+	expect(await page.locator('[aria-live]').getByText(/choose a date/i).count()).toBe(0);
 	await page.locator('[data-time="10:00"]').click();
+	await expect(page.getByTestId('pick-error')).toHaveCount(0);
 	await clickVisible(page, ['next', 'next-mobile']);
 	await expect(page.getByTestId('step-heading')).toHaveText('Who’s jumping?');
 	await expect(page.getByTestId('step-heading')).toBeFocused();
@@ -197,7 +205,13 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	// Calendar days have a spoken date as their name, not the ISO string.
 	const spoken = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${tomorrow}T00:00:00Z`));
 	await expect(page.locator(`[data-date="${tomorrow}"]`)).toHaveAttribute('aria-label', new RegExp(`^${spoken}, \\d+ places? left$`));
+	// Continue before picking a day: the message asks for the day and focus lands on the calendar.
+	await page.waitForLoadState('networkidle');
+	await clickVisible(page, ['next', 'next-mobile']);
+	await expect(page.getByTestId('pick-error')).toHaveText('Pick a day on the calendar first.');
+	await expect.poll(() => page.evaluate(() => document.activeElement?.hasAttribute('data-date'))).toBe(true);
 	await page.locator(`[data-date="${tomorrow}"]`).click();
+	await expect(page.getByTestId('pick-error')).toHaveCount(0);
 	await page.locator('[data-time="10:00"]').click();
 	await page.getByRole('button', { name: 'More jumpers' }).click();
 	await expect(page.getByTestId('count')).toHaveText('2');
