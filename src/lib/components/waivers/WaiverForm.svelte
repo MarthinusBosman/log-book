@@ -19,8 +19,8 @@
 		guardianName?: string;
 		/** Index of a section the server flagged (scroll + highlight). */
 		errorSection?: number | null;
-		/** Messages for empty signature pads, keyed by field name (sig_<i>, signature, guardian_signature). */
-		padErrors?: Record<string, string>;
+		/** Messages for unfinished fields, keyed by field name (ack_<i>, initials_<i>, sig_<i>, signature, guardian_signature, guardian_name). */
+		fieldErrors?: Record<string, string>;
 		/** Called with the pad's field name whenever it is drawn on or cleared. */
 		onpadchange?: (name: string, dataUrl: string) => void;
 		class?: string;
@@ -34,12 +34,14 @@
 		guardian = false,
 		guardianName = '',
 		errorSection = null,
-		padErrors = {},
+		fieldErrors = {},
 		onpadchange,
 		class: className
 	}: Props = $props();
 
 	const today = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' }).format(new Date());
+	const uid = $props.id();
+	const errId = (name: string) => `${uid}-${name}-error`;
 </script>
 
 <div class={cn('relative rounded-2xl border border-border bg-surface', className)}>
@@ -68,17 +70,29 @@
 					<p class="mt-1.5 text-sm leading-relaxed whitespace-pre-line text-muted">{s.content}</p>
 				{/if}
 				{#if s.type === 'acknowledgement'}
-					<label class="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-surface-2/50 p-3 text-sm has-[:checked]:border-primary/50 has-[:checked]:bg-primary/5">
+					{@const err = fieldErrors[`ack_${i}`]}
+					<label
+						class={cn(
+							'mt-3 flex cursor-pointer items-start gap-3 rounded-xl border bg-surface-2/50 p-3 text-sm has-[:checked]:border-primary/50 has-[:checked]:bg-primary/5',
+							err ? 'border-danger' : 'border-border'
+						)}
+					>
 						<input
 							type="checkbox"
 							name="ack_{i}"
 							required={!preview}
 							disabled={preview}
+							aria-invalid={err ? 'true' : undefined}
+							aria-describedby={err ? errId(`ack_${i}`) : undefined}
 							class="mt-0.5 size-5 shrink-0 accent-[var(--dz-primary)]"
 						/>
 						<span>I have read, understand and accept this section.</span>
 					</label>
+					{#if err}
+						<p id={errId(`ack_${i}`)} class="mt-1.5 text-sm text-danger" data-testid="field-error">{err}</p>
+					{/if}
 				{:else if s.type === 'initials'}
+					{@const err = fieldErrors[`initials_${i}`]}
 					<div class="mt-3 flex items-center gap-3">
 						<Input
 							name="initials_{i}"
@@ -88,12 +102,17 @@
 							autocomplete="off"
 							required={!preview}
 							disabled={preview}
-							class="w-32"
+							aria-invalid={err ? 'true' : undefined}
+							aria-describedby={err ? errId(`initials_${i}`) : undefined}
+							class={cn('w-32', err && '[&_input]:border-danger')}
 						/>
 						<span class="text-sm text-muted">Type your initials to confirm.</span>
 					</div>
+					{#if err}
+						<p id={errId(`initials_${i}`)} class="mt-1.5 text-sm text-danger" data-testid="field-error">{err}</p>
+					{/if}
 				{:else if s.type === 'signature'}
-					<SignaturePad name="sig_{i}" label={s.title} disabled={preview} class="mt-3" error={padErrors[`sig_${i}`]} onchange={(v) => onpadchange?.(`sig_${i}`, v)} />
+					<SignaturePad name="sig_{i}" label={s.title} disabled={preview} class="mt-3" error={fieldErrors[`sig_${i}`]} onchange={(v) => onpadchange?.(`sig_${i}`, v)} />
 				{/if}
 			</li>
 		{:else}
@@ -109,7 +128,7 @@
 			label={guardian ? 'Jumper signature' : 'Your signature'}
 			signer={signerName || (preview ? 'John Doe' : '')}
 			disabled={preview}
-			error={padErrors.signature}
+			error={fieldErrors.signature}
 			onchange={(v) => onpadchange?.('signature', v)}
 		/>
 		{#if guardian}
@@ -119,10 +138,10 @@
 					label="Parent / guardian signature"
 					signer={guardianName}
 					disabled={preview}
-					error={padErrors.guardian_signature}
+					error={fieldErrors.guardian_signature}
 					onchange={(v) => onpadchange?.('guardian_signature', v)}
 				/>
-				<Input name="guardian_name" label="Guardian full name" value={guardianName} required={!preview} disabled={preview} />
+				<Input name="guardian_name" label="Guardian full name" value={guardianName} required={!preview} disabled={preview} error={fieldErrors.guardian_name} />
 			</div>
 		{/if}
 		<p class="col-span-full text-xs text-subtle">

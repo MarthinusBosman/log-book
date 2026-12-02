@@ -149,16 +149,23 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	}
 
 	// Step 4: sign the indemnity.
-	// Submitting with a section unticked: the browser scrolls to the box and points at it; that
-	// box must land below the sticky header, not under it (html scroll-padding-top).
+	// Submitting with a section unticked and no signature: everything left to do is marked inline
+	// in one round (not the browser's one-at-a-time bubble) and focus goes to the first box,
+	// which must land below the sticky header, not under it (html scroll-padding-top).
 	await page.getByTestId('sign-submit').click();
 	await expect(page.locator('input[name=ack_0]')).toBeFocused();
+	await expect(page.locator('input[name=ack_0]')).toHaveAttribute('aria-invalid', 'true');
+	await expect(page.locator('input[name=ack_0]')).toHaveAccessibleDescription('Tick the box to accept this section.');
+	await expect(page.locator('#waiver-section-0')).toHaveClass(/ring-danger/);
+	await expect(page.locator('[data-testid="sign-form"] [data-pad="signature"] [data-testid=signature-error]')).toHaveText('Please sign in the signature box.');
 	{
 		const header = (await page.locator('header').first().boundingBox())!;
 		const box = (await page.locator('input[name=ack_0]').boundingBox())!;
 		expect(box.y).toBeGreaterThanOrEqual(header.y + header.height);
 	}
 	await page.locator('input[name=ack_0]').check();
+	await expect(page.locator('[data-testid="sign-form"] [data-testid=field-error]')).toHaveCount(0);
+	await expect(page.locator('input[name=ack_0]')).not.toHaveAttribute('aria-invalid', 'true');
 	// The pad spans the form (a stray col-span once squeezed it to ~140 px on desktop).
 	const formBox = (await page.getByTestId('sign-form').boundingBox())!;
 	const padBox = (await page.locator('[data-testid="sign-form"] canvas').first().boundingBox())!;

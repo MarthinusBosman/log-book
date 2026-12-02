@@ -1,7 +1,11 @@
 <script lang="ts">
 	/**
-	 * A complete signing form: WaiverForm + submit, with client checks for the signature pads
-	 * (checkboxes/initials use native `required`). Posts to `action`.
+	 * A complete signing form: WaiverForm + submit. Everything the signer still has to do
+	 * (unticked sections, missing initials, empty signature pads, guardian name) is marked
+	 * inline in ONE round, and focus moves to the first item. Checkboxes/initials keep native
+	 * `required` (no-JS / pre-hydration posts); their `invalid` events are taken over here so
+	 * the browser's one-at-a-time bubble doesn't show. Fields from the `header` snippet that
+	 * this form doesn't know keep the browser's own message. Posts to `action`.
 	 */
 	import type { Snippet } from 'svelte';
 	import { enhance } from '$app/forms';
@@ -9,6 +13,7 @@
 	import type { IndemnitySectionType } from '#lib/domain/constants.ts';
 	import { toastEnhance } from '#lib/components/tandems/enhance.ts';
 	import WaiverForm from './WaiverForm.svelte';
+	import { fieldMessage, formFields, sectionOf, waiverProblems } from './sign-check.ts';
 
 	type Props = {
 		action: string;
@@ -40,38 +45,69 @@
 
 	let busy = $state(false);
 	let flagged = $state<number | null>(null);
-	let padErrors = $state<Record<string, string>>({});
+	let fieldErrors = $state<Record<string, string>>({});
 	$effect.pre(() => {
 		flagged = errorSection;
 	});
 
-	/**
-	 * Empty signature pads → per-pad messages (all at once, so one round of fixes), the first
-	 * one scrolled into view. Returns the toast text for the first problem, or null when signed.
-	 */
-	function check(f: FormData): string | null {
-		const missing: [string, string][] = [];
-		for (const [i, s] of sections.entries()) {
-			if (s.type === 'signature' && !String(f.get(`sig_${i}`) ?? '')) missing.push([`sig_${i}`, `Please sign “${s.title}”.`]);
+	let form: HTMLFormElement | undefined = $state();
+	let reportQueued = false;
+	let browserOwnsFocus = false;
+
+	/** Recompute every problem from the form, mark them, and bring the first one into view. */
+	function report(focus: boolean): boolean {
+		if (!form) return false;
+		const problems = waiverProblems(sections, guardian, formFields(form));
+		fieldErrors = Object.fromEntries(problems);
+		const first = problems[0]?.[0];
+		flagged = first ? sectionOf(first) : null;
+		if (first && focus) {
+			const pad = form.querySelector<HTMLElement>(`[data-pad="${first}"]`);
+			if (pad) pad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			else form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
 		}
-		if (!String(f.get('signature') ?? '')) missing.push(['signature', guardian ? 'The jumper needs to sign in the box.' : 'Please sign in the signature box.']);
-		if (guardian && !String(f.get('guardian_signature') ?? '')) missing.push(['guardian_signature', 'The parent / guardian needs to sign too.']);
-		padErrors = Object.fromEntries(missing);
-		const first = missing[0]?.[0];
-		flagged = first?.startsWith('sig_') ? Number(first.slice(4)) : null;
-		if (!first) return null;
-		form?.querySelector(`[data-pad="${first}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-		return missing[0][1];
+		return problems.length > 0;
+	}
+
+	/** Enhanced submit (native validation already passed): block quietly when a pad is empty. */
+	function check(): false | null {
+		return report(true) ? false : null;
+	}
+
+	/**
+	 * The browser fires `invalid` on every failing control in one go, then reports the
+	 * uncancelled ones. Cancel ours (we show them inline) and report once, after the batch.
+	 */
+	function onInvalid(e: Event) {
+		const el = e.target as HTMLInputElement;
+		if (fieldMessage(el.name)) e.preventDefault();
+		else browserOwnsFocus = true;
+		if (reportQueued) return;
+		reportQueued = true;
+		setTimeout(() => {
+			reportQueued = false;
+			report(!browserOwnsFocus);
+			browserOwnsFocus = false;
+		});
+	}
+
+	/** Typing / ticking clears that field's message once it is valid. */
+	function onEdit(e: Event) {
+		const el = e.target as HTMLInputElement;
+		if (!el.name || !fieldErrors[el.name] || !el.validity.valid) return;
+		clearError(el.name);
+	}
+
+	function clearError(name: string) {
+		const { [name]: _done, ...rest } = fieldErrors;
+		fieldErrors = rest;
+		const next = Object.keys(rest)[0];
+		flagged = next ? sectionOf(next) : null;
 	}
 
 	function padChanged(name: string, value: string) {
-		if (!value || !padErrors[name]) return;
-		const { [name]: _done, ...rest } = padErrors;
-		padErrors = rest;
-		if (name === `sig_${flagged}`) flagged = null;
+		if (value && fieldErrors[name]) clearError(name);
 	}
-
-	let form: HTMLFormElement | undefined = $state();
 </script>
 
 <form
@@ -83,11 +119,14 @@
 		pending: (on) => (busy = on),
 		onSuccess: () => onSigned?.()
 	})}
+	oninvalidcapture={onInvalid}
+	oninput={onEdit}
+	onchange={onEdit}
 	class="flex flex-col gap-4"
 	data-testid="sign-form"
 >
 	{@render header?.()}
-	<WaiverForm {sections} {dropzoneName} {signerName} {title} {guardian} {guardianName} errorSection={flagged} {padErrors} onpadchange={padChanged} />
+	<WaiverForm {sections} {dropzoneName} {signerName} {title} {guardian} {guardianName} errorSection={flagged} {fieldErrors} onpadchange={padChanged} />
 	<Button type="submit" size="lg" loading={busy} class="w-full sm:w-auto sm:self-end" data-testid="sign-submit">
 		<Icon name="waiver" class="size-4" />
 		{submitLabel}
