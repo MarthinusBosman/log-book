@@ -18,6 +18,8 @@ import {
 	departLoad,
 	describeJump,
 	getLoad,
+	getLoadWithDay,
+	cancelLoad,
 	joinLoad,
 	leaveLoad,
 	listLoadsForDay,
@@ -102,6 +104,25 @@ describe('creating loads', () => {
 		await expect(createLoads(db, { dropzoneId: dz.id, day: DAY, count: 2, capacity: 4, scheduledAt: at, spacingMinutes: -5 })).rejects.toThrow(/Minutes between loads/);
 		await expect(createLoads(db, { dropzoneId: dz.id, day: DAY, count: 2, capacity: 4, scheduledAt: at, spacingMinutes: 7.5 })).rejects.toThrow(/Minutes between loads/);
 		expect(await listLoadsForDay(db, dz.id, DAY)).toHaveLength(7);
+	});
+
+	test('getLoadWithDay: the load and its whole day (cancelled too) with slots, scoped to the dropzone', async () => {
+		const { dz } = await makeDropzone(db);
+		const other = await makeDropzone(db);
+		const [a, b, c] = await createLoads(db, { dropzoneId: dz.id, day: DAY, count: 3, capacity: 4, now: NOW });
+		await createLoads(db, { dropzoneId: dz.id, day: '2026-11-15', capacity: 4, now: NOW });
+		await createLoads(db, { dropzoneId: other.dz.id, day: DAY, capacity: 4, now: NOW });
+		await addSlot(db, b.id, { displayName: 'Walk-in', weightKg: 80, jumpType: 'belly' });
+		await cancelLoad(db, c.id, { now: NOW });
+		const { load, dayLoads } = await getLoadWithDay(db, dz.id, b.id);
+		expect(load).toEqual(await getLoad(db, b.id));
+		expect(dayLoads.map((l) => l.id)).toEqual([a.id, b.id, c.id]);
+		expect(dayLoads.find((l) => l.id === c.id)?.status).toBe('cancelled');
+		expect(dayLoads.filter((l) => l.status !== 'cancelled')).toEqual(await listLoadsForDay(db, dz.id, DAY));
+		for (const [dzId, id] of [[other.dz.id, b.id], [dz.id, 'nope']]) {
+			const err = await getLoadWithDay(db, dzId, id).catch((e) => e);
+			expect(isDomainError(err, 'not_found')).toBe(true);
+		}
 	});
 });
 

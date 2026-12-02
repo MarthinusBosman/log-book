@@ -1,4 +1,5 @@
 import { and, asc, eq, gte, inArray, isNotNull, isNull, max, ne } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/sqlite-core';
 import type { Database } from '../db/index.ts';
 import {
 	aircraft,
@@ -196,6 +197,36 @@ export async function listLoadsForDay(
 		const s = allSlots.filter((x) => x.loadId === l.id);
 		return { ...l, slots: s, stats: loadStats(l, s) };
 	});
+}
+
+/**
+ * One load plus every load of its DZ-local day (cancelled included), all with
+ * slots, in two reads: the day comes from a subquery, so the load page doesn't
+ * read the load and its slots a second time. Throws not_found when the load
+ * doesn't exist or belongs to another dropzone.
+ */
+export async function getLoadWithDay(
+	db: Database,
+	dropzoneId: string,
+	loadId: string
+): Promise<{ load: LoadWithSlots; dayLoads: LoadWithSlots[] }> {
+	const sameDay = alias(loads, 'same_day');
+	const list = await db
+		.select()
+		.from(loads)
+		.where(and(eq(loads.dropzoneId, dropzoneId), inArray(loads.day, db.select({ day: sameDay.day }).from(sameDay).where(eq(sameDay.id, loadId)))))
+		.orderBy(asc(loads.loadNumber));
+	assertFound(list.find((l) => l.id === loadId), 'Load');
+	const allSlots = await db
+		.select()
+		.from(slots)
+		.where(inArray(slots.loadId, list.map((l) => l.id)))
+		.orderBy(asc(slots.position), asc(slots.createdAt));
+	const dayLoads = list.map((l) => {
+		const s = allSlots.filter((x) => x.loadId === l.id);
+		return { ...l, slots: s, stats: loadStats(l, s) };
+	});
+	return { load: dayLoads.find((l) => l.id === loadId)!, dayLoads };
 }
 
 export async function nextLoadNumber(db: Database, dropzoneId: string, day: string): Promise<number> {

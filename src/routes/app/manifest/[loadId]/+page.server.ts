@@ -1,5 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
-import { getLoad, listLoadsForDay } from '#lib/server/domain/loads.ts';
+import { getLoad, getLoadWithDay } from '#lib/server/domain/loads.ts';
 import { listCheckedIn } from '#lib/server/domain/checkins.ts';
 import { listAircraft, listMembers } from '#lib/server/domain/dropzone-admin.ts';
 import { listManifestTeams } from '#lib/server/domain/teams.ts';
@@ -19,14 +19,13 @@ export const load: PageServerLoad = async (event) => {
 	event.depends('manifest:board');
 	const ctx = await requireDropzone(event, 'loads.view');
 	const db = event.locals.db;
-	let l;
+	let l, dayLoads;
 	try {
-		l = await getLoad(db, event.params.loadId);
+		({ load: l, dayLoads } = await getLoadWithDay(db, ctx.dz.id, event.params.loadId));
 	} catch (e) {
 		if (isDomainError(e, 'not_found')) error(404, 'Load not found');
 		throw e;
 	}
-	if (l.dropzoneId !== ctx.dz.id) error(404, 'Load not found');
 	const now = Date.now();
 	const canManifest = ctx.caps.includes('manifest');
 	const slotUsers = l.slots.map((s) => s.userId);
@@ -40,8 +39,7 @@ export const load: PageServerLoad = async (event) => {
 	const [load] = flagGearWarnings(await flagMembershipWarnings(db, [toLoadVM(l, colours, avatarsOf(people))], people), overdue);
 	const editable = EDITABLE_LOAD_STATUSES.includes(l.status);
 
-	const [dayLoads, members, teams, passengers, aircraft, pilots] = await Promise.all([
-		listLoadsForDay(db, ctx.dz.id, l.day),
+	const [members, teams, passengers, aircraft, pilots] = await Promise.all([
 		canManifest ? listMembers(db, ctx.dz.id) : [],
 		canManifest ? listManifestTeams(db, ctx.dz.id) : [],
 		canManifest ? listPassengers(db, ctx.dz.id, { tab: 'ready', date: l.day }) : [],
