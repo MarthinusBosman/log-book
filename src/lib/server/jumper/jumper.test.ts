@@ -197,7 +197,8 @@ describe('rig form echo', () => {
 			aadServiceDueOn: null,
 			aadExpiresOn: null,
 			wingsuit: null,
-			notes: 'Blue'
+			notes: 'Blue',
+			saveWeight: false
 		});
 	});
 });

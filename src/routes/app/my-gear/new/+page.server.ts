@@ -1,7 +1,8 @@
 import { redirect } from '@sveltejs/kit';
 import { createRig } from '#lib/server/domain/gear.ts';
 import { domainFail, requireUser } from '#lib/server/jumper/forms.ts';
-import { gearContext, parseRigForm, rigFormEcho } from '#lib/server/jumper/gear.ts';
+import { gearContext, parseRigForm, rigFormEcho, weightForProfile } from '#lib/server/jumper/gear.ts';
+import { updateProfile } from '#lib/server/domain/profile.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url, parent }) => {
@@ -18,6 +19,8 @@ export const actions: Actions = {
 		try {
 			const ctx = await gearContext(locals, user.id, null);
 			id = (await createRig(locals.db, { userId: user.id }, parseRigForm(form, ctx.exitWeightKg))).id;
+			const w = weightForProfile(form, ctx.exitWeightKg);
+			if (w !== null) await updateProfile(locals.db, user.id, { loadingWeightKg: w });
 		} catch (e) {
 			return domainFail(e, { values: rigFormEcho(form) });
 		}

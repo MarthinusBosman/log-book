@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseRigForm } from './gear.ts';
+import { parseRigForm, rigFormEcho, weightForProfile } from './gear.ts';
 
 const rigForm = (extra: Record<string, string> = {}) => {
 	const f = new FormData();
@@ -19,5 +19,22 @@ describe('parseRigForm wing loading', () => {
 		expect(parseRigForm(rigForm(), null).wingLoading).toBeNull();
 		expect(parseRigForm(rigForm({ exitWeightKg: '5' }), null).wingLoading).toBeNull();
 		expect(parseRigForm(rigForm({ exitWeightKg: 'abc' }), null).wingLoading).toBeNull();
+	});
+});
+
+describe('weightForProfile', () => {
+	test('copies the typed weight only when ticked and the profile has none', () => {
+		expect(weightForProfile(rigForm({ exitWeightKg: '82.5', saveWeight: 'on' }), null)).toBe(82.5);
+		expect(weightForProfile(rigForm({ exitWeightKg: '82.5' }), null)).toBeNull();
+		expect(weightForProfile(rigForm({ exitWeightKg: '82.5', saveWeight: 'on' }), 90)).toBeNull();
+	});
+	test('never saves a missing or implausible weight', () => {
+		expect(weightForProfile(rigForm({ saveWeight: 'on' }), null)).toBeNull();
+		expect(weightForProfile(rigForm({ exitWeightKg: '5', saveWeight: 'on' }), null)).toBeNull();
+		expect(weightForProfile(rigForm({ exitWeightKg: 'abc', saveWeight: 'on' }), null)).toBeNull();
+	});
+	test('the echo keeps the tick after a failed post', () => {
+		expect(rigFormEcho(rigForm({ saveWeight: 'on' })).saveWeight).toBe(true);
+		expect(rigFormEcho(rigForm()).saveWeight).toBe(false);
 	});
 });

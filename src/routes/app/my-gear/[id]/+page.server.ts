@@ -2,7 +2,8 @@ import { error, redirect } from '@sveltejs/kit';
 import { deleteRig, getRig, lastRiggerOf, listServiceHistory, recordService, updateRig } from '#lib/server/domain/gear.ts';
 import { DomainError } from '#lib/server/domain/errors.ts';
 import { domainFail, opt, requireUser, str } from '#lib/server/jumper/forms.ts';
-import { gearContext, parseRigForm, rigFormEcho, rigView } from '#lib/server/jumper/gear.ts';
+import { gearContext, parseRigForm, rigFormEcho, rigView, weightForProfile } from '#lib/server/jumper/gear.ts';
+import { updateProfile } from '#lib/server/domain/profile.ts';
 import { GEAR_SERVICE_KINDS, type GearServiceKind } from '#lib/domain/constants.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -32,13 +33,16 @@ export const actions: Actions = {
 		const user = requireUser(locals);
 		const rig = await ownRig(locals, user.id, params.id);
 		const form = await request.formData();
+		let saved: number | null = null;
 		try {
 			const ctx = await gearContext(locals, user.id, null);
 			await updateRig(locals.db, rig.id, parseRigForm(form, ctx.exitWeightKg));
+			saved = weightForProfile(form, ctx.exitWeightKg);
+			if (saved !== null) await updateProfile(locals.db, user.id, { loadingWeightKg: saved });
 		} catch (e) {
 			return domainFail(e, { action: 'update', values: rigFormEcho(form) });
 		}
-		return { action: 'update', success: 'Gear info updated successfully' };
+		return { action: 'update', success: saved !== null ? 'Gear info updated. Exit weight saved to your profile.' : 'Gear info updated successfully' };
 	},
 	service: async ({ locals, request, params }) => {
 		const user = requireUser(locals);

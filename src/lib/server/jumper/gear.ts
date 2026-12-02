@@ -81,8 +81,24 @@ export function rigFormEcho(form: FormData) {
 		aadServiceDueOn: text('aadServiceDueOn'),
 		aadExpiresOn: text('aadExpiresOn'),
 		wingsuit: text('wingsuit'),
-		notes: text('notes')
+		notes: text('notes'),
+		saveWeight: form.get('saveWeight') === 'on'
 	};
+}
+
+/** A plausible exit weight typed on the rig form (kg), or null. */
+function typedWeight(form: FormData): number | null {
+	const typed = num(form, 'exitWeightKg');
+	return typed !== null && Number.isFinite(typed) && typed >= 30 && typed <= 250 ? typed : null;
+}
+
+/**
+ * The exit weight to copy into the jumper's profile: only when the profile has none yet and
+ * they ticked "Save to my profile" (manifest then uses it as their slot weight).
+ */
+export function weightForProfile(form: FormData, profileWeightKg: number | null): number | null {
+	if (profileWeightKg !== null || form.get('saveWeight') !== 'on') return null;
+	return typedWeight(form);
 }
 
 export type RigFormEcho = ReturnType<typeof rigFormEcho>;
@@ -102,8 +118,7 @@ export function parseRigForm(form: FormData, exitWeightKg: number | null): RigIn
 	const main = size(form, 'mainSizeSqft', 'Main');
 	// The profile weight wins (the rig list recomputes from it); the weight typed on the form only
 	// counts when the profile has none, so the wing loading the jumper saw is kept with the rig.
-	const typed = num(form, 'exitWeightKg');
-	const weight = exitWeightKg ?? (typed !== null && Number.isFinite(typed) && typed >= 30 && typed <= 250 ? typed : null);
+	const weight = exitWeightKg ?? typedWeight(form);
 	const interval = int(form, 'repackIntervalDays');
 	if (interval !== null && (!Number.isFinite(interval) || interval < 30 || interval > 400)) throw new DomainError('invalid', 'Repack interval must be 30–400 days');
 	const repacked = opt(form, 'reserveRepackedOn');

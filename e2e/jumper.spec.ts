@@ -169,6 +169,17 @@ test('jumper: check in, log + edit a jump, export, gear, profile, team, wallet',
 	// No weight in the profile yet: the weight typed on the form is kept with the rig
 	await expect(page.getByLabel('Exit weight (kg)')).toHaveValue('88');
 	await expect(page.getByTestId('wing-loading')).toContainText('1.14 lb/ft² · Moderate');
+	// …and can be saved to the profile from the rig form (offered only while the profile has none)
+	await page.getByTestId('save-weight').check();
+	await page.getByTestId('save-rig').click();
+	await expect(page.getByText('Exit weight saved to your profile')).toBeVisible();
+	await expect(page.getByTestId('save-weight')).toHaveCount(0);
+	await expect(page.getByText('From your profile')).toBeVisible();
+	await page.goto('/app/profile?tab=credentials');
+	await expect(page.getByLabel('Exit weight with gear (kg)')).toHaveValue('88');
+	await page.goto('/app/my-gear/new');
+	await expect(page.getByLabel('Exit weight (kg)')).toHaveValue('88');
+	await expect(page.getByTestId('save-weight')).toHaveCount(0);
 	await page.goto('/app/my-gear');
 	await expect(page.getByTestId('rig-card')).toHaveCount(1);
 	await expect(page.getByTestId('rig-wing-loading')).toHaveAttribute('title', 'Wing loading 1.14 lb/ft² · Moderate');

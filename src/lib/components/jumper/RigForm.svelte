@@ -24,6 +24,8 @@
 		aadExpiresOn: string | null;
 		wingsuit: string | null;
 		notes: string | null;
+		/** Echo of a failed post: "Save to my profile" was ticked. */
+		saveWeight: boolean;
 	}>;
 	type Props = { values: Values; exitWeightKg: number | null; intervalDays: number; today: string; action: string; submitLabel: string; error?: string | null };
 	let { values, exitWeightKg, intervalDays, today, action, submitLabel, error }: Props = $props();
@@ -75,6 +77,12 @@
 			<Input label="Size (sq ft)" name="mainSizeSqft" type="number" inputmode="numeric" min="20" max="500" bind:value={main} />
 			<Input label="Exit weight (kg)" name="exitWeightKg" type="number" inputmode="decimal" step="any" min="30" max="250" bind:value={weight} hint={exitWeightKg ? 'From your profile' : 'Not in your profile yet: kept with this rig'} />
 		</div>
+		{#if !exitWeightKg}
+			<label class="flex items-start gap-2 text-sm">
+				<input type="checkbox" name="saveWeight" checked={values.saveWeight ?? false} class="mt-0.5 size-4 shrink-0 accent-[var(--dz-primary)]" data-testid="save-weight" />
+				<span>Save this weight to my profile <span class="block text-xs text-muted">Manifest uses it as your slot weight; you can change it on your profile.</span></span>
+			</label>
+		{/if}
 		<div class="rounded-xl border border-border bg-surface-2/50 px-4 py-3" data-testid="wing-loading">
 			<div class="flex items-center justify-between gap-3">
 				<span class="text-sm text-muted">Wing loading</span>
