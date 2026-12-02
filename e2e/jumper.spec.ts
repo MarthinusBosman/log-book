@@ -280,6 +280,26 @@ test('self-manifest stops at boarding: the jumper can no longer join or leave', 
 	await expect(extraAlt).not.toBeChecked();
 	await load1.getByRole('button', { name: 'Join this load' }).click();
 	await expect(load1.getByText('You’re on this load')).toBeVisible();
+	// Your own initials chip on the load stays readable in both themes (white on the dark-theme
+	// light-blue primary was 2.85:1).
+	for (const colorScheme of ['light', 'dark'] as const) {
+		await page.emulateMedia({ colorScheme });
+		const ratio = await load1.locator('[data-me]').evaluate((el) => {
+			const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+			const lum = (c: string) => {
+				const [r, g, b] = rgb(c).map((v) => {
+					const s = v / 255;
+					return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+				});
+				return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+			};
+			const cs = getComputedStyle(el);
+			const [a, b] = [lum(cs.color), lum(cs.backgroundColor)].sort((x, y) => y - x);
+			return (a + 0.05) / (b + 0.05);
+		});
+		expect(ratio, `${colorScheme} theme`).toBeGreaterThanOrEqual(4.5);
+	}
+	await page.emulateMedia({ colorScheme: 'light' });
 	await expect(load1).toContainText('Max altitude');
 	await expect(load1).not.toContainText('Extra altitude');
 	await expect(page.getByTestId('loads-summary')).toHaveText('1 open to join');

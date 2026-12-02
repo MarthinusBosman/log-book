@@ -115,10 +115,11 @@
 					{#each load.people.slice(0, 8) as p (p.id)}
 						<span
 							class={cn(
-								'relative grid size-8 place-items-center rounded-full border-2 border-surface text-[10px] font-semibold text-white',
-								p.me ? 'bg-primary' : 'bg-slate-600 dark:bg-slate-700'
+								'relative grid size-8 place-items-center rounded-full border-2 border-surface text-[10px] font-semibold',
+								p.me ? 'bg-primary text-primary-fg' : 'bg-slate-600 text-white dark:bg-slate-700'
 							)}
 							title={p.name}
+							data-me={p.me ? '' : undefined}
 						>
 							{p.initials}
 							{#if p.lm}<span class="absolute -right-1 -bottom-1 rounded bg-warning px-0.5 text-[8px] leading-tight text-bg">LM</span>{/if}

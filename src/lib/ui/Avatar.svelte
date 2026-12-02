@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { cn } from './cn.ts';
+	import { avatarBackground } from './avatar.ts';
 
 	type Props = { name: string; src?: string | null; size?: 'xs' | 'sm' | 'md' | 'lg'; class?: string };
 	let { name, src, size = 'md', class: className }: Props = $props();
@@ -12,8 +13,7 @@
 			.map((p) => p[0]?.toUpperCase() ?? '')
 			.join('') || '?'
 	);
-	// Deterministic hue per name so avatars are distinguishable at a glance.
-	const hue = $derived([...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 210));
+	const background = $derived(avatarBackground(name));
 	const sizes = { xs: 'size-6 text-[10px]', sm: 'size-7 text-[11px]', md: 'size-9 text-xs', lg: 'size-12 text-sm' };
 </script>
 
@@ -22,7 +22,7 @@
 {:else}
 	<span
 		class={cn('grid shrink-0 place-items-center rounded-full font-semibold text-white', sizes[size], className)}
-		style="background: linear-gradient(135deg, hsl({hue} 75% 55%), hsl({(hue + 40) % 360} 80% 42%))"
+		style="background: {background}"
 		aria-label={name}
 		role="img">{initials}</span
 	>
