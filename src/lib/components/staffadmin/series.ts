@@ -28,6 +28,14 @@ export function bucketLabel(key: string, bucket: Bucket): string {
 	return `${Number(key.slice(8, 10))} ${m}`;
 }
 
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** Tooltip name of a day/week bucket: 'Tue 3 Nov 2026' (day) or '2 Nov 2026' (week start). */
+export function bucketTitle(key: string, bucket: Bucket): string {
+	const date = `${Number(key.slice(8, 10))} ${MONTHS[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`;
+	return bucket === 'day' ? `${WEEKDAYS[new Date(parse(key)).getUTCDay()]} ${date}` : date;
+}
+
 /**
  * Turn sparse per-day rows into a continuous series of buckets between from and to,
  * summing `pick(row)` (one number per series) into each bucket.
@@ -57,7 +65,7 @@ export function timeSeries<T extends { day: string }>(
 		points: [...map.entries()].map(([key, values]) => ({
 			key,
 			label: bucketLabel(key, bucket),
-			title: bucket === 'month' ? bucketLabel(key, bucket) : `${prefix}${key}`,
+			title: bucket === 'month' ? bucketLabel(key, bucket) : `${prefix}${bucketTitle(key, bucket)}`,
 			values
 		}))
 	};

@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
+/** '2026-12-03' → 'Thu 3 Dec', as the slots page names a day. */
+const spokenDay = (iso: string) =>
+	new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' })
+		.format(new Date(`${iso}T00:00:00Z`))
+		.replace(/^(\p{L}+), /u, '$1 ');
+
 /** Click whichever copy (desktop sidebar / mobile bar) of a booking button is visible. */
 async function clickVisible(page: Page, testIds: string[]) {
 	const sel = testIds.map((id) => `[data-testid="${id}"]:visible`).join(', ');
@@ -427,7 +433,7 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	await tabs.getByRole('link', { name: 'By date' }).click();
 	await expect(page.getByRole('button', { name: 'Add slots' })).toBeVisible();
 	await expect(page).not.toHaveURL(/mode=/);
-	const removeX = page.getByRole('link', { name: `Remove ${tomorrow} 10:00` });
+	const removeX = page.getByRole('link', { name: `Remove ${spokenDay(tomorrow)} 10:00` });
 	await removeX.click();
 	const ask = page.getByTestId('remove-slot-confirm');
 	await expect(ask).toContainText(/bookings? at 10:00 will keep/);
@@ -454,15 +460,15 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	await expect(places).toHaveValue('5');
 	// With JS the change submits by itself: no Save button at all.
 	await expect(page.getByTestId('capacity-save')).toHaveCount(0);
-	await p2.getByRole('link', { name: `Remove ${tomorrow} 10:00` }).click();
+	await p2.getByRole('link', { name: `Remove ${spokenDay(tomorrow)} 10:00` }).click();
 	await expect(p2.getByTestId('remove-slot-confirm')).toBeVisible();
 	await p2.getByTestId('remove-slot-confirm').getByRole('link', { name: 'Cancel' }).click();
 	await expect(p2.getByTestId('remove-slot-confirm')).toHaveCount(0);
 	await expect(p2.locator('[data-testid="slot-day"]').filter({ hasText: '10:00' })).toHaveCount(1);
-	await p2.getByRole('link', { name: `Remove ${tomorrow} 10:00` }).click();
+	await p2.getByRole('link', { name: `Remove ${spokenDay(tomorrow)} 10:00` }).click();
 	await p2.getByRole('button', { name: 'Remove slot' }).click();
 	await expect(p2.getByText('Slot removed')).toBeVisible();
-	await expect(p2.getByRole('link', { name: `Remove ${tomorrow} 10:00` })).toHaveCount(0);
+	await expect(p2.getByRole('link', { name: `Remove ${spokenDay(tomorrow)} 10:00` })).toHaveCount(0);
 	await noJs.close();
 });
 
@@ -848,7 +854,7 @@ test('slots: dates months ahead stay listed and say when customers can book them
 	await expect(page.getByTestId('slot-day').nth(1).getByTestId('opens-on')).toContainText('Bookable from');
 	await expect(page.getByText('Customers can book up to 90 days ahead.')).toBeVisible();
 	// The far one can be removed from the list.
-	await page.getByRole('button', { name: `Remove ${d120} 10:00` }).click();
+	await page.getByRole('button', { name: `Remove ${spokenDay(d120)} 10:00` }).click();
 	await expect(page.getByTestId('slot-day')).toHaveCount(1);
 	// With more than 14 days listed, a far-off day just added still shows (marked) without "Show all".
 	await page.getByLabel('Date', { exact: true }).fill(day(1));

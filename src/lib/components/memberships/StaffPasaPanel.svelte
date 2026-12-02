@@ -3,6 +3,7 @@
 	import { Badge, Button } from '#lib/ui/index.ts';
 	import JIcon from '#lib/components/jumper/JIcon.svelte';
 	import { toastEnhance } from '#lib/components/staffadmin/enhance.ts';
+	import { fmtDate } from '#lib/components/jumper/format.ts';
 	import type { PasaCheckVM } from './PasaCard.svelte';
 
 	type Props = { check: PasaCheckVM | null; profileName: string; canReview: boolean; isSelf: boolean; today: string };
@@ -20,7 +21,7 @@
 				<div class="flex justify-between gap-3"><dt class="text-muted">PASA {check.number}</dt><dd class="text-right font-medium">{check.memberName ?? '—'}</dd></div>
 				<div class="flex justify-between gap-3"><dt class="text-muted">Profile name</dt><dd class="text-right font-medium">{profileName}</dd></div>
 				<div class="flex justify-between gap-3"><dt class="text-muted">Licence · DZ</dt><dd class="text-right">{check.licence ?? '—'} · {check.dropzone ?? '—'}</dd></div>
-				<div class="flex justify-between gap-3"><dt class="text-muted">Status</dt><dd>{check.current ? `Current, to ${check.expiry}` : `Not current (expired ${check.expiry})`}</dd></div>
+				<div class="flex justify-between gap-3"><dt class="text-muted">Status</dt><dd>{check.current ? `Current, to ${fmtDate(check.expiry)}` : `Not current (expired ${fmtDate(check.expiry)})`}</dd></div>
 			</dl>
 			{#if canReview && !isSelf}
 				<p class="mt-2 text-xs text-muted">Check their PASA card or ID, then confirm it’s the same person.</p>

@@ -11,6 +11,7 @@
 	import SortTh from '#lib/components/staffadmin/SortTh.svelte';
 	import { Sorter } from '#lib/components/staffadmin/sorter.svelte.ts';
 	import { ROLE_LABELS, STAFF_ROLES, formatMoney, type DropzoneRole } from '#lib/domain/constants.ts';
+	import { fmtDate } from '#lib/components/jumper/format.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -104,7 +105,7 @@
 									tone={r.status === 'overdue' ? 'danger' : r.status === 'due_soon' ? 'warning' : 'neutral'}
 									class="!text-[11px]"
 								>
-									{r.rating}{#if r.expiresOn}<span class="opacity-70">· {r.status === 'overdue' ? 'expired' : r.expiresOn}</span>{/if}
+									{r.rating}{#if r.expiresOn}<span class="opacity-70">· {r.status === 'overdue' ? 'expired' : fmtDate(r.expiresOn)}</span>{/if}
 									{#if r.verified}<Icon name="check" class="size-3" strokeWidth={2.5} />{/if}
 								</Badge>
 							{:else}
@@ -112,7 +113,7 @@
 							{/each}
 						</div>
 						<p class="mt-1.5 text-xs {s.membership.status === 'expired' ? 'text-danger' : s.membership.status === 'expiring' ? 'text-warning' : 'text-muted'}">
-							{#if s.membership.status === 'none'}No membership on file{:else if s.membership.status === 'expired'}Membership expired {s.membership.expiry}{:else}Membership to {s.membership.expiry}{/if}
+							{#if s.membership.status === 'none'}No membership on file{:else if s.membership.status === 'expired'}Membership expired {fmtDate(s.membership.expiry)}{:else}Membership to {fmtDate(s.membership.expiry)}{/if}
 						</p>
 					</td>
 					<td class="px-3 py-3 text-right tabular-nums" data-label="Jumps">{s.jumps || '—'}</td>

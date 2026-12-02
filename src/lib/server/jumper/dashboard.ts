@@ -9,6 +9,7 @@ import { listRatings, membershipStatus } from '../domain/profile.ts';
 import { listAccountsForUser } from '../domain/wallet.ts';
 import { needsSportIndemnity } from '../domain/indemnity.ts';
 import { addDays, daysBetween, localDate } from '../domain/time.ts';
+import { fmtDate } from '../../components/jumper/format.ts';
 import { ASSOCIATION_LABELS, SELF_SERVICE_LOAD_STATUSES, type DueStatus } from '../../domain/constants.ts';
 
 export type JumperAlert = { id: string; tone: 'warning' | 'danger'; title: string; body: string; href: string };
@@ -70,7 +71,7 @@ export async function loadJumperDashboard(
 				id: `repack-${rig.id}`,
 				tone: rp.status === 'overdue' ? 'danger' : 'warning',
 				title: rp.status === 'overdue' ? 'Reserve repack overdue' : 'Reserve repack due soon',
-				body: `${name}: ${rp.status === 'overdue' ? `was due ${rp.dueOn}` : `due ${rp.dueOn} (${rp.daysLeft} days)`}`,
+				body: `${name}: ${rp.status === 'overdue' ? `was due ${fmtDate(rp.dueOn)}` : `due ${fmtDate(rp.dueOn)} (${rp.daysLeft} days)`}`,
 				href: `/app/my-gear/${rig.id}`
 			});
 		}
@@ -83,7 +84,7 @@ export async function loadJumperDashboard(
 				tone: aad.status === 'overdue' ? 'danger' : 'warning',
 				title: aadTitle,
 				body: `${name}${rig.aad ? ` (${rig.aad})` : ''}: ${
-					aad.status === 'overdue' ? (eol ? `end of life was ${aad.dueOn}` : `was due ${aad.dueOn}`) : eol ? `end of life ${aad.dueOn}` : `due ${aad.dueOn}`
+					aad.status === 'overdue' ? (eol ? `end of life was ${fmtDate(aad.dueOn)}` : `was due ${fmtDate(aad.dueOn)}`) : eol ? `end of life ${fmtDate(aad.dueOn)}` : `due ${fmtDate(aad.dueOn)}`
 				}`,
 				href: `/app/my-gear/${rig.id}`
 			});
@@ -98,8 +99,8 @@ export async function loadJumperDashboard(
 			title: membership.status === 'expired' ? `${assoc} membership expired` : `${assoc} membership expiring`,
 			body:
 				membership.status === 'expired'
-					? `Expired on ${membership.expiry}. You can't self-manifest until it's renewed.`
-					: `Expires on ${membership.expiry} (${membership.daysLeft} days).`,
+					? `Expired on ${fmtDate(membership.expiry)}. You can't self-manifest until it's renewed.`
+					: `Expires on ${fmtDate(membership.expiry)} (${membership.daysLeft} days).`,
 			href: '/app/profile?tab=credentials'
 		});
 	} else if (membership.status === 'none') {
@@ -119,7 +120,7 @@ export async function loadJumperDashboard(
 				id: `rating-${r.id}`,
 				tone: d < 0 ? 'danger' : 'warning',
 				title: d < 0 ? `${r.rating} rating expired` : `${r.rating} rating expiring`,
-				body: d < 0 ? `Expired on ${r.expiresOn}.` : `Expires on ${r.expiresOn} (${d} days).`,
+				body: d < 0 ? `Expired on ${fmtDate(r.expiresOn)}.` : `Expires on ${fmtDate(r.expiresOn)} (${d} days).`,
 				href: '/app/profile?tab=credentials'
 			});
 		}

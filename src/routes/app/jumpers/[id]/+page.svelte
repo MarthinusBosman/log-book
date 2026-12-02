@@ -82,7 +82,7 @@
 				<dt class="text-muted">Membership</dt>
 				<dd>
 					<Badge tone={memTone[data.membership.status]} dot={data.membership.status !== 'valid'}>
-						{data.membership.status === 'none' ? 'None on file' : data.membership.status === 'expired' ? `Expired ${data.membership.expiry}` : `To ${data.membership.expiry}`}
+						{data.membership.status === 'none' ? 'None on file' : data.membership.status === 'expired' ? `Expired ${fmtDate(data.membership.expiry)}` : `To ${fmtDate(data.membership.expiry)}`}
 					</Badge>
 				</dd>
 			</div>

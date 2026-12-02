@@ -12,6 +12,7 @@
 	import { Sorter } from '#lib/components/staffadmin/sorter.svelte.ts';
 	import { ROLE_LABELS, formatMoney } from '#lib/domain/constants.ts';
 	import { cn } from '#lib/ui/index.ts';
+	import { fmtDate } from '#lib/components/jumper/format.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -76,10 +77,10 @@
 		r.membership.status === 'none'
 			? 'None on file'
 			: r.membership.status === 'expired'
-				? `Expired ${r.membership.expiry}`
+				? `Expired ${fmtDate(r.membership.expiry)}`
 				: r.membership.status === 'expiring'
 					? `${r.membership.daysLeft}d left`
-					: `To ${r.membership.expiry}`;
+					: `To ${fmtDate(r.membership.expiry)}`;
 </script>
 
 <svelte:head><title>Jumpers</title></svelte:head>

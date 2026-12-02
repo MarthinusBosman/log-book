@@ -28,5 +28,13 @@ describe('report series', () => {
 		expect(s.bucket).toBe('day');
 		expect(s.points.map((p) => p.values[0])).toEqual([0, 4, 0, 5, 0]);
 		expect(s.points[1].label).toBe('2 Nov');
+		expect(s.points[1].title).toBe('Mon 2 Nov 2026');
+	});
+	test('tooltip titles read as dates, not ISO', () => {
+		const w = timeSeries([], '2026-01-01', '2026-05-01', () => [0], 1);
+		expect(w.points[0].title).toBe('Week of 29 Dec 2025');
+		const m = timeSeries([], '2026-01-01', '2026-12-31', () => [0], 1);
+		expect(m.points[0].title).toBe('Jan 26');
+		for (const p of [...w.points, ...m.points]) expect(p.title).not.toMatch(/\d{4}-\d{2}/);
 	});
 });

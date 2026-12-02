@@ -219,13 +219,13 @@
 											<a
 												href={viewHref({ remove: s.id })}
 												class={cn('grid size-7 place-items-center rounded-md text-subtle hover:bg-danger/10 hover:text-danger', removing?.id === s.id && 'bg-danger/10 text-danger')}
-												aria-label="Remove {d.date} {s.time}"
+												aria-label="Remove {fmtDay(d.date)} {s.time}"
 												onclick={openInPlace(() => (removingId = s.id))}><Icon name="x" class="size-4" /></a
 											>
 										{:else}
 											<form method="POST" action={actionHref('delete')} use:enhance={toastEnhance()}>
 												<input type="hidden" name="id" value={s.id} />
-												<button type="submit" class="grid size-7 place-items-center rounded-md text-subtle hover:bg-danger/10 hover:text-danger" aria-label="Remove {d.date} {s.time}"><Icon name="x" class="size-4" /></button>
+												<button type="submit" class="grid size-7 place-items-center rounded-md text-subtle hover:bg-danger/10 hover:text-danger" aria-label="Remove {fmtDay(d.date)} {s.time}"><Icon name="x" class="size-4" /></button>
 											</form>
 										{/if}
 									</li>
