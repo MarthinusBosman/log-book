@@ -3,7 +3,7 @@ import type { Database } from '../db/index.ts';
 import { isDomainError } from './errors.ts';
 import { checkIn, checkOut, checkOutAll, currentCheckin, listCheckedIn, rentingUserIds } from './checkins.ts';
 import { listNotifications, markRead, notify, unreadCount } from './notifications.ts';
-import { addTeamMember, checkinRentalExtras, createTeam, listManifestTeams, manifestTeam, manifestTeamFor, addBuddy } from './teams.ts';
+import { addTeamMember, checkinRentalExtras, createTeam, getTeam, getTeams, listDropzoneTeams, listManifestTeams, listUserTeams, manifestTeam, manifestTeamFor, addBuddy } from './teams.ts';
 import { addSlot, completeLoad, createLoads, getLoad } from './loads.ts';
 import {
 	addBookingSlots,
@@ -152,6 +152,27 @@ describe('teams', () => {
 		// checking out drops them again
 		await checkOut(db, { dropzoneId: dz.id, userId: a.id, now: NOW + 1000 });
 		expect((await manifestTeamFor(db, dz.id, zoo.id)).memberIds).toEqual([c.id]);
+	});
+
+	test('getTeams: same teams and members as getTeam, in the order asked, in two reads past the parameter cap', async () => {
+		const { dz } = await makeDropzone(db);
+		const people = [await makeUser(db, { name: 'Cy' }), await makeUser(db, { name: 'Al' }), await makeUser(db, { name: 'Bo' })];
+		const ids: string[] = [];
+		for (let i = 0; i < 95; i++) {
+			const t = await createTeam(db, i % 2 ? { dropzoneId: dz.id } : { userId: people[0].id }, { name: `T${i}`, memberIds: people.slice(0, (i % 3) + 1).map((p) => p.id) }, { now: NOW });
+			ids.push(t.id);
+		}
+		const asked = [...ids].reverse().concat('missing');
+		const got = await getTeams(db, asked);
+		expect(got.map((t) => t.id)).toEqual(asked.slice(0, -1));
+		for (const id of [ids[0], ids[1], ids[2], ids[94]]) expect(got.find((t) => t.id === id)).toEqual(await getTeam(db, id));
+		expect(got.find((t) => t.id === ids[2])!.members.map((m) => m.name)).toEqual(['Al', 'Bo', 'Cy']);
+		expect(await getTeams(db, [])).toEqual([]);
+		// the list helpers agree with getTeam too
+		const dzTeams = await listDropzoneTeams(db, dz.id);
+		expect(dzTeams).toHaveLength(47);
+		expect(dzTeams[0]).toEqual(await getTeam(db, dzTeams[0].id));
+		expect((await listUserTeams(db, people[1].id)).map((t) => t.id).sort()).toEqual(ids.filter((_, i) => i % 3 >= 1).sort());
 	});
 
 	test('buddies', async () => {

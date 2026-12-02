@@ -7,6 +7,7 @@ import { DomainError, assertFound } from './errors.ts';
 import { notify } from './notifications.ts';
 import { addSlots, type AddSlotOptions, type SlotInput } from './loads.ts';
 import { checkedInUserIds, rentingUserIds } from './checkins.ts';
+import { D1_MAX_PARAMS } from './atomic.ts';
 import { slotExtrasFor } from '../../components/manifest/manifest.ts';
 
 export type TeamInput = {
@@ -87,17 +88,59 @@ export async function getTeam(db: Database, teamId: string) {
 	return { ...team, members };
 }
 
+type TeamMemberView = Awaited<ReturnType<typeof getTeam>>['members'][number];
+
+/**
+ * Teams by id with their members, in the order given: two reads in total (ids chunked under D1's
+ * 100-parameter cap) instead of two per team. Unknown ids are skipped.
+ */
+export async function getTeams(db: Database, ids: string[]) {
+	if (ids.length === 0) return [];
+	const per = D1_MAX_PARAMS - 10;
+	const chunks: string[][] = [];
+	for (let i = 0; i < ids.length; i += per) chunks.push(ids.slice(i, i + per));
+	const [rows, members] = await Promise.all([
+		Promise.all(chunks.map((c) => db.select().from(teams).where(inArray(teams.id, c)))).then((r) => r.flat()),
+		Promise.all(
+			chunks.map((c) =>
+				db
+					.select({ teamId: teamMembers.teamId, id: users.id, name: users.name, avatar: users.avatar, email: users.email, licence: users.licence })
+					.from(teamMembers)
+					.innerJoin(users, eq(users.id, teamMembers.userId))
+					.where(inArray(teamMembers.teamId, c))
+					.orderBy(users.name)
+			)
+		).then((r) => r.flat())
+	]);
+	const byTeam = new Map<string, TeamMemberView[]>();
+	for (const { teamId, ...m } of members) {
+		const list = byTeam.get(teamId) ?? [];
+		list.push(m);
+		byTeam.set(teamId, list);
+	}
+	// chunked reads are each name-sorted; keep getTeam's order across chunks too
+	if (chunks.length > 1) for (const list of byTeam.values()) list.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+	const byId = new Map(rows.map((t) => [t.id, t]));
+	return ids.flatMap((id) => {
+		const t = byId.get(id);
+		return t ? [{ ...t, members: byTeam.get(id) ?? [] }] : [];
+	});
+}
+
 export async function listDropzoneTeams(db: Database, dropzoneId: string) {
-	const list = await db.select().from(teams).where(eq(teams.dropzoneId, dropzoneId)).orderBy(teams.name);
-	return Promise.all(list.map((t) => getTeam(db, t.id)));
+	const list = await db.select({ id: teams.id }).from(teams).where(eq(teams.dropzoneId, dropzoneId)).orderBy(teams.name);
+	return getTeams(
+		db,
+		list.map((t) => t.id)
+	);
 }
 
 export async function listUserTeams(db: Database, userId: string) {
-	const owned = await db.select({ id: teams.id }).from(teams).where(eq(teams.ownerUserId, userId));
-	const member = await db.select({ id: teamMembers.teamId }).from(teamMembers).where(eq(teamMembers.userId, userId));
-	const ids = [...new Set([...owned, ...member].map((r) => r.id))];
-	if (ids.length === 0) return [];
-	return Promise.all(ids.map((id) => getTeam(db, id)));
+	const [owned, member] = await Promise.all([
+		db.select({ id: teams.id }).from(teams).where(eq(teams.ownerUserId, userId)),
+		db.select({ id: teamMembers.teamId }).from(teamMembers).where(eq(teamMembers.userId, userId))
+	]);
+	return getTeams(db, [...new Set([...owned, ...member].map((r) => r.id))]);
 }
 
 export type ManifestTeam = {
@@ -137,7 +180,10 @@ export async function listManifestTeams(db: Database, dropzoneId: string): Promi
 		.innerJoin(teams, eq(teams.id, teamMembers.teamId))
 		.innerJoin(checkins, eq(checkins.userId, teamMembers.userId))
 		.where(and(eq(checkins.dropzoneId, dropzoneId), isNull(checkins.checkedOutAt), isNull(teams.dropzoneId)));
-	const personal = await Promise.all(rows.map((r) => getTeam(db, r.id)));
+	const personal = await getTeams(
+		db,
+		rows.map((r) => r.id)
+	);
 	for (const t of personal.sort((a, b) => a.name.localeCompare(b.name))) {
 		list.push(view(t, true, t.members.filter((m) => here.has(m.id)).map((m) => m.id)));
 	}
