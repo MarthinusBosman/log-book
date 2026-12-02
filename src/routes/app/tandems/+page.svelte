@@ -142,7 +142,7 @@
 					<span
 						class={cn(
 							'mt-0.5 min-w-5 rounded-full px-1.5 text-[11px] font-semibold tabular-nums',
-							d.count ? (sel ? 'bg-white/20' : 'bg-primary/15 text-primary') : sel ? 'text-white/60' : 'text-subtle'
+							d.count ? (sel ? 'bg-primary-fg/15' : 'bg-primary/15 text-primary') : sel ? 'text-primary-fg/80' : 'text-subtle'
 						)}>{d.count || '·'}</span
 					>
 				</a>

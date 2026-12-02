@@ -403,6 +403,41 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 			return nav.scrollWidth > nav.clientWidth && a.left >= n.left && a.right <= n.right;
 		});
 	await expect.poll(dayInView).toBe(true);
+	// The selected day's count stays readable on the primary fill in both themes (it was
+	// white at 60 % on the dark theme's light-blue primary, ~1.6:1). Check an empty and a
+	// booked day; colours are composited on a canvas so alpha/oklab values resolve.
+	const selectedCountContrast = () =>
+		days.evaluate((nav) => {
+			const a = nav.querySelector('[aria-current="date"]') as HTMLElement;
+			const badge = a.lastElementChild as HTMLElement;
+			const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!;
+			const paint = (...fills: string[]) => {
+				ctx.clearRect(0, 0, 1, 1);
+				for (const f of ['#fff', ...fills]) {
+					ctx.fillStyle = f;
+					ctx.fillRect(0, 0, 1, 1);
+				}
+				return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+			};
+			const lum = (rgb: number[]) => {
+				const [r, g, b] = rgb.map((v) => {
+					const s = v / 255;
+					return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+				});
+				return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+			};
+			const bgs = [getComputedStyle(a).backgroundColor, getComputedStyle(badge).backgroundColor];
+			const [hi, lo] = [lum(paint(...bgs)), lum(paint(...bgs, getComputedStyle(badge).color))].sort((x, y) => y - x);
+			return (hi + 0.05) / (lo + 0.05);
+		});
+	for (const href of [sunday!, `/app/tandems?day=${tomorrow}`]) {
+		if (href !== sunday) await page.goto(href);
+		for (const colorScheme of ['light', 'dark'] as const) {
+			await page.emulateMedia({ colorScheme });
+			expect(await selectedCountContrast(), `${href} ${colorScheme}`).toBeGreaterThanOrEqual(4.5);
+		}
+	}
+	await page.emulateMedia({ colorScheme: 'light' });
 	if (viewport) await page.setViewportSize(viewport);
 
 	// Cancelling a booking asks first: Cancel keeps it, the confirm cancels it.
