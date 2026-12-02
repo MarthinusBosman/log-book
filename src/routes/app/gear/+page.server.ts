@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 import { rigs } from '#lib/server/db/schema.ts';
-import { createRig, deleteRig, recordService, updateRig, type RigInput } from '#lib/server/domain/gear.ts';
+import { createRig, deleteRig, lastRiggerNumber, recordService, updateRig, type RigInput } from '#lib/server/domain/gear.ts';
 import { gearRegister, memberGearDue } from '#lib/server/domain/staff-admin.ts';
 import { isIsoDate } from '#lib/server/domain/time.ts';
 import { GEAR_SERVICE_KINDS, type GearServiceKind, type RigKind } from '#lib/domain/constants.ts';
@@ -13,9 +13,15 @@ const DZ_KINDS: RigKind[] = ['rental', 'student', 'tandem'];
 export const load: PageServerLoad = async (event) => {
 	const ctx = await requirePage(event, 'gear.manage');
 	const db = event.locals.db;
-	const [register, members] = await Promise.all([gearRegister(db, ctx.dz.id, ctx.today), memberGearDue(db, ctx.dz.id, ctx.today)]);
+	const [register, members, riggerNumber] = await Promise.all([
+		gearRegister(db, ctx.dz.id, ctx.today),
+		memberGearDue(db, ctx.dz.id, ctx.today),
+		lastRiggerNumber(db, ctx.user.id)
+	]);
 	return {
 		today: ctx.today,
+		// Prefills Record service: the number this rigger used last time.
+		riggerNumber: riggerNumber ?? '',
 		register,
 		members: members.map((m) => ({
 			rigId: m.rig.id,

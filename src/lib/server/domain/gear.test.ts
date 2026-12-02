@@ -8,6 +8,7 @@ import {
 	createRig,
 	dropzoneGearStatus,
 	gearDateProblem,
+	lastRiggerNumber,
 	listServiceHistory,
 	nextUserRepack,
 	notifyRiggersOfDueRepacks,
@@ -105,6 +106,21 @@ describe('gear (db)', () => {
 		expect(after.aadServiceDueOn).toBe('2030-11-10');
 		expect(await listServiceHistory(db, rig.id)).toHaveLength(3);
 		expect((await nextUserRepack(db, u.id, TODAY)).status).toBe('ok');
+	});
+
+	test('lastRiggerNumber: the number this user typed most recently, skipping records without one', async () => {
+		const rigger = await makeUser(db);
+		const other = await makeUser(db);
+		const owner = await makeUser(db);
+		const rig = await createRig(db, { userId: owner.id }, { container: 'Javelin', reserveRepackedOn: '2026-05-01' });
+		const at = (d: number) => Date.parse('2026-11-01T08:00:00Z') + d * 86_400_000;
+		expect(await lastRiggerNumber(db, rigger.id)).toBeNull();
+		await recordService(db, { rigId: rig.id, kind: 'reserve_repack', performedOn: '2026-11-01', performedByUserId: rigger.id, riggerNumber: 'R-100', now: at(0) });
+		await recordService(db, { rigId: rig.id, kind: 'reserve_repack', performedOn: '2026-11-02', performedByUserId: rigger.id, riggerNumber: 'R-123', now: at(1) });
+		await recordService(db, { rigId: rig.id, kind: 'inspection', performedOn: '2026-11-03', performedByUserId: rigger.id, now: at(2) });
+		await recordService(db, { rigId: rig.id, kind: 'reserve_repack', performedOn: '2026-11-03', performedByUserId: other.id, riggerNumber: 'X-9', now: at(3) });
+		expect(await lastRiggerNumber(db, rigger.id)).toBe('R-123');
+		expect(await lastRiggerNumber(db, other.id)).toBe('X-9');
 	});
 
 	test('gear dates: mangled or future years are rejected with plain messages', async () => {

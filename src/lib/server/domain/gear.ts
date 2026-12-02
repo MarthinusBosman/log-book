@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm';
 import type { Database } from '../db/index.ts';
 import { dropzones, gearServiceEvents, rigs, users, type Dropzone, type Rig } from '../db/schema.ts';
 import { newId } from '../auth/token.ts';
@@ -225,6 +225,22 @@ export async function recordService(
 		await db.update(rigs).set({ aadServiceDueOn: input.nextDueOn, updatedAt: new Date(now) }).where(eq(rigs.id, rig.id));
 	}
 	return ev;
+}
+
+/**
+ * The rigger number this user typed on their most recent service record, so the staff
+ * "Record service" form can prefill it (a rigger's number doesn't change between repacks).
+ */
+export async function lastRiggerNumber(db: Database, userId: string): Promise<string | null> {
+	const row = (
+		await db
+			.select({ n: gearServiceEvents.riggerNumber })
+			.from(gearServiceEvents)
+			.where(and(eq(gearServiceEvents.performedByUserId, userId), isNotNull(gearServiceEvents.riggerNumber)))
+			.orderBy(desc(gearServiceEvents.createdAt))
+			.limit(1)
+	)[0];
+	return row?.n ?? null;
 }
 
 export async function listServiceHistory(db: Database, rigId: string) {

@@ -301,6 +301,9 @@ test('owner runs the back office', async ({ page }) => {
 	await serviceLink.click();
 	await expect(page).toHaveURL(/\/app\/gear\?service=[\w-]+$/);
 	await expect(dialog(page).getByLabel('Next AAD service due')).toBeHidden();
+	// Nothing recorded with a rigger number yet: the field starts empty.
+	await expect(dialog(page).getByLabel('Rigger no.')).toHaveValue('');
+	await dialog(page).getByLabel('Rigger no.').fill('R-4711');
 	await dialog(page).getByLabel('Work done').selectOption('aad_service');
 	await expect(dialog(page).getByLabel('Next AAD service due')).toBeVisible();
 	await dialog(page).getByLabel('Work done').selectOption('reserve_repack');
@@ -309,6 +312,11 @@ test('owner runs the back office', async ({ page }) => {
 	await expect(page).toHaveURL(/\/app\/gear$/);
 	expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
 	await expect(serviceLink).toBeInViewport();
+	// The next service starts with the number this rigger used last time.
+	await serviceLink.click();
+	await expect(dialog(page).getByLabel('Rigger no.')).toHaveValue('R-4711');
+	await page.keyboard.press('Escape');
+	await expect(page).toHaveURL(/\/app\/gear$/);
 	if (viewport) await page.setViewportSize(viewport);
 
 	// Waivers: Add section / Edit are links (?new=1 / ?edit=<id>) that work before hydration and

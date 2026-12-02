@@ -61,7 +61,7 @@
 				</div>
 				<div class="grid grid-cols-2 gap-3">
 					<Input label="Rigger" name="performedByName" placeholder="Name" />
-					<Input label="Rigger #" name="riggerNumber" />
+					<Input label="Rigger no." name="riggerNumber" />
 				</div>
 				<Input label="Notes" name="notes" />
 				<FormAlert message={f?.action === 'service' ? f.message : null} />

@@ -150,7 +150,7 @@ Pure helpers:
 
 DB functions:
 - `createRig(db, {userId}|{dropzoneId}, RigInput)`: the reserve repack date is required. Also `updateRig`, `deleteRig`, `getRig`, `listUserRigs`, `listDropzoneRigs`.
-- `recordService(db, {rigId, kind, performedOn, performedBy*, nextDueOn?})` moves `reserveRepackedOn` and the AAD due date. `listServiceHistory`.
+- `recordService(db, {rigId, kind, performedOn, performedBy*, nextDueOn?})` moves `reserveRepackedOn` and the AAD due date. `listServiceHistory`. `lastRiggerNumber(db, userId)` = the rigger no. on that user's latest service record (prefills staff Record service).
 - `dropzoneGearStatus(db, dzId, today)`, `notifyRiggersOfDueRepacks(db, dzId, today)`, `nextUserRepack(db, userId, today)` (the Home stat).
 - `gearOverdueUsers(db, dz, userIds, day)`: user → chip label ("Reserve overdue", "AAD overdue", "Reserve + AAD overdue") for jumpers with no in-date active personal rig on `day` (a rig counts as out of date when its reserve is past its repack date or its AAD is past its service / end-of-life date; the label names the least-bad rig's problems; rigs with no reserve or AAD dates are ignored; one rigs read per 90 users). Manifest board/load detail show it as a slot chip via `flagGearWarnings` (manifest/board.ts) unless the slot rents gear or is a tandem instructor; display + StaffToday pass `gearWarnings: false`. The load detail's Add-to-load "Checked in" picker shows the same chip (`gearWarning`, not for jumpers who checked in with rental gear) from the same single read.
 
