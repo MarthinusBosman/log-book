@@ -183,6 +183,26 @@ test('jumper: check in, log + edit a jump, export, gear, profile, team, wallet',
 	await page.goto('/app/my-gear');
 	await expect(page.getByTestId('rig-card')).toHaveCount(1);
 	await expect(page.getByTestId('rig-wing-loading')).toHaveAttribute('title', 'Wing loading 1.14 lb/ft² · Moderate');
+	// With a profile weight, a different number on the rig form is a what-if unless the jumper
+	// ticks "Update my profile weight" (it used to be silently dropped on save)
+	await page.getByTestId('rig-card').first().click();
+	await expect(page).toHaveURL(/\/app\/my-gear\/[0-9a-f-]+$/);
+	await page.waitForLoadState('networkidle');
+	await page.getByLabel('Exit weight (kg)').fill('92');
+	await expect(page.getByText('What-if: your profile says 88 kg')).toBeVisible();
+	await expect(page.getByTestId('save-weight')).not.toBeChecked();
+	await expect(page.getByText('Update my profile weight to 92 kg')).toBeVisible();
+	await page.getByTestId('save-rig').click();
+	await expect(page.getByText('Gear info updated successfully')).toBeVisible();
+	await page.getByTestId('save-weight').check();
+	await page.getByTestId('save-rig').click();
+	await expect(page.getByText('Profile weight changed to 92 kg')).toBeVisible();
+	await expect(page.getByTestId('save-weight')).toHaveCount(0);
+	await expect(page.getByText('From your profile')).toBeVisible();
+	await page.goto('/app/profile?tab=credentials');
+	await expect(page.getByLabel('Exit weight with gear (kg)')).toHaveValue('92');
+	await page.goto('/app/my-gear');
+	await expect(page.getByTestId('rig-wing-loading')).toHaveAttribute('title', 'Wing loading 1.19 lb/ft² · Moderate');
 
 	// Profile credentials
 	await page.goto('/app/profile?tab=credentials');
@@ -529,6 +549,7 @@ test('logbook hints: out-of-order dates and duplicate numbers are pointed out, n
 	await signup(page, 'Paper Logbook');
 	async function add(no: string, date: string) {
 		await page.goto('/app/logbook/new');
+		await page.waitForLoadState('networkidle');
 		await page.getByLabel('Jump #').fill(no);
 		await page.getByLabel('Date').fill(date);
 		await page.getByLabel('Location').fill('Skydive Test Field');
@@ -620,6 +641,7 @@ test('deleting a jump, rig or team asks first — also before hydration / withou
 	const visible = (id: string) => page.getByTestId(id).locator('visible=true');
 	// Jump: the trigger only opens the question; Cancel keeps it; confirming deletes
 	await page.goto('/app/logbook/new');
+	await page.waitForLoadState('networkidle');
 	await page.getByLabel('Jump #').fill('1');
 	await page.getByLabel('Location').fill('Skydive Test Field');
 	await page.getByTestId('save-jump').click();
@@ -685,6 +707,7 @@ test('sign-off: a licensed jumper signs with a drawn signature; a second signer 
 	await expect(freefall).toContainText('No jumps logged yet');
 	await expect(freefall).not.toContainText('0s');
 	await page.goto('/app/logbook/new');
+	await page.waitForLoadState('networkidle');
 	await page.getByLabel('Jump #').fill('120');
 	await page.getByLabel('Location').fill('Skydive Test Field');
 	await page.getByLabel('Aircraft').fill('Cessna 182');

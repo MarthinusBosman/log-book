@@ -18,8 +18,8 @@ export const actions: Actions = {
 		let id: string;
 		try {
 			const ctx = await gearContext(locals, user.id, null);
-			id = (await createRig(locals.db, { userId: user.id }, parseRigForm(form, ctx.exitWeightKg))).id;
 			const w = weightForProfile(form, ctx.exitWeightKg);
+			id = (await createRig(locals.db, { userId: user.id }, parseRigForm(form, w ?? ctx.exitWeightKg))).id;
 			if (w !== null) await updateProfile(locals.db, user.id, { loadingWeightKg: w });
 		} catch (e) {
 			return domainFail(e, { values: rigFormEcho(form) });

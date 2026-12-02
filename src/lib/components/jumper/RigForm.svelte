@@ -47,6 +47,14 @@
 	const band = $derived(wingLoadingBand(wl));
 	const toneClass = { success: 'text-success', warning: 'text-warning', danger: 'text-danger' } as const;
 	const wlTone = $derived(band ? toneClass[band.tone] : '');
+	/** A plausible weight that differs from the profile's: offer to update the profile with it. */
+	const newWeight = $derived.by(() => {
+		const w = Number(weight);
+		return exitWeightKg !== null && weight !== '' && weight !== null && w >= 30 && w <= 250 && w !== exitWeightKg ? w : null;
+	});
+	const weightHint = $derived(
+		!exitWeightKg ? 'Not in your profile yet: kept with this rig' : newWeight !== null ? `What-if: your profile says ${exitWeightKg} kg` : 'From your profile'
+	);
 </script>
 
 <form
@@ -75,12 +83,17 @@
 		<div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
 			<Input label="Main canopy *" name="mainCanopy" placeholder="Sabre3, Pilot…" value={values.mainCanopy ?? ''} class="col-span-2 sm:col-span-1" required />
 			<Input label="Size (sq ft)" name="mainSizeSqft" type="number" inputmode="numeric" min="20" max="500" bind:value={main} />
-			<Input label="Exit weight (kg)" name="exitWeightKg" type="number" inputmode="decimal" step="any" min="30" max="250" bind:value={weight} hint={exitWeightKg ? 'From your profile' : 'Not in your profile yet: kept with this rig'} />
+			<Input label="Exit weight (kg)" name="exitWeightKg" type="number" inputmode="decimal" step="any" min="30" max="250" bind:value={weight} hint={weightHint} />
 		</div>
 		{#if !exitWeightKg}
 			<label class="flex items-start gap-2 text-sm">
 				<input type="checkbox" name="saveWeight" checked={values.saveWeight ?? false} class="mt-0.5 size-4 shrink-0 accent-[var(--dz-primary)]" data-testid="save-weight" />
 				<span>Save this weight to my profile <span class="block text-xs text-muted">Manifest uses it as your slot weight; you can change it on your profile.</span></span>
+			</label>
+		{:else if newWeight !== null}
+			<label class="flex items-start gap-2 text-sm">
+				<input type="checkbox" name="saveWeight" checked={values.saveWeight ?? false} class="mt-0.5 size-4 shrink-0 accent-[var(--dz-primary)]" data-testid="save-weight" />
+				<span>Update my profile weight to {newWeight} kg <span class="block text-xs text-muted">Leave it unticked to only try the number: your rigs and manifest keep using {exitWeightKg} kg.</span></span>
 			</label>
 		{/if}
 		<div class="rounded-xl border border-border bg-surface-2/50 px-4 py-3" data-testid="wing-loading">

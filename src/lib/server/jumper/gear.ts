@@ -93,12 +93,14 @@ function typedWeight(form: FormData): number | null {
 }
 
 /**
- * The exit weight to copy into the jumper's profile: only when the profile has none yet and
- * they ticked "Save to my profile" (manifest then uses it as their slot weight).
+ * The exit weight to copy into the jumper's profile when they ticked "Save to my profile"
+ * (profile has none yet) or "Update my profile weight" (typed a different one). Manifest then
+ * uses it as their slot weight. Null = leave the profile alone.
  */
 export function weightForProfile(form: FormData, profileWeightKg: number | null): number | null {
-	if (profileWeightKg !== null || form.get('saveWeight') !== 'on') return null;
-	return typedWeight(form);
+	if (form.get('saveWeight') !== 'on') return null;
+	const typed = typedWeight(form);
+	return typed !== null && typed !== profileWeightKg ? typed : null;
 }
 
 export type RigFormEcho = ReturnType<typeof rigFormEcho>;

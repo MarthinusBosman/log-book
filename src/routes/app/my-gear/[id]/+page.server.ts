@@ -34,15 +34,18 @@ export const actions: Actions = {
 		const rig = await ownRig(locals, user.id, params.id);
 		const form = await request.formData();
 		let saved: number | null = null;
+		let had: number | null = null;
 		try {
 			const ctx = await gearContext(locals, user.id, null);
-			await updateRig(locals.db, rig.id, parseRigForm(form, ctx.exitWeightKg));
+			had = ctx.exitWeightKg;
 			saved = weightForProfile(form, ctx.exitWeightKg);
+			await updateRig(locals.db, rig.id, parseRigForm(form, saved ?? ctx.exitWeightKg));
 			if (saved !== null) await updateProfile(locals.db, user.id, { loadingWeightKg: saved });
 		} catch (e) {
 			return domainFail(e, { action: 'update', values: rigFormEcho(form) });
 		}
-		return { action: 'update', success: saved !== null ? 'Gear info updated. Exit weight saved to your profile.' : 'Gear info updated successfully' };
+		if (saved === null) return { action: 'update', success: 'Gear info updated successfully' };
+		return { action: 'update', success: had === null ? 'Gear info updated. Exit weight saved to your profile.' : `Gear info updated. Profile weight changed to ${saved} kg.` };
 	},
 	service: async ({ locals, request, params }) => {
 		const user = requireUser(locals);

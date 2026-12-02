@@ -26,7 +26,12 @@ describe('weightForProfile', () => {
 	test('copies the typed weight only when ticked and the profile has none', () => {
 		expect(weightForProfile(rigForm({ exitWeightKg: '82.5', saveWeight: 'on' }), null)).toBe(82.5);
 		expect(weightForProfile(rigForm({ exitWeightKg: '82.5' }), null)).toBeNull();
-		expect(weightForProfile(rigForm({ exitWeightKg: '82.5', saveWeight: 'on' }), 90)).toBeNull();
+	});
+	test('updates a different profile weight only when ticked', () => {
+		expect(weightForProfile(rigForm({ exitWeightKg: '82.5', saveWeight: 'on' }), 90)).toBe(82.5);
+		expect(weightForProfile(rigForm({ exitWeightKg: '82.5' }), 90)).toBeNull();
+		// Same as the profile: nothing to change
+		expect(weightForProfile(rigForm({ exitWeightKg: '90', saveWeight: 'on' }), 90)).toBeNull();
 	});
 	test('never saves a missing or implausible weight', () => {
 		expect(weightForProfile(rigForm({ saveWeight: 'on' }), null)).toBeNull();
