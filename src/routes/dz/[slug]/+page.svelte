@@ -37,7 +37,8 @@
 </svelte:head>
 
 <!-- hero -->
-<section class="relative isolate overflow-hidden">
+<!-- The section paints its own dark fill: the white text stays readable while the photo loads (or fails) and on a light page theme. -->
+<section class="relative isolate overflow-hidden bg-[#050a15]" data-testid="dz-hero">
 	{#if dz.hasPhoto}
 		<img src="/dz/{dz.slug}/photo" alt="" class="absolute inset-0 -z-10 size-full object-cover" />
 		<div class="absolute inset-0 -z-10 bg-gradient-to-t from-[#050a15] via-[#050a15]/70 to-[#050a15]/20"></div>

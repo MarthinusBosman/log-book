@@ -112,6 +112,9 @@ test('dropzone branding: colour with contrast warning, logo, public theme, reset
 	await expect(v.locator('html')).not.toHaveClass(/dark/);
 	await expect(v.locator('style#dz-brand')).toBeAttached();
 	await expect(v.getByTestId('dz-logo')).toBeVisible();
+	// The hero's white text sits on the hero's OWN dark fill, not on the light page behind the
+	// (absolutely positioned) art layers: readable before the photo loads, and visible to axe.
+	expect(await v.getByTestId('dz-hero').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(5, 10, 21)');
 	const logo = await v.getByTestId('dz-logo').getAttribute('src');
 	const res = await v.request.get(logo!);
 	expect(res.status()).toBe(200);
