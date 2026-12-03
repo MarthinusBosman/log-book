@@ -597,8 +597,22 @@ test('add-to-load picker says who is already on another load that day', async ({
 	await page.waitForLoadState('networkidle');
 	await page.getByRole('tab', { name: 'Members' }).click();
 	await page.getByRole('tabpanel').getByRole('checkbox', { name: /Olga Onload/ }).check();
-	await page.getByRole('button', { name: 'Add jumper', exact: true }).click();
+	// keyboard: Enter on the focused button. While the request runs the button is busy but stays
+	// focused (a disabled button drops focus to <body>); after the add clears the picks, focus lands
+	// in the people list instead of <body>.
+	const slow = /\?\/addMembers/;
+	await page.route(slow, async (r) => {
+		await new Promise((f) => setTimeout(f, 600));
+		await r.continue();
+	});
+	const addOne = page.getByRole('button', { name: 'Add jumper', exact: true });
+	await addOne.focus();
+	await page.keyboard.press('Enter');
+	await expect(addOne).toHaveAttribute('aria-busy', 'true');
+	await expect(addOne).toBeFocused();
 	await expect(page.locator('[data-testid=detail-slot][data-slot-name="Olga Onload"]')).toBeVisible();
+	await page.unroute(slow);
+	await expect(page.getByRole('tabpanel').locator('ul[data-refocus]')).toBeFocused();
 	// on its own load the row is disabled, without the other-load hint
 	await expect(page.getByRole('tabpanel').getByRole('checkbox', { name: /Olga Onload/ })).toBeDisabled();
 	await expect(page.locator('[data-also-on]')).toHaveCount(0);

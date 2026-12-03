@@ -57,7 +57,8 @@
 			autocomplete="off"
 		/>
 	</div>
-	<ul class="max-h-64 overflow-y-auto rounded-xl border border-border bg-surface p-1" role="list">
+	<!-- data-refocus: after a successful add the form clears the picks and disables its submit button; act() then puts keyboard focus here -->
+	<ul class="max-h-64 overflow-y-auto rounded-xl border border-border bg-surface p-1 outline-none focus-visible:ring-4 focus-visible:ring-primary/15" role="list" tabindex="-1" data-refocus>
 		{#each filtered as p (p.id)}
 			{@const on = selected.includes(p.id)}
 			{@const off = p.onLoad || !!p.blocked}

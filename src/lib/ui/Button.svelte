@@ -27,8 +27,22 @@
 		children,
 		type = 'button',
 		disabled,
+		onclick,
 		...rest
 	}: Props = $props();
+
+	// A busy button stays ENABLED (aria-disabled) so keyboard focus survives the request: disabling the
+	// focused element drops focus to <body>. Clicks (and Enter in a field = implicit submit, which
+	// clicks the default button) are cancelled instead, so nothing is sent twice.
+	const busy = $derived(loading && !disabled);
+	function guard(e: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
+		if (busy) {
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			return;
+		}
+		(onclick as ((e: MouseEvent) => void) | null | undefined)?.call(e.currentTarget, e);
+	}
 
 	const variants: Record<ButtonVariant, string> = {
 		primary:
@@ -49,7 +63,7 @@
 		cn(
 			'inline-flex select-none items-center justify-center font-medium whitespace-nowrap',
 			'transition-[background-color,box-shadow,color,opacity,transform] duration-150 active:scale-[0.98]',
-			'disabled:pointer-events-none disabled:opacity-50',
+			'disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-wait aria-busy:opacity-50',
 			variants[variant],
 			sizes[size],
 			className
@@ -58,16 +72,18 @@
 </script>
 
 {#if href}
-	<a {href} class={classes} aria-disabled={disabled || undefined} {...rest as HTMLAnchorAttributes}>
+	<a {href} class={classes} aria-disabled={disabled || undefined} {...rest as HTMLAnchorAttributes} onclick={onclick as HTMLAnchorAttributes['onclick']}>
 		{@render children?.()}
 	</a>
 {:else}
 	<button
 		{type}
 		class={classes}
-		disabled={disabled || loading}
+		{disabled}
+		aria-disabled={busy || undefined}
 		aria-busy={loading || undefined}
 		{...rest as HTMLButtonAttributes}
+		onclick={guard}
 	>
 		{#if loading}
 			<svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
