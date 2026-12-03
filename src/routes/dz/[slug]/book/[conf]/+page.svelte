@@ -145,7 +145,9 @@
 				</div>
 				<div class="sm:text-right">
 					<p class="font-semibold">{b.jumpDate ? fmtDay(b.jumpDate, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Date to be confirmed'}</p>
-					<p class="text-sm text-muted">{b.bookingTime ? `Arrive by ${b.bookingTime}` : ''}</p>
+					<!-- The booked slot time, as the email and PDF print it ("at 10:00"). It used to say
+					     "Arrive by 10:00", which told customers to arrive at their jump time. -->
+					{#if b.jumpDate && b.bookingTime}<p class="text-sm text-muted" data-testid="booking-time">at {b.bookingTime}</p>{/if}
 				</div>
 			</div>
 

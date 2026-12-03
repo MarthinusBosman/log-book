@@ -123,6 +123,9 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	await expect(page).toHaveURL(new RegExp(`/dz/${slug}/book/[A-Z0-9]{4}-[A-Z0-9]{4}$`)); // ?new=1 dropped
 	const conf = (await page.getByTestId('conf').textContent())!.trim();
 	expect(conf).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+	// The ticket names the booked slot time (it used to say "Arrive by 10:00", i.e. arrive at jump time).
+	await expect(page.getByTestId('booking-time')).toHaveText('at 10:00');
+	await expect(page.getByTestId('ticket')).not.toContainText('Arrive by');
 
 	// "I'll sign later" ↔ "Sign now": the pressed button is swapped out, so focus moves to the
 	// replacement (not <body>). Without JS the same buttons are links (?later=1).
