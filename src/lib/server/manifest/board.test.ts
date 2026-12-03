@@ -8,6 +8,7 @@ import { createRig } from '../domain/gear.ts';
 import { flagMembershipWarnings, slotPeople } from '../memberships/service.ts';
 import { avatarsOf, boardLoads, otherLoadsByUser, staffToday } from './board.ts';
 import { AAD_OVERDUE, RESERVE_OVERDUE } from '../domain/gear.ts';
+import { checkIn, checkOut, listCheckedIn } from '../domain/checkins.ts';
 import { alsoOnLabel } from '../../components/manifest/manifest.ts';
 
 describe('manifest board view-models', () => {
@@ -33,6 +34,31 @@ describe('manifest board view-models', () => {
 		const byUser = Object.fromEntries(vm.slots.filter((s) => s.userId).map((s) => [s.userId, s]));
 		expect(byUser[lapsed.id]).toMatchObject({ avatar: '/files/a.webp', membershipWarning: 'PASA expired' });
 		expect(byUser[fine.id]).toMatchObject({ avatar: null, membershipWarning: null });
+	});
+
+	test('staffToday: next load carries avatars + membership warnings; checked-in count excludes checked-out', async () => {
+		const db = freshDb();
+		const { dz } = await makeDropzone(db);
+		const ti = await makeMember(db, dz.id, ['tandem_instructor']);
+		const lapsed = await makeUser(db, { avatar: '/files/a.webp', association: 'pasa', associationExpiry: '2026-03-31' });
+		const flown = await makeUser(db, { avatar: '/files/f.webp' });
+		const away = await makeUser(db);
+		const [done, next] = await createLoads(db, { dropzoneId: dz.id, day: DAY, capacity: 10, aircraftName: 'Caravan', count: 2 });
+		await addSlot(db, done.id, { userId: flown.id, jumpType: 'belly' }, { now: NOW });
+		await completeLoad(db, done.id, { now: NOW });
+		await addSlots(db, next.id, [{ userId: lapsed.id, jumpType: 'belly' }], { allowExpired: true, now: NOW });
+		const pax = await createPassenger(db, dz.id, { name: 'Pax', weightKg: 70 });
+		await addTandemGroup(db, { loadId: next.id, passengerId: pax.id, instructorUserId: ti.id }, { now: NOW });
+		for (const u of [lapsed, flown, away]) await checkIn(db, { dropzoneId: dz.id, userId: u.id, now: NOW });
+		await checkOut(db, { dropzoneId: dz.id, userId: away.id, now: NOW });
+
+		const today = await staffToday(db, dz, NOW);
+		expect(today).toMatchObject({ loadsPlanned: 2, loadsFlown: 1, slotsSold: 3, checkedIn: (await listCheckedIn(db, dz.id)).length });
+		expect(today.checkedIn).toBe(2);
+		expect(today.nextLoad?.id).toBe(next.id);
+		const byUser = Object.fromEntries(today.nextLoad!.slots.filter((s) => s.userId).map((s) => [s.userId, s]));
+		expect(byUser[lapsed.id]).toMatchObject({ avatar: '/files/a.webp', membershipWarning: 'PASA expired' });
+		expect(byUser[ti.id]).toMatchObject({ avatar: null, membershipWarning: null });
 	});
 
 	test('staffToday sums money still to collect on completed loads only', async () => {

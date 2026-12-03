@@ -4,7 +4,7 @@ import type { Database } from '../db/index.ts';
 import { tandemPassengers, type Dropzone } from '../db/schema.ts';
 import { listLoadsForDay, type LoadWithSlots } from '../domain/loads.ts';
 import { listUsersWithRole } from '../domain/permissions.ts';
-import { listCheckedIn } from '../domain/checkins.ts';
+import { countCheckedIn } from '../domain/checkins.ts';
 import { localDate } from '../domain/time.ts';
 import { gearOverdueUsers } from '../domain/gear.ts';
 import { flagMembershipWarnings, slotPeople, type SlotPerson } from '../memberships/service.ts';
@@ -164,26 +164,35 @@ export async function displayLoads(db: Database, dz: Dropzone, day: string): Pro
 /** Staff dashboard numbers for "today" in the DZ timezone. */
 export async function staffToday(db: Database, dz: Dropzone, now = Date.now()): Promise<StaffTodayVM> {
 	const day = localDate(now, dz.timezone);
-	const [list, checked, tandemRows] = await Promise.all([
-		boardLoads(db, dz, day, { includeCancelled: false, gearWarnings: false }),
-		listCheckedIn(db, dz.id),
+	// Polled every 15 s by each staff dashboard: counts come from the day's loads + slots, and only
+	// the next load (the one card that shows people) gets avatars + membership facts.
+	const [raw, colours, checkedIn, tandemRows] = await Promise.all([
+		listLoadsForDay(db, dz.id, day, { includeCancelled: false }),
+		tiColours(db, dz.id),
+		countCheckedIn(db, dz.id),
 		db
 			.select({ status: tandemPassengers.status })
 			.from(tandemPassengers)
 			.where(and(eq(tandemPassengers.dropzoneId, dz.id), eq(tandemPassengers.jumpDate, day), ne(tandemPassengers.status, 'cancelled')))
 	]);
-	// boardLoads already holds every slot of these loads: count paying (non-staff) ones here.
+	const list = raw.map((l) => toLoadVM(l, colours));
 	const sold = list.reduce((n, l) => n + l.slots.filter((s) => !s.staffRole).length, 0);
+	const next = raw.find((l) => ACTIVE_STATUSES.includes(l.status));
+	let nextLoad: LoadVM | null = null;
+	if (next) {
+		const people = await slotPeople(db, next.slots.map((s) => s.userId));
+		[nextLoad] = await flagMembershipWarnings(db, [toLoadVM(next, colours, avatarsOf(people))], people);
+	}
 	return {
 		day,
 		loadsFlown: list.filter((l) => l.status === 'completed').length,
 		loadsPlanned: list.length,
-		checkedIn: checked.length,
+		checkedIn,
 		slotsSold: sold,
 		tandems: tandemRows.length,
 		tandemsDone: tandemRows.filter((t) => t.status === 'completed').length,
 		toCollect: toCollect(list),
 		currency: dz.currency,
-		nextLoad: list.find((l) => ACTIVE_STATUSES.includes(l.status)) ?? null
+		nextLoad
 	};
 }

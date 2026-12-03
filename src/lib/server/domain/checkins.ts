@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, lt, or } from 'drizzle-orm';
+import { and, count, eq, inArray, isNull, lt, or } from 'drizzle-orm';
 import type { Database } from '../db/index.ts';
 import { checkins, dropzones, users, type Checkin } from '../db/schema.ts';
 import { newId } from '../auth/token.ts';
@@ -212,6 +212,15 @@ export async function listCheckedIn(db: Database, dropzoneId: string) {
 		.innerJoin(users, eq(users.id, checkins.userId))
 		.where(and(eq(checkins.dropzoneId, dropzoneId), isNull(checkins.checkedOutAt)))
 		.orderBy(users.name);
+}
+
+/** How many people are checked in right now (same rows as `listCheckedIn`, one count, no user data). */
+export async function countCheckedIn(db: Database, dropzoneId: string): Promise<number> {
+	const [row] = await db
+		.select({ n: count() })
+		.from(checkins)
+		.where(and(eq(checkins.dropzoneId, dropzoneId), isNull(checkins.checkedOutAt)));
+	return row?.n ?? 0;
 }
 
 export function assertCheckedIn(ok: boolean): void {
