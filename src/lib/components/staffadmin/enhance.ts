@@ -2,6 +2,7 @@ import type { SubmitFunction } from '$app/forms';
 import { toast } from '#lib/ui/index.ts';
 import { tick } from 'svelte';
 import { followsActionUrl } from './action-url.ts';
+import { focusKeeper } from '#lib/ui/keep-focus.ts';
 
 /** Focus (and scroll to) the first `aria-invalid="true"` control inside `root`; returns it, or null when none. */
 export function focusFirstInvalid(root: ParentNode | null | undefined): HTMLElement | null {
@@ -24,8 +25,10 @@ type Opts = {
 
 /** `use:enhance={toastEnhance({...})}`: toast the outcome, keep form values, refresh data. */
 export function toastEnhance(opts: Opts = {}): SubmitFunction {
-	return ({ action, formElement }) => {
+	return ({ action, formElement, submitter }) => {
 		opts.pending?.(true);
+		// Kit's update() drops focus to <body> after a success: put it back (submitter, dialog opener…)
+		const refocus = focusKeeper(formElement, submitter);
 		return async ({ result, update }) => {
 			opts.pending?.(false);
 			if (result.type === 'success') {
@@ -38,12 +41,15 @@ export function toastEnhance(opts: Opts = {}): SubmitFunction {
 			} else if (result.type === 'error') {
 				toast.error('Something went wrong', result.error?.message);
 			}
-			await update({ reset: opts.reset ?? false, navigate: followsActionUrl(action, new URL(location.href)) });
+			const navigate = followsActionUrl(action, new URL(location.href));
+			await update({ reset: opts.reset ?? false, navigate });
 			// Take the user to the first field the server marked (on a long form it may be off screen).
 			if (result.type === 'failure') {
 				await tick();
-				focusFirstInvalid(formElement);
+				if (focusFirstInvalid(formElement)) return;
 			}
+			// a navigation to another page owns focus (Kit resets it there on purpose)
+			if (!navigate) await refocus();
 		};
 	};
 }

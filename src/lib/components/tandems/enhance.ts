@@ -1,5 +1,6 @@
 import type { SubmitFunction } from '$app/forms';
 import { toast } from '#lib/ui/toast.svelte.ts';
+import { focusKeeper } from '#lib/ui/keep-focus.ts';
 
 type Opts = {
 	reset?: boolean;
@@ -12,7 +13,7 @@ type Opts = {
 
 /** use:enhance callback: toast the action's message, then let SvelteKit update/invalidate. */
 export function toastEnhance(opts: Opts = {}): SubmitFunction {
-	return ({ formData, cancel }) => {
+	return ({ formData, cancel, formElement, submitter }) => {
 		const problem = opts.before?.(formData) ?? null;
 		if (problem !== null) {
 			if (problem) toast.error(problem);
@@ -20,6 +21,8 @@ export function toastEnhance(opts: Opts = {}): SubmitFunction {
 			return;
 		}
 		opts.pending?.(true);
+		// Kit's update() drops focus to <body> after a success: put it back (submitter, dialog opener…)
+		const refocus = focusKeeper(formElement, submitter);
 		return async ({ result, update }) => {
 			try {
 				if (result.type === 'failure') toast.error(String((result.data as { message?: string } | undefined)?.message ?? 'Something went wrong'));
@@ -31,6 +34,7 @@ export function toastEnhance(opts: Opts = {}): SubmitFunction {
 				else if (result.type === 'error') toast.error(result.error?.message ?? 'Something went wrong');
 				// navigate: false — stay on this page even when the action lives on another route (drawer → /app/tandems/[id])
 				await update({ reset: opts.reset ?? false, navigate: false });
+				if (result.type !== 'redirect') await refocus();
 			} finally {
 				opts.pending?.(false);
 			}

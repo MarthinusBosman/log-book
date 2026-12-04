@@ -321,6 +321,31 @@ test('owner runs the back office', async ({ page }) => {
 	await expect(dialog(page).getByLabel('Rigger no.')).toHaveValue('R-4711');
 	await page.keyboard.press('Escape');
 	await expect(page).toHaveURL(/\/app\/gear$/);
+	// Keyboard: Kit's update() resets focus to <body> after every successful action, sending a
+	// keyboard user back to the top of the page. Staff forms put it back: a dialog save returns to
+	// the link that opened the dialog…
+	const focusStays = async (loc: ReturnType<Page['locator']>) => {
+		await expect(loc).toBeFocused();
+		await page.waitForTimeout(300); // Kit's reset lands after the toast: check it held
+		expect(await loc.evaluate((el) => el === document.activeElement)).toBe(true);
+	};
+	await serviceLink.focus();
+	await page.keyboard.press('Enter');
+	await expect(dialog(page).getByLabel('Rigger no.')).toHaveValue('R-4711');
+	await dialog(page).getByRole('button', { name: 'Save' }).focus();
+	await page.keyboard.press('Enter');
+	await expect(dialog(page)).toHaveCount(0);
+	await focusStays(serviceLink);
+	// …and a row toggle keeps focus on its button.
+	const groundButton = page.getByRole('row', { name: /Student 1/ }).getByRole('button', { name: /^(Ground|Unground)$/ });
+	const before = await groundButton.textContent();
+	await groundButton.focus();
+	await page.keyboard.press('Enter');
+	await expect(groundButton).not.toHaveText(before!);
+	await focusStays(groundButton);
+	await page.keyboard.press('Enter');
+	await expect(groundButton).toHaveText(before!);
+	await focusStays(groundButton);
 	if (viewport) await page.setViewportSize(viewport);
 
 	// Waivers: Add section / Edit are links (?new=1 / ?edit=<id>) that work before hydration and

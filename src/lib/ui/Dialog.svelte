@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack, type Snippet } from 'svelte';
 	import { cn } from './cn.ts';
+	import { rememberOpener } from './keep-focus.ts';
 
 	type Props = {
 		open?: boolean;
@@ -43,7 +44,11 @@
 			reopening = true; // the async close event from this hand-over must not close it for real
 			el.close();
 			el.showModal();
-		} else if (open && !el.open) el.showModal();
+		} else if (open && !el.open) {
+			// enhanced forms inside return focus here after Kit's post-submit focus reset
+			rememberOpener(el);
+			el.showModal();
+		}
 		else if (!open && el.open) el.close();
 	});
 
