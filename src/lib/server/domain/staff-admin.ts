@@ -13,6 +13,7 @@ import {
 	indemnitySignatures,
 	ledgerEntries,
 	loads,
+	payments,
 	rigs,
 	slots,
 	tandemPassengers,
@@ -645,11 +646,14 @@ export async function revenueByItem(db: Database, dropzoneId: string, from: stri
 /** Tandem passengers whose jump date is in the range. */
 export async function tandemSummary(db: Database, dropzoneId: string, from: string, to: string) {
 	assertRange(from, to);
-	const list = await db
-		.select()
-		.from(tandemPassengers)
-		.where(and(eq(tandemPassengers.dropzoneId, dropzoneId), gte(tandemPassengers.jumpDate, from), lte(tandemPassengers.jumpDate, to)))
-		.orderBy(asc(tandemPassengers.jumpDate), asc(tandemPassengers.bookingTime));
+	const [list, money] = await Promise.all([
+		db
+			.select()
+			.from(tandemPassengers)
+			.where(and(eq(tandemPassengers.dropzoneId, dropzoneId), gte(tandemPassengers.jumpDate, from), lte(tandemPassengers.jumpDate, to)))
+			.orderBy(asc(tandemPassengers.jumpDate), asc(tandemPassengers.bookingTime)),
+		tandemTakings(db, dropzoneId, from, to)
+	]);
 	const byStatus: Record<string, number> = {};
 	const extras: Record<string, number> = {};
 	let totalMinor = 0;
@@ -687,8 +691,62 @@ export async function tandemSummary(db: Database, dropzoneId: string, from: stri
 		online,
 		totalMinor,
 		paidMinor,
-		outstandingMinor
+		outstandingMinor,
+		money
 	};
+}
+
+export type TandemMethodTakings = { method: string; takingsMinor: number; refundsMinor: number; netMinor: number };
+
+/**
+ * Pure: tandem money by the day it moved (cash basis). Payments in = takings, `tandem_refund`
+ * rows (negative amounts) = refunds, counted on the day they were paid out. Per method, refunds
+ * net against that method's takings.
+ */
+export function tandemTakingsFrom(rows: { purpose: string; provider: string; amountMinor: number }[]) {
+	const by = new Map<string, TandemMethodTakings>();
+	let takingsMinor = 0;
+	let refundsMinor = 0;
+	let refunds = 0;
+	for (const r of rows) {
+		const m = by.get(r.provider) ?? { method: r.provider, takingsMinor: 0, refundsMinor: 0, netMinor: 0 };
+		if (r.purpose === 'tandem_refund') {
+			m.refundsMinor += -r.amountMinor;
+			refundsMinor += -r.amountMinor;
+			refunds++;
+		} else {
+			m.takingsMinor += r.amountMinor;
+			takingsMinor += r.amountMinor;
+		}
+		m.netMinor = m.takingsMinor - m.refundsMinor;
+		by.set(r.provider, m);
+	}
+	return { takingsMinor, refundsMinor, netMinor: takingsMinor - refundsMinor, refunds, byMethod: [...by.values()].sort((a, b) => b.takingsMinor - a.takingsMinor) };
+}
+
+/** Tandem payments and refunds recorded in the range, bucketed by the DZ-local day they happened. */
+export async function tandemTakings(db: Database, dropzoneId: string, from: string, to: string) {
+	assertRange(from, to);
+	const dz = await dzBasics(db, dropzoneId);
+	// Pad the UTC window (online payments complete a little after they start), then filter on the local day.
+	const rows = await db
+		.select({ purpose: payments.purpose, provider: payments.provider, amountMinor: payments.amountMinor, createdAt: payments.createdAt, completedAt: payments.completedAt })
+		.from(payments)
+		.where(
+			and(
+				eq(payments.dropzoneId, dropzoneId),
+				eq(payments.status, 'succeeded'),
+				inArray(payments.purpose, ['tandem', 'tandem_deposit', 'tandem_refund']),
+				gte(payments.createdAt, new Date(Date.parse(`${addDays(from, -3)}T00:00:00Z`))),
+				lte(payments.createdAt, new Date(Date.parse(`${addDays(to, 2)}T00:00:00Z`)))
+			)
+		);
+	return tandemTakingsFrom(
+		rows.filter((r) => {
+			const day = localDate(r.completedAt ?? r.createdAt, dz.timezone);
+			return day >= from && day <= to;
+		})
+	);
 }
 
 /** Loads (with slots) for a day — printable load sheet. Cancelled loads excluded. */

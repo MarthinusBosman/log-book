@@ -29,7 +29,7 @@
 	}
 
 	const recentTone = (s: string) => (s === 'succeeded' ? 'success' : s === 'pending' ? 'brand' : s === 'refunded' ? 'neutral' : 'warning') as 'success' | 'brand' | 'neutral' | 'warning';
-	const purposeLabel = (p: string) => (p === 'wallet_topup' ? 'Wallet top-up' : p === 'tandem_deposit' ? 'Tandem deposit' : 'Tandem payment');
+	const purposeLabel = (p: string) => (p === 'wallet_topup' ? 'Wallet top-up' : p === 'tandem_deposit' ? 'Tandem deposit' : p === 'tandem_refund' ? 'Tandem refund (recorded)' : 'Tandem payment');
 </script>
 
 <svelte:head><title>Settings · Payments</title></svelte:head>

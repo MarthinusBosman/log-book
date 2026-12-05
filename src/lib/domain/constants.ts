@@ -366,7 +366,11 @@ export function paymentMethodLabel(id: string | null | undefined): string {
 	if (!id) return '';
 	return PAYMENT_METHOD_LABELS[id as PaymentProvider] ?? id;
 }
-export const PAYMENT_PURPOSES = ['wallet_topup', 'slots', 'tandem', 'tandem_deposit'] as const;
+/** `tandem_refund` rows carry a NEGATIVE amount: money paid back on a tandem booking (recorded only, never sent to a provider). */
+export const PAYMENT_PURPOSES = ['wallet_topup', 'slots', 'tandem', 'tandem_deposit', 'tandem_refund'] as const;
+/** How a tandem refund was paid out. `online` = refunded in the provider's own dashboard. */
+export const TANDEM_REFUND_METHODS = ['cash', 'card', 'eft', 'online'] as const;
+export type TandemRefundMethod = (typeof TANDEM_REFUND_METHODS)[number];
 export type PaymentPurpose = (typeof PAYMENT_PURPOSES)[number];
 export const PAYMENT_RECORD_STATUSES = ['pending', 'succeeded', 'failed', 'refunded', 'cancelled'] as const;
 export type PaymentRecordStatus = (typeof PAYMENT_RECORD_STATUSES)[number];

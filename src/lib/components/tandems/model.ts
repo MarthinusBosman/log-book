@@ -91,6 +91,13 @@ export const MANUAL_METHODS = [
 	{ value: 'eft', label: 'EFT' },
 	{ value: 'manual', label: 'Other / manual' }
 ];
+/** How a tandem refund was paid back (TANDEM_REFUND_METHODS). */
+export const REFUND_METHODS = [
+	{ value: 'cash', label: 'Cash' },
+	{ value: 'card', label: 'Card' },
+	{ value: 'eft', label: 'EFT' },
+	{ value: 'online', label: 'Online (provider dashboard)' }
+];
 
 /** Customer-facing add-on copy (original "Jump Info" step). */
 export const EXTRA_COPY: Record<SlotExtra, { title: string; blurb: string }> = {

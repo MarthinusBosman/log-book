@@ -7,6 +7,7 @@ import {
 	completePassenger,
 	getPassenger,
 	recordTandemPayment,
+	recordTandemRefund,
 	resetPassenger,
 	tandemGroup,
 	updatePassenger
@@ -17,6 +18,7 @@ import { confirmationRecipient, failFrom, moneyToMinor, publicOrigin, sendConfir
 import { parsePassengerForm } from '#lib/server/tandems/forms.ts';
 import { passengerDetail, tandemExtrasOffer, tandemLimits } from '#lib/server/tandems/detail.ts';
 import type { RequestEvent } from '@sveltejs/kit';
+import { TANDEM_REFUND_METHODS, type TandemRefundMethod } from '#lib/domain/constants.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
@@ -72,6 +74,20 @@ export const actions: Actions = {
 				by: userId
 			});
 			return { ok: true, message: 'Tandem payment has been updated' };
+		} catch (e) {
+			return failFrom(e);
+		}
+	},
+
+	refund: async (event) => {
+		const { id, form, userId } = await ctx(event);
+		try {
+			const amount = moneyToMinor(str(form, 'amount'));
+			if (!amount || amount <= 0) throw new DomainError('invalid', 'Enter the amount refunded');
+			const method = str(form, 'method') as TandemRefundMethod;
+			if (!TANDEM_REFUND_METHODS.includes(method)) throw new DomainError('invalid', 'Choose how the refund was paid');
+			await recordTandemRefund(event.locals.db, { passengerId: id, amountMinor: amount, method, reason: str(form, 'reason') || null, by: userId });
+			return { ok: true, message: 'Refund recorded' };
 		} catch (e) {
 			return failFrom(e);
 		}

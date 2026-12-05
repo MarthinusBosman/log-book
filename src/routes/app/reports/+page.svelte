@@ -146,6 +146,28 @@
 				<p class="text-[11px] text-muted uppercase">Outstanding</p>
 			</div>
 		</div>
+		{#if data.tandems.money.takingsMinor || data.tandems.money.refundsMinor}
+			{@const tm = data.tandems.money}
+			<p class="mt-4 text-xs font-medium tracking-wide text-muted uppercase">Money taken in this range</p>
+			<dl class="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm" data-testid="tandem-takings">
+				<dt class="text-muted">Takings</dt>
+				<dd class="text-right tabular-nums">{money(tm.takingsMinor)}</dd>
+				<dt class="text-muted">Refunds{tm.refunds ? ` (${tm.refunds})` : ''}</dt>
+				<dd class="text-right tabular-nums">{tm.refundsMinor ? `− ${money(tm.refundsMinor)}` : money(0)}</dd>
+				<dt class="font-semibold">Net</dt>
+				<dd class="text-right font-semibold tabular-nums">{money(tm.netMinor)}</dd>
+			</dl>
+			{#if tm.byMethod.length > 1 || tm.refundsMinor}
+				<ul class="mt-2 grid gap-0.5 text-xs text-muted" aria-label="Net by method">
+					{#each tm.byMethod as m (m.method)}
+						<li class="flex justify-between gap-3">
+							<span>{paymentMethodLabel(m.method)}{m.refundsMinor ? (m.takingsMinor ? ` (${money(m.takingsMinor)} taken, ${money(m.refundsMinor)} refunded)` : ` (${money(m.refundsMinor)} refunded)`) : ''}</span>
+							<span class="tabular-nums">{money(m.netMinor)}</span>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		{/if}
 		<BarList
 			class="mt-4"
 			label="Tandems by stage"

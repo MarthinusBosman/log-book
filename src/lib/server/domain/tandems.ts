@@ -1,9 +1,9 @@
-import { and, asc, eq, gte, inArray, isNull, isNotNull, like, lte, ne, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, isNotNull, like, lte, ne, or, sql } from 'drizzle-orm';
 import type { Database } from '../db/index.ts';
 import { bookingSlots, dropzones, loads, payments, slots, tandemPassengers, users, type BookingSlot, type TandemPassenger } from '../db/schema.ts';
 import { newId } from '../auth/token.ts';
-import type { PaymentProvider, PaymentStatus, SlotExtra } from '../../domain/constants.ts';
-import { TANDEM_EXTRAS, formatMoney, normalizeExtras } from '../../domain/constants.ts';
+import type { PaymentProvider, PaymentStatus, SlotExtra, TandemRefundMethod } from '../../domain/constants.ts';
+import { TANDEM_EXTRAS, TANDEM_REFUND_METHODS, formatMoney, normalizeExtras } from '../../domain/constants.ts';
 import { runAtomic, type Statement } from './atomic.ts';
 import { DomainError, assertFound } from './errors.ts';
 import { getPriceMap, quoteTandem } from './pricing.ts';
@@ -244,6 +244,95 @@ export function tandemOutstanding(p: Pick<TandemPassenger, 'totalMinor' | 'amoun
 export function tandemOverpaid(p: Pick<TandemPassenger, 'totalMinor' | 'amountPaidMinor' | 'status'>): number {
 	if (p.status === 'cancelled' || p.totalMinor <= 0) return 0;
 	return Math.max(0, p.amountPaidMinor - p.totalMinor);
+}
+
+const ONLINE_PROVIDERS: PaymentProvider[] = ['stripe', 'payfast', 'paystack', 'yoco'];
+
+/**
+ * Record money paid back on a tandem booking. The refund is its own payments row with a NEGATIVE
+ * amount (purpose `tandem_refund`); the original payments are never edited. Nothing is sent to a
+ * provider: staff refund online payments in the provider's own dashboard and record it here
+ * (`online` is stored as the provider the booking was paid through, else `manual`).
+ * The booking's paid amount becomes the net paid, so balance / overpaid / outstanding follow.
+ * Capped at the net paid; works on cancelled bookings too.
+ */
+export async function recordTandemRefund(
+	db: Database,
+	input: { passengerId: string; amountMinor: number; method: TandemRefundMethod; reason?: string | null; by?: string | null; now?: number }
+): Promise<TandemPassenger> {
+	if (!Number.isInteger(input.amountMinor) || input.amountMinor <= 0) throw new DomainError('invalid', 'Enter the amount refunded');
+	if (!TANDEM_REFUND_METHODS.includes(input.method)) throw new DomainError('invalid', 'Choose how the refund was paid');
+	const p = assertFound(await getPassenger(db, input.passengerId), 'Tandem passenger');
+	if (p.amountPaidMinor <= 0) throw new DomainError('conflict', 'Nothing to refund: no money has been taken on this booking.');
+	if (input.amountMinor > p.amountPaidMinor) {
+		throw new DomainError('conflict', `That's more than the ${formatMoney(p.amountPaidMinor, p.currency)} paid on this booking.`);
+	}
+	let provider: PaymentProvider = input.method === 'online' ? 'manual' : input.method;
+	if (input.method === 'online') {
+		const last = await db
+			.select({ provider: payments.provider })
+			.from(payments)
+			.where(
+				and(
+					eq(payments.tandemPassengerId, p.id),
+					eq(payments.status, 'succeeded'),
+					inArray(payments.provider, ONLINE_PROVIDERS),
+					inArray(payments.purpose, ['tandem', 'tandem_deposit'])
+				)
+			)
+			.orderBy(desc(payments.createdAt))
+			.limit(1);
+		if (last[0]) provider = last[0].provider;
+	}
+	const now = input.now ?? Date.now();
+	const paid = p.amountPaidMinor - input.amountMinor;
+	const deposit = Math.min(p.depositMinor, paid);
+	const reason = input.reason?.trim().slice(0, 300) || null;
+	await runAtomic(db, [
+		db.insert(payments).values({
+			id: newId(),
+			dropzoneId: p.dropzoneId,
+			tandemPassengerId: p.id,
+			purpose: 'tandem_refund',
+			provider,
+			status: 'succeeded',
+			amountMinor: -input.amountMinor,
+			currency: p.currency,
+			metadata: { method: input.method, ...(reason ? { reason } : {}) },
+			createdBy: input.by ?? null,
+			createdAt: new Date(now),
+			completedAt: new Date(now)
+		}),
+		db
+			.update(tandemPassengers)
+			.set({ amountPaidMinor: paid, depositMinor: deposit, paymentStatus: paid === 0 ? 'refunded' : paymentStatusFor(p.totalMinor, paid, deposit) })
+			.where(eq(tandemPassengers.id, p.id))
+	]);
+	return assertFound(await getPassenger(db, p.id), 'Tandem passenger');
+}
+
+export type TandemRefund = { id: string; amountMinor: number; method: TandemRefundMethod | null; provider: PaymentProvider; reason: string | null; at: Date; byName: string | null };
+
+/** Refunds recorded on a booking, newest first; `amountMinor` is positive (money paid back). */
+export async function listTandemRefunds(db: Database, passengerId: string): Promise<TandemRefund[]> {
+	const rows = await db
+		.select({ id: payments.id, amountMinor: payments.amountMinor, provider: payments.provider, metadata: payments.metadata, at: payments.createdAt, byName: users.name })
+		.from(payments)
+		.leftJoin(users, eq(users.id, payments.createdBy))
+		.where(and(eq(payments.tandemPassengerId, passengerId), eq(payments.purpose, 'tandem_refund'), eq(payments.status, 'succeeded')))
+		.orderBy(desc(payments.createdAt));
+	return rows.map((r) => {
+		const m = (r.metadata ?? {}) as { method?: string; reason?: string };
+		return {
+			id: r.id,
+			amountMinor: -r.amountMinor,
+			method: TANDEM_REFUND_METHODS.includes(m.method as TandemRefundMethod) ? (m.method as TandemRefundMethod) : null,
+			provider: r.provider,
+			reason: m.reason ?? null,
+			at: r.at,
+			byName: r.byName
+		};
+	});
 }
 
 // ── booking slots (online booking availability) ──

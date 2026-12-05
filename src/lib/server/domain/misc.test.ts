@@ -9,15 +9,18 @@ import {
 	addBookingSlots,
 	applyCurrentTandemPrice,
 	availabilityForDate,
+	cancelPassenger,
 	createOnlineBooking,
 	createPassenger,
 	getPassenger,
+	listTandemRefunds,
 	recordTandemPayment,
+	recordTandemRefund,
 	tandemOutstanding,
 	tandemOverpaid
 } from './tandems.ts';
 import { confirmOnlinePayment, createOnlineTandemPayment } from './online-payments.ts';
-import { tandemSummary } from './staff-admin.ts';
+import { tandemSummary, tandemTakings, tandemTakingsFrom } from './staff-admin.ts';
 import { setPrices } from './pricing.ts';
 import { addSection, addStarterSections, listSections, needsSportIndemnity, setIndemnityActive, signIndemnity } from './indemnity.ts';
 import { getDropzone } from './dropzone-admin.ts';
@@ -286,6 +289,72 @@ describe('tandems & online booking', () => {
 		expect(q.totalMinor).toBe(0);
 		const cash = await recordTandemPayment(db, { passengerId: q.id, amountMinor: 250000, provider: 'cash', by: owner.id });
 		expect(cash.paymentStatus).toBe('paid');
+	});
+
+	test('refunds: own negative row, capped at net paid, net paid drives the balance, reported on the payout day', async () => {
+		const { dz, owner } = await makeDropzone(db);
+		const DAY2 = '2026-11-15';
+		const p = await createPassenger(db, dz.id, { name: 'Race', jumpDate: DAY }, { now: NOW });
+		// Overpaid: the desk took the balance in cash, then a Paystack payment landed too.
+		const checkout = await createOnlineTandemPayment(db, { dropzoneId: dz.id, provider: 'paystack', deposit: false, allocations: [{ passengerId: p.id, amountMinor: p.totalMinor }], returnTo: '/x', now: NOW });
+		await recordTandemPayment(db, { passengerId: p.id, amountMinor: p.totalMinor, provider: 'cash', by: owner.id, now: NOW + 1000 });
+		await confirmOnlinePayment(db, { paymentId: checkout.id, provider: 'paystack', outcome: 'succeeded', providerTxId: 'tx-r', amountMinor: p.totalMinor, currency: p.currency, now: NOW + 2000 });
+		// Cap = net paid; bad input refused; nothing changes.
+		await expect(recordTandemRefund(db, { passengerId: p.id, amountMinor: 2 * p.totalMinor + 1, method: 'cash', by: owner.id, now: NOW })).rejects.toThrow(/more than the R/);
+		await expect(recordTandemRefund(db, { passengerId: p.id, amountMinor: 0, method: 'cash', now: NOW })).rejects.toThrow(/amount/);
+		await expect(recordTandemRefund(db, { passengerId: p.id, amountMinor: 100, method: 'bitcoin' as 'cash', now: NOW })).rejects.toThrow(/how the refund/);
+		expect((await getPassenger(db, p.id))!.amountPaidMinor).toBe(2 * p.totalMinor);
+		// Refund the overpayment online the next day: stored against the provider it was paid through.
+		const after = await recordTandemRefund(db, { passengerId: p.id, amountMinor: p.totalMinor, method: 'online', reason: ' Overpaid ', by: owner.id, now: NOW + 86_400_000 });
+		expect(after).toMatchObject({ amountPaidMinor: p.totalMinor, paymentStatus: 'paid' });
+		expect(tandemOverpaid(after)).toBe(0);
+		const refunds = await listTandemRefunds(db, p.id);
+		expect(refunds).toHaveLength(1);
+		expect(refunds[0]).toMatchObject({ amountMinor: p.totalMinor, method: 'online', provider: 'paystack', reason: 'Overpaid', byName: owner.name });
+		// Original payments untouched: still two positive rows.
+		const day1 = await tandemTakings(db, dz.id, DAY, DAY);
+		expect(day1).toMatchObject({ takingsMinor: 2 * p.totalMinor, refundsMinor: 0, netMinor: 2 * p.totalMinor });
+		// The refund lands on its payout day, not back-dated to the sale; per method it nets Paystack.
+		const day2 = await tandemTakings(db, dz.id, DAY2, DAY2);
+		expect(day2).toMatchObject({ takingsMinor: 0, refundsMinor: p.totalMinor, netMinor: -p.totalMinor, refunds: 1 });
+		const both = (await tandemSummary(db, dz.id, DAY, DAY2)).money;
+		expect(both).toMatchObject({ takingsMinor: 2 * p.totalMinor, refundsMinor: p.totalMinor, netMinor: p.totalMinor });
+		expect(both.byMethod.find((m) => m.method === 'paystack')).toEqual({ method: 'paystack', takingsMinor: p.totalMinor, refundsMinor: p.totalMinor, netMinor: 0 });
+		expect(both.byMethod.find((m) => m.method === 'cash')).toEqual({ method: 'cash', takingsMinor: p.totalMinor, refundsMinor: 0, netMinor: p.totalMinor });
+		// A cancelled booking can be refunded in full; part refunds bring the balance back.
+		const q = await createPassenger(db, dz.id, { name: 'Gone', jumpDate: DAY, depositMinor: P.tandem_deposit }, { now: NOW });
+		const part = await recordTandemRefund(db, { passengerId: q.id, amountMinor: 100, method: 'eft', now: NOW });
+		expect(part).toMatchObject({ amountPaidMinor: P.tandem_deposit! - 100, depositMinor: P.tandem_deposit! - 100, paymentStatus: 'deposit_paid' });
+		expect(tandemOutstanding(part)).toBe(q.totalMinor - P.tandem_deposit! + 100);
+		await cancelPassenger(db, q.id);
+		const gone = await recordTandemRefund(db, { passengerId: q.id, amountMinor: P.tandem_deposit! - 100, method: 'cash', now: NOW });
+		expect(gone).toMatchObject({ amountPaidMinor: 0, depositMinor: 0, paymentStatus: 'refunded' });
+		await expect(recordTandemRefund(db, { passengerId: q.id, amountMinor: 1, method: 'cash', now: NOW })).rejects.toThrow(/Nothing to refund/);
+		// Online with no online payment on the booking: kept as "manual".
+		const r = await createPassenger(db, dz.id, { name: 'Desk', jumpDate: DAY }, { now: NOW });
+		await recordTandemPayment(db, { passengerId: r.id, amountMinor: 500, provider: 'card', now: NOW });
+		await recordTandemRefund(db, { passengerId: r.id, amountMinor: 500, method: 'online', now: NOW });
+		expect((await listTandemRefunds(db, r.id))[0]).toMatchObject({ provider: 'manual', method: 'online', reason: null, byName: null });
+	});
+
+	test('tandemTakingsFrom nets refunds per method', () => {
+		expect(
+			tandemTakingsFrom([
+				{ purpose: 'tandem', provider: 'card', amountMinor: 1000 },
+				{ purpose: 'tandem_deposit', provider: 'card', amountMinor: 200 },
+				{ purpose: 'tandem_refund', provider: 'card', amountMinor: -300 },
+				{ purpose: 'tandem', provider: 'cash', amountMinor: 5000 }
+			])
+		).toEqual({
+			takingsMinor: 6200,
+			refundsMinor: 300,
+			netMinor: 5900,
+			refunds: 1,
+			byMethod: [
+				{ method: 'cash', takingsMinor: 5000, refundsMinor: 0, netMinor: 5000 },
+				{ method: 'card', takingsMinor: 1200, refundsMinor: 300, netMinor: 900 }
+			]
+		});
 	});
 });
 

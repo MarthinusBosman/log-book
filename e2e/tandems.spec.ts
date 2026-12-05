@@ -374,6 +374,34 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	await page.goto(`/app/tandems?day=${tomorrow}`);
 	await expect(page.getByTestId('tandem-row').filter({ hasText: 'Lee Lead' }).getByTestId('row-overpaid')).toBeVisible();
 	await expect(page.getByTestId('tandem-row').filter({ hasText: 'Max Mate' }).getByTestId('row-overpaid')).toHaveCount(0);
+	// Record the refund from the overpaid prompt: the form opens pre-filled with what was overpaid.
+	await page.getByTestId('tandem-row').filter({ hasText: 'Lee Lead' }).click();
+	const refundDrawer = page.locator('dialog[open]');
+	await page.waitForLoadState('networkidle');
+	await refundDrawer.getByTestId('overpaid-refund').click();
+	await expect(refundDrawer.getByTestId('refund-amount')).toBeFocused();
+	await expect(refundDrawer.getByTestId('refund-amount')).toHaveValue('400');
+	await expect(refundDrawer.getByLabel('Reason')).toHaveValue('Overpaid');
+	await refundDrawer.getByLabel('Paid back by').selectOption('eft');
+	await refundDrawer.getByRole('button', { name: 'Record refund' }).click();
+	await expect(page.locator('[aria-live]').filter({ hasText: 'Refund recorded' }).first()).toBeVisible();
+	await expect(refundDrawer.getByTestId('overpaid')).toHaveCount(0);
+	await expect(refundDrawer.getByTestId('paid-in-full')).toBeVisible();
+	await expect(refundDrawer.getByTestId('refunded-total')).toHaveText(/400[,.]00/);
+	await expect(refundDrawer.getByTestId('refund-list')).toContainText(/400[,.]00 refunded · EFT · .* · Overpaid/);
+	// More than what's left paid is refused.
+	const tooMuch = await page.evaluate(async () => {
+		const id = new URL(location.href).searchParams.get('p');
+		const fd = new FormData();
+		fd.set('amount', '99999');
+		fd.set('method', 'cash');
+		const r = await fetch(`/app/tandems/${id}?/refund`, { method: 'POST', body: fd, headers: { accept: 'application/json', 'x-sveltekit-action': 'true' } });
+		return JSON.stringify(await r.json());
+	});
+	expect(tooMuch).toContain('failure');
+	expect(tooMuch).toContain('paid on this booking');
+	await page.goto(`/app/tandems?day=${tomorrow}`);
+	await expect(page.getByTestId('tandem-row').filter({ hasText: 'Lee Lead' }).getByTestId('row-overpaid')).toHaveCount(0);
 	// Max Mate left email and mobile empty: Resend is off and the drawer says to send the link instead.
 	await page.getByTestId('tandem-row').filter({ hasText: 'Max Mate' }).click();
 	const maxDrawer = page.locator('dialog[open]');

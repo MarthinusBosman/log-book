@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import { Badge, Button, ConfirmAction, Icon, Input, Select, canShareLinks, cn, shareOrCopy, toast } from '#lib/ui/index.ts';
 	import { SLOT_EXTRA_LABELS, formatMoney, paymentMethodLabel, type SlotExtra } from '#lib/domain/constants.ts';
-	import { relativeTime } from '#lib/components/jumper/format.ts';
+	import { fmtDateTime, relativeTime } from '#lib/components/jumper/format.ts';
 	import JIcon from '#lib/components/jumper/JIcon.svelte';
 	import type { PassengerDetail } from '#lib/server/tandems/detail.ts';
 	import PassengerFields from './PassengerFields.svelte';
@@ -12,6 +12,7 @@
 	import { priceToInput } from '#lib/components/staffadmin/money.ts';
 	import {
 		MANUAL_METHODS,
+		REFUND_METHODS,
 		PAYMENT_LABELS,
 		PAYMENT_TONES,
 		STAGE_LABELS,
@@ -52,6 +53,24 @@
 	// Mirrors confirmationRecipient(p, { guardian: true }) on the server.
 	const mailTo = $derived(p.email || p.guardianEmail || null);
 	let editing = $state(false);
+	let refundOpen = $state(false);
+	/** What the refund form suggests: the overpaid amount, or everything paid on a cancelled booking. */
+	const refundPrefill = $derived(detail.overpaidMinor > 0 ? detail.overpaidMinor : p.status === 'cancelled' ? p.amountPaidMinor : 0);
+	const refundLine = (r: PassengerDetail['refunds'][number]) =>
+		[
+			' refunded',
+			r.method === 'online' ? `Online (${paymentMethodLabel(r.provider)})` : paymentMethodLabel(r.provider),
+			fmtDateTime(r.at, page.data.timezone ?? undefined),
+			r.byName,
+			r.reason
+		]
+			.filter(Boolean)
+			.join(' · ');
+	function openRefund(e: MouseEvent) {
+		e.preventDefault();
+		refundOpen = true;
+		requestAnimationFrame(() => document.getElementById(`refund-amount-${p.id}`)?.focus());
+	}
 	let busy = $state<string | null>(null);
 
 	const tracked = (name: string, opts: Parameters<typeof toastEnhance>[0] = {}) =>
@@ -203,6 +222,10 @@
 			<dd class={cn('text-right font-semibold tabular-nums', detail.outstandingMinor > 0 || noPrice ? 'text-warning' : 'text-success')}>
 				{noPrice ? '—' : money(detail.outstandingMinor)}
 			</dd>
+			{#if detail.refundedMinor > 0}
+				<dt class="text-muted">Refunded</dt>
+				<dd class="text-right tabular-nums" data-testid="refunded-total">{money(detail.refundedMinor)}</dd>
+			{/if}
 			{#if detail.overpaidMinor > 0}
 				<dt class="font-semibold text-warning">Overpaid</dt>
 				<dd class="text-right font-semibold tabular-nums text-warning">{money(detail.overpaidMinor)}</dd>
@@ -251,8 +274,9 @@
 					<p class="font-medium">Paid {money(detail.overpaidMinor)} too much</p>
 					<p class="mt-0.5 text-muted">
 						This booking took more than its {money(p.totalMinor)} total (for example an online payment that landed after the desk took the balance). Refund the
-						difference to the customer.
+						difference to the customer, then record it here.
 					</p>
+					<Button size="sm" variant="secondary" class="mt-2" href="#refund-amount-{p.id}" onclick={openRefund} data-testid="overpaid-refund">Refund {money(detail.overpaidMinor)}</Button>
 				</div>
 			</div>
 		{:else if p.status !== 'cancelled' && p.totalMinor > 0 && detail.outstandingMinor <= 0}
@@ -273,6 +297,53 @@
 				</label>
 				<Button type="submit" variant="secondary" loading={busy === 'pay'} class="col-span-2">Mark payment</Button>
 			</form>
+		{/if}
+		{#if p.amountPaidMinor > 0}
+			<details class="group mt-4 rounded-xl border border-border" bind:open={refundOpen} data-testid="refund">
+				<summary class="flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none">
+					{refundPrefill ? `Refund ${money(refundPrefill)}` : 'Record refund'}
+					<Icon name="chevronsUpDown" class="size-4 text-muted" />
+				</summary>
+				{#key `${p.id}:${refundPrefill}:${p.amountPaidMinor}`}
+					<form
+						method="POST"
+						action={action('refund')}
+						use:enhance={tracked('refund', { onSuccess: () => (refundOpen = false) })}
+						class="grid grid-cols-2 gap-3 border-t border-border p-3"
+					>
+						<p class="col-span-2 text-xs text-muted">
+							Pay the money back first (cash, card machine, EFT, or in your payment provider's dashboard), then record it here. Up to {money(p.amountPaidMinor)} paid on this booking.
+						</p>
+						<Input
+							id="refund-amount-{p.id}"
+							label="Amount refunded"
+							name="amount"
+							inputmode="decimal"
+							required
+							value={refundPrefill ? priceToInput(refundPrefill) : ''}
+							defaultValue={refundPrefill ? priceToInput(refundPrefill) : ''}
+							data-testid="refund-amount"
+						/>
+						<Select label="Paid back by" name="method" value="cash" options={REFUND_METHODS} />
+						<Input
+							label="Reason"
+							name="reason"
+							class="col-span-2"
+							maxlength={300}
+							value={detail.overpaidMinor > 0 ? 'Overpaid' : p.status === 'cancelled' ? 'Booking cancelled' : ''}
+							defaultValue={detail.overpaidMinor > 0 ? 'Overpaid' : p.status === 'cancelled' ? 'Booking cancelled' : ''}
+						/>
+						<Button type="submit" variant="secondary" loading={busy === 'refund'} class="col-span-2">Record refund</Button>
+					</form>
+				{/key}
+			</details>
+		{/if}
+		{#if detail.refunds.length}
+			<ul class="mt-3 grid gap-1.5 text-xs text-muted" aria-label="Refunds" data-testid="refund-list">
+				{#each detail.refunds as r (r.id)}
+					<li><span class="font-medium text-fg tabular-nums">{money(r.amountMinor)}</span>{refundLine(r)}</li>
+				{/each}
+			</ul>
 		{/if}
 	</section>
 
