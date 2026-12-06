@@ -15,8 +15,11 @@ import {
 	getPassenger,
 	listBookingSlots,
 	resetPassenger,
+	setTandemArriveMinutes,
 	tandemGroup
 } from './tandems.ts';
+import { getDropzone, updateDropzoneSettings } from './dropzone-admin.ts';
+import { tandemArriveMinutes } from '../../domain/tandem-arrival.ts';
 import {
 	addSection,
 	isSignatureValid,
@@ -98,6 +101,20 @@ describe('booking slots admin + availability range', () => {
 			jumpers: [{ name: 'Dee', email: 'd@x.co', extras: ['extra_altitude', 'max_altitude'], weightKg: 70 }]
 		});
 		expect(passengers[0]).toMatchObject({ extras: ['max_altitude'], totalMinor: 320000 + P.tandem_max_altitude! });
+	});
+
+	test('arrival lead time: off by default, only offered choices, other settings kept', async () => {
+		const { dz } = await makeDropzone(db);
+		expect(tandemArriveMinutes(dz.settings)).toBe(0);
+		await updateDropzoneSettings(db, dz.id, { requireCheckin: true });
+		expect(await setTandemArriveMinutes(db, dz.id, 45)).toBe(45);
+		expect(await code(setTandemArriveMinutes(db, dz.id, 20))).toBe('invalid');
+		expect(await code(setTandemArriveMinutes(db, dz.id, Number.NaN))).toBe('invalid');
+		const settings = (await getDropzone(db, dz.id)).settings;
+		expect(tandemArriveMinutes(settings)).toBe(45);
+		expect(settings.requireCheckin).toBe(true);
+		await setTandemArriveMinutes(db, dz.id, 0);
+		expect(tandemArriveMinutes((await getDropzone(db, dz.id)).settings)).toBe(0);
 	});
 });
 

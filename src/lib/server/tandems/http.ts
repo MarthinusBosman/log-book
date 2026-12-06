@@ -8,6 +8,7 @@ import { actorCan } from '../domain/permissions.ts';
 import { getDropzone } from '../domain/dropzone-admin.ts';
 import { isDomainError, type DomainErrorCode } from '../domain/errors.ts';
 import { tandemOutstanding } from '../domain/tandems.ts';
+import { tandemArriveMinutes, tandemWhenText } from '../../domain/tandem-arrival.ts';
 import { getMailer } from '../email/index.ts';
 import { brand } from '../../brand.ts';
 import { parseMoney } from '../../components/staffadmin/money.ts';
@@ -119,7 +120,7 @@ export async function sendConfirmationEmail(
 		toGuardian ? `${first}’s tandem skydive at ${dz.name} is booked!` : `Your tandem skydive at ${dz.name} is booked!`,
 		'',
 		`Confirmation number: ${p.confirmationNumber}`,
-		`Date: ${p.jumpDate ? formatDay(p.jumpDate) : 'to be confirmed'}${p.bookingTime ? ` at ${p.bookingTime}` : ''}`,
+		`Date: ${p.jumpDate ? tandemWhenText(formatDay(p.jumpDate), p.bookingTime, tandemArriveMinutes(dz.settings)) : 'to be confirmed'}`,
 		extras ? `Add-ons: ${extras}` : null,
 		p.totalMinor > 0 || p.amountPaidMinor > 0
 			? `Total: ${formatMoney(p.totalMinor, p.currency)} · Paid: ${formatMoney(p.amountPaidMinor, p.currency)} · Due: ${formatMoney(tandemOutstanding(p), p.currency)}`

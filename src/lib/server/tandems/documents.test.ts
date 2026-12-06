@@ -9,7 +9,8 @@ import { eq } from 'drizzle-orm';
 import { indemnitySignatures } from '../db/schema.ts';
 import { getFile } from '../domain/files.ts';
 import { isDomainError } from '../domain/errors.ts';
-import { signSportWaiver, signTandemWaiver, signatureRecordHash, sportWaiverPdf, tandemPdf } from './documents.ts';
+import { signSportWaiver, signTandemWaiver, signatureRecordHash, sportWaiverPdf, tandemPdf, tandemPdfInput } from './documents.ts';
+import { updateDropzoneSettings } from '../domain/dropzone-admin.ts';
 import { renderDocumentPdf } from './pdf.ts';
 import { bookingOptions } from './payments.ts';
 import { saveProviderSettings } from '../payments/config.ts';
@@ -146,6 +147,15 @@ describe('waiver signing workflows', () => {
 		expect(fresh.pdfFileId).toBeNull();
 		const bytes = await tandemPdf(db, storage, p.id);
 		expect((await PDFDocument.load(bytes)).getTitle()).toContain('Tandem');
+	});
+
+	test('tandem PDF: skydive date says when to arrive once the DZ sets a lead time', async () => {
+		const { dz } = await makeDropzone(db);
+		const p = await createPassenger(db, dz.id, { name: 'Ari Early', jumpDate: '2026-11-21', bookingTime: '10:00' });
+		const dateOf = async () => (await tandemPdfInput(db, storage, p.id, NOW)).blocks.flatMap((b) => b.fields).find(([k]) => k === 'Skydive date')?.[1];
+		expect(await dateOf()).toBe('Sat 21 November 2026 at 10:00');
+		await updateDropzoneSettings(db, dz.id, { tandemArriveMinutes: 30 });
+		expect(await dateOf()).toBe('Sat 21 November 2026 · Arrive by 09:30 · jump slot 10:00');
 	});
 });
 

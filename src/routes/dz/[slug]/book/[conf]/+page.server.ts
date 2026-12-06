@@ -1,4 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
+import { tandemArriveMinutes } from '#lib/domain/tandem-arrival.ts';
 import { APP_ORIGIN } from '$app/env/private';
 import { findByConfirmation, tandemOutstanding } from '#lib/server/domain/tandems.ts';
 import { groupCodes, groupDue, loadGroup } from '#lib/server/tandems/group.ts';
@@ -81,6 +82,8 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 			confirmationNumber: p.confirmationNumber,
 			jumpDate: p.jumpDate,
 			bookingTime: p.bookingTime,
+			/** The DZ's "arrive N minutes before" setting (0 = off): the ticket words the time like the email + PDF. */
+			arriveMinutes: tandemArriveMinutes(dz.settings),
 			extras: p.extras,
 			status: p.status,
 			totalMinor: p.totalMinor,

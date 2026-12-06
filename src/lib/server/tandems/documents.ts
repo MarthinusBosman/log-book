@@ -14,6 +14,7 @@ import { getSignature, listSections, signIndemnity, validateAnswers } from '../d
 import { getPassenger, tandemOutstanding } from '../domain/tandems.ts';
 import { getDropzone } from '../domain/dropzone-admin.ts';
 import { fmtDay } from '../../components/tandems/model.ts';
+import { tandemArriveMinutes, tandemWhenText } from '../../domain/tandem-arrival.ts';
 import { ageOn, localDate } from '../domain/time.ts';
 import { renderDocumentPdf, type DocumentPdfInput, type PdfBlock } from './pdf.ts';
 import { readLogo } from '../branding.ts';
@@ -214,7 +215,8 @@ export async function sportWaiverPdf(db: Database, storage: Storage, signatureId
 
 const extrasText = (p: TandemPassenger) => p.extras.map((e) => SLOT_EXTRA_LABELS[e]).join(', ') || 'None';
 
-export function tandemBlocks(p: TandemPassenger): PdfBlock[] {
+/** `arriveMinutes`: the DZ's tandem arrival lead time (settings.tandemArriveMinutes; 0 = off). */
+export function tandemBlocks(p: TandemPassenger, arriveMinutes = 0): PdfBlock[] {
 	const minor = p.dob && p.jumpDate ? ageOn(p.dob, p.jumpDate) < 18 : false;
 	const money = (m: number) => formatMoney(m, p.currency);
 	return [
@@ -256,7 +258,7 @@ export function tandemBlocks(p: TandemPassenger): PdfBlock[] {
 		{
 			title: 'Jump details',
 			fields: [
-				['Skydive date', p.jumpDate ? `${formatDay(p.jumpDate)}${p.bookingTime ? ` at ${p.bookingTime}` : ''}` : 'To be confirmed'],
+				['Skydive date', p.jumpDate ? tandemWhenText(formatDay(p.jumpDate), p.bookingTime, arriveMinutes) : 'To be confirmed'],
 				['Add-ons', extrasText(p)],
 				['Total', money(p.totalMinor)],
 				['Deposit paid', money(p.depositMinor)],
@@ -285,7 +287,7 @@ export async function tandemPdfInput(db: Database, storage: Storage, passengerId
 		title: sig ? 'Skydive Indemnity – Tandem Skydive' : 'Tandem Skydive – Booking Confirmation',
 		dropzoneName: dz.name,
 		highlight: { label: 'Confirmation number', value: p.confirmationNumber },
-		blocks: tandemBlocks(p),
+		blocks: tandemBlocks(p, tandemArriveMinutes(dz.settings)),
 		form: sig?.snapshot.sections,
 		answers: sig?.snapshot.answers,
 		answerImages: await answerImages(db, storage, sig?.snapshot.answers),

@@ -80,6 +80,15 @@ describe('booking confirmation email for a group', () => {
 		expect(sent[1].text).toMatch(/Total: R\s?3\s?400,00 · Paid: R\s?0,00/);
 	});
 
+	test('the date line says when to arrive once the DZ sets a lead time (off: "at 11:00")', async () => {
+		capture();
+		await sendConfirmationEmail(dz, sam, origin);
+		expect(sent[0].text).toContain('Date: Sat 21 November 2026 at 11:00\n');
+		await sendConfirmationEmail({ ...dz, settings: { tandemArriveMinutes: 45 } } as Dropzone, sam, origin);
+		expect(sent[1].text).toContain('Date: Sat 21 November 2026 · Arrive by 10:15 · jump slot 11:00\n');
+		expect(sent[1].text).not.toContain(' at 11:00');
+	});
+
 	test('a passenger without an email only goes to the guardian when asked (staff resend)', async () => {
 		capture();
 		const max = { ...kim, name: 'Max Customer', guardianName: 'Nadia Customer', guardianEmail: 'nadia@example.com' } as TandemPassenger;

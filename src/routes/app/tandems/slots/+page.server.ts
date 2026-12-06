@@ -1,4 +1,5 @@
-import { addBookingSlots, addWeeklySlot, availabilityRange, deleteBookingSlot, listBookingSlots, updateBookingSlotCapacity } from '#lib/server/domain/tandems.ts';
+import { addBookingSlots, addWeeklySlot, availabilityRange, deleteBookingSlot, listBookingSlots, setTandemArriveMinutes, updateBookingSlotCapacity } from '#lib/server/domain/tandems.ts';
+import { arriveLabel, tandemArriveMinutes } from '#lib/domain/tandem-arrival.ts';
 import { addDays, localDate } from '#lib/server/domain/time.ts';
 import { tandemExtrasOffer } from '#lib/server/tandems/detail.ts';
 import { DEFAULT_SLOT_TIME } from '#lib/components/tandems/model.ts';
@@ -35,6 +36,8 @@ export const load: PageServerLoad = async (event) => {
 		horizon: BOOKING_HORIZON_DAYS,
 		/** No tandem price yet: the booking page can't quote one (customers pay what's set on the day). */
 		priced: offer.baseMinor > 0,
+		/** "Customers arrive N minutes before their slot" (0 = off). */
+		arriveMinutes: tandemArriveMinutes(dz.settings),
 		/** Days after `bookableUntil` aren't on the booking page yet: `opensOn` says when they will be. */
 		dated: [...days.entries()].map(([date, slots]) => ({ date, slots, opensOn: date > bookableUntil ? bookingOpensOn(date) : null })),
 		recurring: recurring.map((s) => ({ id: s.id, weekday: s.weekday ?? 0, time: s.time, capacity: s.capacity }))
@@ -85,6 +88,16 @@ export const actions: Actions = {
 		try {
 			await updateBookingSlotCapacity(event.locals.db, dz.id, str(f, 'id'), optNum(f, 'capacity') ?? 0);
 			return { ok: true, message: 'Capacity updated' };
+		} catch (e) {
+			return failFrom(e);
+		}
+	},
+	arrival: async (event) => {
+		const { dz } = await staffContext(event, 'tandems.manage');
+		const f = await event.request.formData();
+		try {
+			const minutes = await setTandemArriveMinutes(event.locals.db, dz.id, optNum(f, 'arriveMinutes') ?? 0);
+			return { ok: true, message: minutes ? `Customers are asked to arrive ${arriveLabel(minutes)} their slot` : 'Arrival time off: customers see their jump slot only' };
 		} catch (e) {
 			return failFrom(e);
 		}

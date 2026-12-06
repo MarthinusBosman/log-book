@@ -9,6 +9,8 @@ import { DomainError, assertFound } from './errors.ts';
 import { getPriceMap, quoteTandem } from './pricing.ts';
 import { addDays, ageOn, isIsoDate, weekdayIndex } from './time.ts';
 import { addSlot, removeSlot } from './loads.ts';
+import { updateDropzoneSettings } from './dropzone-admin.ts';
+import { TANDEM_ARRIVE_CHOICES } from '../../domain/tandem-arrival.ts';
 
 const CONF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -682,4 +684,14 @@ export async function changeTandemStaff(
 		if (current?.userId) await add(current.userId).catch(() => {});
 		throw e;
 	}
+}
+
+/**
+ * Owner setting "Tandem customers arrive N minutes before their slot" (settings.tandemArriveMinutes).
+ * 0 = off (the default): the ticket, email and PDF keep "at 10:00".
+ */
+export async function setTandemArriveMinutes(db: Database, dropzoneId: string, minutes: number): Promise<number> {
+	if (!(TANDEM_ARRIVE_CHOICES as readonly number[]).includes(minutes)) throw new DomainError('invalid', 'Pick one of the arrival times on the list');
+	await updateDropzoneSettings(db, dropzoneId, { tandemArriveMinutes: minutes });
+	return minutes;
 }

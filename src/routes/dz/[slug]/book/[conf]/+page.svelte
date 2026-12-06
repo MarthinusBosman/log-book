@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tandemTimeText } from '#lib/domain/tandem-arrival.ts';
 	import { tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -145,9 +146,9 @@
 				</div>
 				<div class="sm:text-right">
 					<p class="font-semibold">{b.jumpDate ? fmtDay(b.jumpDate, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Date to be confirmed'}</p>
-					<!-- The booked slot time, as the email and PDF print it ("at 10:00"). It used to say
-					     "Arrive by 10:00", which told customers to arrive at their jump time. -->
-					{#if b.jumpDate && b.bookingTime}<p class="text-sm text-muted" data-testid="booking-time">at {b.bookingTime}</p>{/if}
+					<!-- The booked slot time, worded like the email and PDF: "at 10:00", or with the DZ's
+					     arrival lead time "Arrive by 09:30 · jump slot 10:00". -->
+					{#if b.jumpDate && b.bookingTime}<p class="text-sm text-muted" data-testid="booking-time">{tandemTimeText(b.bookingTime, b.arriveMinutes)}</p>{/if}
 				</div>
 			</div>
 

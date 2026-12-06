@@ -8,6 +8,7 @@
 	import { Badge, Button, EmptyState, Icon, Input, Select, cn } from '#lib/ui/index.ts';
 	import { toastEnhance } from '#lib/components/tandems/enhance.ts';
 	import { DEFAULT_SLOT_TIME, WEEKDAY_LABELS, fmtDay } from '#lib/components/tandems/model.ts';
+	import { TANDEM_ARRIVE_CHOICES, arriveLabel, tandemTimeText } from '#lib/domain/tandem-arrival.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -51,6 +52,9 @@
 		for (const d of data.dated) for (const s of d.slots) ((cap += s.capacity), (booked += s.booked));
 		return { cap, booked, days: data.dated.length };
 	});
+	const savedArrive = () => String(data.arriveMinutes);
+	let arrive = $state(savedArrive());
+	const arriveOptions = TANDEM_ARRIVE_CHOICES.map((m) => ({ value: String(m), label: m ? arriveLabel(m) : 'Off: at their jump slot' }));
 	const weekdayOptions = WEEKDAY_LABELS.map((label, i) => ({ value: String(i), label }));
 	const byWeekday = $derived(WEEKDAY_LABELS.map((label, i) => ({ label, slots: data.recurring.filter((r) => r.weekday === i) })));
 </script>
@@ -121,6 +125,16 @@
 					<Button type="submit" loading={busy} class="col-span-2"><Icon name="plus" class="size-4" /> Add weekly slot</Button>
 				</form>
 			{/if}
+		</section>
+
+		<section class="rounded-2xl border border-border bg-surface p-5" data-testid="arrival-setting">
+			<h2 class="font-semibold">Arrival time</h2>
+			<p class="mt-1 text-sm text-muted">Ask tandem customers to come before their jump slot. Shown on their booking, confirmation email and PDF.</p>
+			<form method="POST" action={actionHref('arrival')} use:enhance={toastEnhance()} class="mt-4 flex flex-col gap-3">
+				<Select label="Customers arrive" name="arriveMinutes" bind:value={arrive} options={arriveOptions} />
+				<p class="text-xs text-muted" data-testid="arrival-preview">A 10:00 booking reads “{tandemTimeText('10:00', Number(arrive))}”.</p>
+				<Button type="submit" variant="secondary">Save arrival time</Button>
+			</form>
 		</section>
 
 		<section class="grid grid-cols-3 gap-2 text-center">

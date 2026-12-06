@@ -127,6 +127,20 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	await expect(page.getByTestId('booking-time')).toHaveText('at 10:00');
 	await expect(page.getByTestId('ticket')).not.toContainText('Arrive by');
 
+	// Owner setting "customers arrive N minutes before": the ticket then names both times.
+	const bookingUrl = page.url();
+	await page.goto('/app/tandems/slots');
+	await page.waitForLoadState('networkidle');
+	const arrival = page.getByTestId('arrival-setting');
+	await expect(arrival.getByLabel('Customers arrive')).toHaveValue('0');
+	await arrival.getByLabel('Customers arrive').selectOption('30');
+	await expect(page.getByTestId('arrival-preview')).toHaveText('A 10:00 booking reads “Arrive by 09:30 · jump slot 10:00”.');
+	await arrival.getByRole('button', { name: 'Save arrival time' }).click();
+	await expect(page.locator('[aria-live]').getByText('Customers are asked to arrive 30 minutes before their slot')).toBeVisible();
+	await expect(arrival.getByLabel('Customers arrive')).toHaveValue('30');
+	await page.goto(bookingUrl);
+	await expect(page.getByTestId('booking-time')).toHaveText('Arrive by 09:30 · jump slot 10:00');
+
 	// "I'll sign later" ↔ "Sign now": the pressed button is swapped out, so focus moves to the
 	// replacement (not <body>). Without JS the same buttons are links (?later=1).
 	await page.waitForLoadState('networkidle');
