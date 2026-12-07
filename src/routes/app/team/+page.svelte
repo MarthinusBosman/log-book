@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { focusKeeper } from '#lib/ui/keep-focus.ts';
 	import { page } from '$app/state';
 	import { Avatar, Badge, Button, Card, ConfirmAction, EmptyState, Icon, Input, Select, cn, compactGet, toast } from '#lib/ui/index.ts';
 	import PageHeader from '#lib/components/jumper/PageHeader.svelte';
@@ -11,11 +12,15 @@
 	const f = $derived(form as { action?: string; message?: string } | null);
 	const showCreate = $derived(page.url.searchParams.has('new') || f?.action === 'create');
 	let colour = $state('#3b82f6');
-	const quiet = () => async ({ update, result }: { update: () => Promise<void>; result: { type: string; data?: unknown } }) => {
-		await update();
-		const msg = (result.data as { success?: string; message?: string } | undefined);
-		if (result.type === 'success' && msg?.success) toast.success(msg.success);
-		else if (msg?.message) toast.error(msg.message);
+	const quiet: SubmitFunction = ({ formElement, submitter }) => {
+		const refocus = focusKeeper(formElement, submitter);
+		return async ({ update, result }) => {
+			await update();
+			const msg = (result.type === 'success' || result.type === 'failure' ? result.data : undefined) as { success?: string; message?: string } | undefined;
+			if (result.type === 'success' && msg?.success) toast.success(msg.success);
+			else if (msg?.message) toast.error(msg.message);
+			if (result.type !== 'redirect') await refocus();
+		};
 	};
 </script>
 

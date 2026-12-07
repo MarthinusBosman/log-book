@@ -1,6 +1,7 @@
 <script lang="ts">
 	import MembershipWarning from '#lib/components/memberships/MembershipWarning.svelte';
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { focusKeeper } from '#lib/ui/keep-focus.ts';
 	import { page } from '$app/state';
 	import { openInPlace } from '#lib/components/staffadmin/open-dialog.ts';
 	import { formatMoney, SELF_SERVICE_LOAD_STATUSES } from '#lib/domain/constants.ts';
@@ -25,9 +26,11 @@
 	const generalError = $derived(err && !err.loadId && err.action !== 'update' ? err.message : null);
 	const updateError = $derived(err?.action === 'update' ? err.message : null);
 
-	const submit = (name: string) => () => {
+	const submit = (name: string): SubmitFunction => ({ formElement, submitter }) => {
 		busy = name;
-		return async ({ result, update }: { result: { type: string; data?: unknown }; update: (o?: { reset?: boolean }) => Promise<void> }) => {
+		// Kit's update() drops focus to <body> after a success: put it back (submitter, first field…)
+		const refocus = focusKeeper(formElement, submitter);
+		return async ({ result, update }) => {
 			await update({ reset: false });
 			busy = null;
 			if (result.type === 'success') {
@@ -35,6 +38,7 @@
 				if (msg) toast.success(msg);
 				editing = false;
 			}
+			if (result.type !== 'redirect') await refocus();
 		};
 	};
 </script>

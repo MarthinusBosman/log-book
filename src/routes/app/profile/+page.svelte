@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { focusKeeper } from '#lib/ui/keep-focus.ts';
 	import { Avatar, Badge, Button, Card, Icon, Input, Select, cn, toast } from '#lib/ui/index.ts';
 	import { ASSOCIATIONS, ASSOCIATION_LABELS, RATING_BODIES, type RatingBody } from '#lib/domain/constants.ts';
 	import PageHeader from '#lib/components/jumper/PageHeader.svelte';
@@ -40,14 +41,17 @@
 					: `Valid until ${fmtDate(data.membership.expiry)}`
 	);
 
-	const submit = (name: string, reset = false) => () => {
+	const submit = (name: string, reset = false): SubmitFunction => ({ formElement, submitter }) => {
 		busy = name;
-		return async ({ result, update }: { result: { type: string; data?: unknown }; update: (o?: { reset?: boolean; navigate?: boolean }) => Promise<void> }) => {
+		// Kit's update() drops focus to <body> after a success: put it back (submitter, first field…)
+		const refocus = focusKeeper(formElement, submitter);
+		return async ({ result, update }) => {
 			// Stay on this tab and scroll position: Kit 3 would otherwise navigate to the action's URL.
 			await update({ reset, navigate: false });
 			busy = null;
-			const msg = (result.data as { success?: string } | undefined)?.success;
-			if (result.type === 'success' && msg) toast.success(msg);
+			const msg = (result.type === 'success' ? (result.data as { success?: string } | undefined) : undefined)?.success;
+			if (msg) toast.success(msg);
+			if (result.type !== 'redirect') await refocus();
 		};
 	};
 	const ratingStatus = (exp: string | null) => {

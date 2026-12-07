@@ -565,6 +565,42 @@ test('profile: saving on the Credentials tab stays on that tab (with and without
 	await noJs.close();
 });
 
+test('jumper forms keep keyboard focus after a save (Kit resets it to <body>)', async ({ page }) => {
+	await signup(page, 'Key Board');
+	// Kit's update() moves focus to <body> after every successful action; the forms put it back.
+	const focusStays = async (loc: ReturnType<Page['locator']>) => {
+		await expect(loc).toBeFocused();
+		await page.waitForTimeout(300); // Kit's reset lands after the toast: check it held
+		expect(await loc.evaluate((el) => el === document.activeElement)).toBe(true);
+	};
+	const dzName = `Focus DZ ${test.info().project.name} ${Date.now()}`;
+	await page.goto('/app/dropzones/new');
+	await page.getByLabel('Dropzone name').fill(dzName);
+	await page.getByRole('button', { name: 'Create dropzone' }).click();
+	await expect(page).toHaveURL(/\/app$/);
+
+	await page.goto('/app/profile');
+	await page.waitForLoadState('networkidle');
+	await page.getByLabel('Phone number').fill('+27 82 555 0101');
+	const save = page.getByTestId('info-form').getByRole('button', { name: 'Save changes' });
+	await save.focus();
+	await page.keyboard.press('Enter');
+	await expect(page.locator('[aria-live]').filter({ hasText: 'Profile saved' }).first()).toBeVisible();
+	await focusStays(save);
+
+	// A toggle whose label flips keeps focus on the same button.
+	await page.goto(`/app/dropzones?q=${encodeURIComponent(dzName)}`);
+	await page.locator('main a', { hasText: dzName }).first().click();
+	await expect(page).toHaveURL(/\/app\/dropzones\/[\w-]+$/);
+	await page.waitForLoadState('networkidle');
+	const star = page.locator('form[action="?/favourite"] button');
+	const before = await star.getAttribute('aria-pressed');
+	await star.focus();
+	await page.keyboard.press('Enter');
+	await expect(star).not.toHaveAttribute('aria-pressed', before!);
+	await focusStays(star);
+});
+
 test('logbook hints: out-of-order dates and duplicate numbers are pointed out, not blocked', async ({ page }) => {
 	await signup(page, 'Paper Logbook');
 	async function add(no: string, date: string) {

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { focusKeeper } from '#lib/ui/keep-focus.ts';
 	import { page } from '$app/state';
 	import { fmtDateTime } from '#lib/components/jumper/format.ts';
 	import { Badge, Button, Card, Input } from '#lib/ui/index.ts';
@@ -13,11 +14,13 @@
 	let busy = $state('');
 	// The active dropzone's timezone (from the app layout), so the server render and the browser print the same time.
 	const fmt = (d: Date | string | null) => (d ? fmtDateTime(d, page.data.timezone ?? undefined) : 'never');
-	const submit = (name: string) => () => {
+	const submit = (name: string): SubmitFunction => ({ formElement, submitter }) => {
 		busy = name;
-		return async ({ update }: { update: (o?: { reset?: boolean }) => Promise<void> }) => {
+		const refocus = focusKeeper(formElement, submitter);
+		return async ({ result, update }) => {
 			await update({ reset: false });
 			busy = '';
+			if (result.type !== 'redirect') await refocus();
 		};
 	};
 	const tone = { active: 'success', suspended: 'warning', revoked: 'danger' } as const;

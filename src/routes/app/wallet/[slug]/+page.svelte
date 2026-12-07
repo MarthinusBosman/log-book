@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { focusKeeper } from '#lib/ui/keep-focus.ts';
 	import { page } from '$app/state';
 	import { Badge, Button, Card, ConfirmAction, EmptyState, Icon, Tabs, cn, toast } from '#lib/ui/index.ts';
 	import { formatMoney, paymentMethodLabel } from '#lib/domain/constants.ts';
@@ -59,17 +60,23 @@
 	const amountMinor = $derived(parseMoney(amount));
 
 
-	const submit = (name: string) => () => {
+	const submit = (name: string): SubmitFunction => ({ formElement, submitter }) => {
 		busy = name;
-		return async ({ result, update }: { result: { type: string; data?: unknown }; update: (o?: { reset?: boolean }) => Promise<void> }) => {
+		// Kit's update() drops focus to <body> after a success: put it back (submitter, first field…)
+		const refocus = focusKeeper(formElement, submitter);
+		return async ({ result, update }) => {
 			await update({ reset: false });
 			busy = null;
-			const d = result.data as { success?: string; redirect?: string } | undefined;
-			if (d?.redirect) location.href = d.redirect;
-			else if (result.type === 'success' && d?.success) {
+			const d = (result.type === 'success' || result.type === 'failure' ? result.data : undefined) as { success?: string; redirect?: string; field?: string } | undefined;
+			if (d?.redirect) {
+				location.href = d.redirect;
+				return;
+			}
+			if (result.type === 'success' && d?.success) {
 				toast.success(d.success);
 				if (name === 'topup') amount = '';
-			} else if (name === 'topup' && result.type === 'failure' && (d as { field?: string } | undefined)?.field === 'amount') amountInput?.focus();
+			} else if (name === 'topup' && result.type === 'failure' && d?.field === 'amount') amountInput?.focus();
+			if (result.type !== 'redirect') await refocus();
 		};
 	};
 </script>

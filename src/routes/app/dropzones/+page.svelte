@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { focusKeeper } from '#lib/ui/keep-focus.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Badge, Button, EmptyState, cn, compactGet, toast } from '#lib/ui/index.ts';
@@ -35,10 +36,14 @@
 		u.searchParams.delete('lng');
 		goto(u.pathname + u.search);
 	};
-	const quiet = () => async ({ update, result }: { update: () => Promise<void>; result: { type: string; data?: unknown } }) => {
-		await update();
-		const msg = (result.data as { success?: string } | undefined)?.success;
-		if (result.type === 'success' && msg) toast.success(msg);
+	const quiet: SubmitFunction = ({ formElement, submitter }) => {
+		const refocus = focusKeeper(formElement, submitter);
+		return async ({ update, result }) => {
+			await update();
+			const msg = (result.type === 'success' ? (result.data as { success?: string } | undefined) : undefined)?.success;
+			if (msg) toast.success(msg);
+			if (result.type !== 'redirect') await refocus();
+		};
 	};
 </script>
 

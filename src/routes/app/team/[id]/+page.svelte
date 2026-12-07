@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { focusKeeper } from '#lib/ui/keep-focus.ts';
 	import { onMount } from 'svelte';
 	import { Avatar, Badge, Button, Card, ConfirmAction, Icon, Input, Select, compactGet, toast } from '#lib/ui/index.ts';
 	import { JUMP_TYPE_LABELS, formatMoney } from '#lib/domain/constants.ts';
@@ -31,15 +32,17 @@
 			history.replaceState(history.state, '', location.pathname);
 		}
 	});
-	const quiet = (name = 'x') => () => {
+	const quiet = (name = 'x'): SubmitFunction => ({ formElement, submitter }) => {
 		busy = name;
-		return async ({ update, result }: { update: (o?: { reset?: boolean }) => Promise<void>; result: { type: string; data?: unknown } }) => {
+		const refocus = focusKeeper(formElement, submitter);
+		return async ({ update, result }) => {
 			// The settings form shows saved values: a form reset after a client-side navigation put
 			// them back to empty/"None" (no server-rendered defaults), so the next Save cleared the coach.
 			await update({ reset: name !== 'update' });
 			busy = null;
-			const d = result.data as { success?: string; message?: string } | undefined;
-			if (result.type === 'success' && d?.success) toast.success(d.success);
+			const d = (result.type === 'success' ? result.data : undefined) as { success?: string } | undefined;
+			if (d?.success) toast.success(d.success);
+			if (result.type !== 'redirect') await refocus();
 		};
 	};
 </script>

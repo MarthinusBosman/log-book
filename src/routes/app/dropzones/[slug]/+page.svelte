@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { focusKeeper } from '#lib/ui/keep-focus.ts';
 	import { Badge, Button, Card, Icon, cn, toast } from '#lib/ui/index.ts';
 	import { ROLE_LABELS, formatMoney } from '#lib/domain/constants.ts';
 	import PageHeader from '#lib/components/jumper/PageHeader.svelte';
@@ -18,10 +19,14 @@
 				? `https://www.openstreetmap.org/search?query=${encodeURIComponent(dz.address)}`
 				: null
 	);
-	const quiet = () => async ({ update, result }: { update: () => Promise<void>; result: { type: string; data?: unknown } }) => {
-		await update();
-		const msg = (result.data as { success?: string } | undefined)?.success;
-		if (result.type === 'success' && msg) toast.success(msg);
+	const quiet: SubmitFunction = ({ formElement, submitter }) => {
+		const refocus = focusKeeper(formElement, submitter);
+		return async ({ update, result }) => {
+			await update();
+			const msg = (result.type === 'success' ? (result.data as { success?: string } | undefined) : undefined)?.success;
+			if (msg) toast.success(msg);
+			if (result.type !== 'redirect') await refocus();
+		};
 	};
 </script>
 
