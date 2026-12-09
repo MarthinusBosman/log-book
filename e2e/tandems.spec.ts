@@ -414,6 +414,16 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	});
 	expect(tooMuch).toContain('failure');
 	expect(tooMuch).toContain('paid on this booking');
+	// Reports: the takings block exports every payment and refund line by line.
+	await page.goto('/app/reports');
+	const moneyCsv = page.getByRole('link', { name: 'Tandem payments and refunds CSV' });
+	await expect(moneyCsv).toBeVisible();
+	const moneyRes = await page.request.get((await moneyCsv.getAttribute('href'))!);
+	expect(moneyRes.status()).toBe(200);
+	const moneyText = await moneyRes.text();
+	expect(moneyText).toContain('Date,Time,Type,Method,Amount');
+	expect(moneyText).toMatch(/,Refund,EFT,-400\.00,Lee Lead,[^,]+,[^,]*,,Overpaid,/);
+	expect(moneyText).toMatch(/,Payment,[^,]+,\d+\.\d\d,[^\r\n]*Lee Lead/);
 	await page.goto(`/app/tandems?day=${tomorrow}`);
 	await expect(page.getByTestId('tandem-row').filter({ hasText: 'Lee Lead' }).getByTestId('row-overpaid')).toHaveCount(0);
 	// Max Mate left email and mobile empty: Resend is off and the drawer says to send the link instead.

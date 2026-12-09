@@ -20,7 +20,7 @@ import {
 	tandemOverpaid
 } from './tandems.ts';
 import { confirmOnlinePayment, createOnlineTandemPayment } from './online-payments.ts';
-import { tandemSummary, tandemTakings, tandemTakingsFrom } from './staff-admin.ts';
+import { tandemMoneyRows, tandemSummary, tandemTakings, tandemTakingsFrom } from './staff-admin.ts';
 import { setPrices } from './pricing.ts';
 import { addSection, addStarterSections, listSections, needsSportIndemnity, setIndemnityActive, signIndemnity } from './indemnity.ts';
 import { getDropzone } from './dropzone-admin.ts';
@@ -321,6 +321,17 @@ describe('tandems & online booking', () => {
 		expect(both).toMatchObject({ takingsMinor: 2 * p.totalMinor, refundsMinor: p.totalMinor, netMinor: p.totalMinor });
 		expect(both.byMethod.find((m) => m.method === 'paystack')).toEqual({ method: 'paystack', takingsMinor: p.totalMinor, refundsMinor: p.totalMinor, netMinor: 0 });
 		expect(both.byMethod.find((m) => m.method === 'cash')).toEqual({ method: 'cash', takingsMinor: p.totalMinor, refundsMinor: 0, netMinor: p.totalMinor });
+		// The per-line export reconciles with those totals: oldest first, refunds negative.
+		const lines = await tandemMoneyRows(db, dz.id, DAY, DAY2);
+		expect(lines.map((l) => [l.day, l.type, l.method, l.amountMinor, l.names, l.reason, l.recordedBy])).toEqual([
+			[DAY, 'Payment', 'Cash', p.totalMinor, 'Race', null, owner.name],
+			[DAY, 'Payment', 'Paystack', p.totalMinor, 'Race', null, null],
+			[DAY2, 'Refund', 'Paystack', -p.totalMinor, 'Race', 'Overpaid', owner.name]
+		]);
+		expect(lines.reduce((s, l) => s + l.amountMinor, 0)).toBe(both.netMinor);
+		expect(lines[0]).toMatchObject({ confirmations: p.confirmationNumber, jumpDate: DAY });
+		expect(lines[0].time).toMatch(/^\d\d:\d\d$/);
+		expect(await tandemMoneyRows(db, dz.id, DAY2, DAY2)).toHaveLength(1);
 		// A cancelled booking can be refunded in full; part refunds bring the balance back.
 		const q = await createPassenger(db, dz.id, { name: 'Gone', jumpDate: DAY, depositMinor: P.tandem_deposit }, { now: NOW });
 		const part = await recordTandemRefund(db, { passengerId: q.id, amountMinor: 100, method: 'eft', now: NOW });
@@ -335,6 +346,20 @@ describe('tandems & online booking', () => {
 		await recordTandemPayment(db, { passengerId: r.id, amountMinor: 500, provider: 'card', now: NOW });
 		await recordTandemRefund(db, { passengerId: r.id, amountMinor: 500, method: 'online', now: NOW });
 		expect((await listTandemRefunds(db, r.id))[0]).toMatchObject({ provider: 'manual', method: 'online', reason: null, byName: null });
+		const desk = (await tandemMoneyRows(db, dz.id, DAY, DAY)).filter((l) => l.names === 'Desk');
+		expect(desk.map((l) => [l.type, l.method, l.amountMinor])).toEqual([
+			['Payment', 'Card', 500],
+			['Refund', 'Online', -500]
+		]);
+		// One online checkout for a group: one line naming everyone it paid for.
+		const DAY3 = '2026-11-16';
+		const g1 = await createPassenger(db, dz.id, { name: 'Ann', jumpDate: DAY3 }, { now: NOW });
+		const g2 = await createPassenger(db, dz.id, { name: 'Ben', jumpDate: DAY3 }, { now: NOW });
+		const group = await createOnlineTandemPayment(db, { dropzoneId: dz.id, provider: 'yoco', deposit: false, allocations: [{ passengerId: g1.id, amountMinor: g1.totalMinor }, { passengerId: g2.id, amountMinor: g2.totalMinor }], returnTo: '/x', now: NOW + 2 * 86_400_000 });
+		await confirmOnlinePayment(db, { paymentId: group.id, provider: 'yoco', outcome: 'succeeded', providerTxId: 'tx-g', amountMinor: g1.totalMinor + g2.totalMinor, currency: g1.currency, now: NOW + 2 * 86_400_000 });
+		expect(await tandemMoneyRows(db, dz.id, DAY3, DAY3)).toMatchObject([
+			{ type: 'Payment', method: 'Yoco', amountMinor: g1.totalMinor + g2.totalMinor, names: 'Ann; Ben', confirmations: `${g1.confirmationNumber}; ${g2.confirmationNumber}`, jumpDate: DAY3 }
+		]);
 	});
 
 	test('tandemTakingsFrom nets refunds per method', () => {

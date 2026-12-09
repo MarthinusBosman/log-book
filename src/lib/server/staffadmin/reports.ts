@@ -1,8 +1,28 @@
 /** Report data + CSV builders for /app/reports (shared by the page, CSV export and print views). */
 import type { Database } from '#lib/server/db/index.ts';
 import { jumpReport } from '#lib/server/domain/reports.ts';
-import { revenueByItem, tandemSummary, walletFlows } from '#lib/server/domain/staff-admin.ts';
+import { revenueByItem, tandemSummary, walletFlows, type TandemMoneyRow } from '#lib/server/domain/staff-admin.ts';
 import { csvMoney, toCsv } from './csv.ts';
+
+/** CSV kind for the per-transaction tandem money export (its own query, not part of `reportData`). */
+export const TANDEM_MONEY_KIND = 'tandem-money';
+
+/** One line per tandem payment / refund (refunds negative), so the page's takings totals reconcile. */
+export function tandemMoneyCsv(rows: TandemMoneyRow[], currency: string): string {
+	return toCsv(rows, [
+		{ label: 'Date', value: (r) => r.day },
+		{ label: 'Time', value: (r) => r.time },
+		{ label: 'Type', value: (r) => r.type },
+		{ label: 'Method', value: (r) => r.method },
+		{ label: `Amount (${currency})`, value: (r) => csvMoney(r.amountMinor) },
+		{ label: 'Name', value: (r) => r.names },
+		{ label: 'Confirmation', value: (r) => r.confirmations },
+		{ label: 'Jump date', value: (r) => r.jumpDate },
+		{ label: 'Reference', value: (r) => r.reference },
+		{ label: 'Reason', value: (r) => r.reason },
+		{ label: 'Recorded by', value: (r) => r.recordedBy }
+	]);
+}
 
 export async function reportData(db: Database, dropzoneId: string, from: string, to: string) {
 	const [jumps, revenue, tandems, wallet] = await Promise.all([

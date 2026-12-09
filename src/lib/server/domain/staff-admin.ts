@@ -31,6 +31,7 @@ import {
 	PRICE_ITEMS,
 	ROLE_PRECEDENCE,
 	STAFF_ROLES,
+	paymentMethodLabel,
 	type DropzoneRole,
 	type DueStatus,
 	type LedgerType,
@@ -747,6 +748,104 @@ export async function tandemTakings(db: Database, dropzoneId: string, from: stri
 			return day >= from && day <= to;
 		})
 	);
+}
+
+export type TandemMoneyRow = {
+	/** DZ-local day + time the money moved (completed, else created). */
+	day: string;
+	time: string;
+	type: 'Payment' | 'Deposit' | 'Refund';
+	/** Method label, e.g. "Cash", "Paystack", "Online" (refund done in a provider dashboard). */
+	method: string;
+	/** Signed: refunds are negative. */
+	amountMinor: number;
+	/** Booking name(s); a group online payment lists every passenger it covered. */
+	names: string;
+	confirmations: string;
+	jumpDate: string | null;
+	reference: string | null;
+	reason: string | null;
+	recordedBy: string | null;
+};
+
+/**
+ * Every tandem payment and refund in the range, one row each, oldest first (same cash-basis
+ * day bucketing as `tandemTakings`). For the Reports "Tandem money" CSV, so the totals on the
+ * page can be reconciled line by line against the till and provider statements.
+ */
+export async function tandemMoneyRows(db: Database, dropzoneId: string, from: string, to: string): Promise<TandemMoneyRow[]> {
+	assertRange(from, to);
+	const dz = await dzBasics(db, dropzoneId);
+	const rows = await db
+		.select({
+			purpose: payments.purpose,
+			provider: payments.provider,
+			amountMinor: payments.amountMinor,
+			providerRef: payments.providerRef,
+			metadata: payments.metadata,
+			createdAt: payments.createdAt,
+			completedAt: payments.completedAt,
+			passengerId: payments.tandemPassengerId,
+			byName: users.name
+		})
+		.from(payments)
+		.leftJoin(users, eq(users.id, payments.createdBy))
+		.where(
+			and(
+				eq(payments.dropzoneId, dropzoneId),
+				eq(payments.status, 'succeeded'),
+				inArray(payments.purpose, ['tandem', 'tandem_deposit', 'tandem_refund']),
+				gte(payments.createdAt, new Date(Date.parse(`${addDays(from, -3)}T00:00:00Z`))),
+				lte(payments.createdAt, new Date(Date.parse(`${addDays(to, 2)}T00:00:00Z`)))
+			)
+		);
+	const inRange = rows
+		.map((r) => ({ ...r, at: r.completedAt ?? r.createdAt }))
+		.filter((r) => {
+			const day = localDate(r.at, dz.timezone);
+			return day >= from && day <= to;
+		})
+		.sort((a, b) => a.at.getTime() - b.at.getTime());
+	const meta = (r: (typeof inRange)[number]) => (r.metadata ?? {}) as { method?: string; reason?: string; allocations?: { passengerId?: string }[] };
+	const passengerIdsOf = (r: (typeof inRange)[number]) => {
+		const ids = (meta(r).allocations ?? []).map((a) => a.passengerId).filter((id): id is string => typeof id === 'string');
+		return ids.length ? ids : r.passengerId ? [r.passengerId] : [];
+	};
+	const ids = [...new Set(inRange.flatMap(passengerIdsOf))];
+	const people = new Map<string, { name: string; confirmationNumber: string; jumpDate: string | null }>();
+	for (let i = 0; i < ids.length; i += 90) {
+		const chunk = await db
+			.select({ id: tandemPassengers.id, name: tandemPassengers.name, confirmationNumber: tandemPassengers.confirmationNumber, jumpDate: tandemPassengers.jumpDate })
+			.from(tandemPassengers)
+			.where(inArray(tandemPassengers.id, ids.slice(i, i + 90)));
+		for (const p of chunk) people.set(p.id, p);
+	}
+	let clock: Intl.DateTimeFormat;
+	try {
+		clock = new Intl.DateTimeFormat('en-GB', { timeZone: dz.timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+	} catch {
+		clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+	}
+	return inRange.map((r) => {
+		const m = meta(r);
+		const who = passengerIdsOf(r)
+			.map((id) => people.get(id))
+			.filter((p) => p !== undefined);
+		const refund = r.purpose === 'tandem_refund';
+		return {
+			day: localDate(r.at, dz.timezone),
+			time: clock.format(r.at),
+			type: refund ? 'Refund' : r.purpose === 'tandem_deposit' ? 'Deposit' : 'Payment',
+			method: paymentMethodLabel(refund && m.method === 'online' && r.provider === 'manual' ? 'Online' : r.provider),
+			amountMinor: r.amountMinor,
+			names: who.map((p) => p.name).join('; '),
+			confirmations: who.map((p) => p.confirmationNumber).join('; '),
+			jumpDate: [...new Set(who.map((p) => p.jumpDate).filter(Boolean))].join('; ') || null,
+			reference: r.providerRef,
+			reason: refund ? (m.reason ?? null) : null,
+			recordedBy: r.byName
+		};
+	});
 }
 
 /** Loads (with slots) for a day — printable load sheet. Cancelled loads excluded. */

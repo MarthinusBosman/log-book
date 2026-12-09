@@ -148,7 +148,18 @@
 		</div>
 		{#if data.tandems.money.takingsMinor || data.tandems.money.refundsMinor}
 			{@const tm = data.tandems.money}
-			<p class="mt-4 text-xs font-medium tracking-wide text-muted uppercase">Money taken in this range</p>
+			<div class="mt-4 flex items-center justify-between gap-3">
+				<p class="text-xs font-medium tracking-wide text-muted uppercase">Money taken in this range</p>
+				<a
+					href={csv('tandem-money')}
+					data-sveltekit-reload
+					aria-label="Tandem payments and refunds CSV"
+					title="Every payment and refund, one per line"
+					class="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-muted hover:bg-surface-2 hover:text-fg print:hidden"
+				>
+					<Icon name="arrowRight" class="size-3.5 rotate-90" /> CSV
+				</a>
+			</div>
 			<dl class="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm" data-testid="tandem-takings">
 				<dt class="text-muted">Takings</dt>
 				<dd class="text-right tabular-nums">{money(tm.takingsMinor)}</dd>
