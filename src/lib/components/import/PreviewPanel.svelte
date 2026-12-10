@@ -19,7 +19,7 @@
 <Card padded={false} class="overflow-hidden" data-testid="import-preview">
 	<div class="flex flex-wrap items-start justify-between gap-4 border-b border-border px-5 py-4">
 		<div class="min-w-0">
-			<p class="text-xs font-medium tracking-wider text-subtle uppercase">Preview</p>
+			<p class="text-xs font-medium text-subtle">Preview</p>
 			<h2 class="mt-0.5 truncate text-lg font-semibold">{preview.label}</h2>
 			<p class="text-sm text-muted">Nothing has been imported yet. Check the numbers, then confirm.</p>
 		</div>

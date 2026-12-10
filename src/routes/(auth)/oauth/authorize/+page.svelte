@@ -16,7 +16,7 @@
 		<span class="h-px w-8 bg-border" aria-hidden="true"></span>
 		<Avatar name={data.user.name} />
 	</div>
-	<h1 class="mt-6 text-2xl font-semibold tracking-tight">Link your {brand.name} account</h1>
+	<h1 class="mt-6 text-2xl font-medium tracking-tight">Link your {brand.name} account</h1>
 	<p class="mt-2 text-muted">
 		<span class="font-medium text-fg">{data.client.name}</span>
 		<span class="text-subtle">({host})</span> runs its own {brand.name} instance and wants to connect to your account

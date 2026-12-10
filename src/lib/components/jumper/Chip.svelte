@@ -22,7 +22,7 @@
 		<input type="checkbox" {name} {value} bind:checked {onchange} class="peer sr-only" />
 	{/if}
 	<span
-		class="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 text-sm font-medium text-muted transition-all peer-checked:border-primary/50 peer-checked:bg-primary/10 peer-checked:text-fg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring hover:border-border-strong"
+		class="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 text-sm font-medium text-muted transition-[background-color,border-color,color,box-shadow] peer-checked:border-primary/50 peer-checked:bg-primary/10 peer-checked:text-fg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring hover:border-border-strong"
 	>
 		{@render children()}
 	</span>

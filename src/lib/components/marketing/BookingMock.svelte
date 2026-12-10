@@ -15,7 +15,7 @@
 </script>
 
 <div class="rounded-xl border border-border bg-bg/60 p-3.5 text-[12px]" aria-hidden="true">
-	<p class="font-semibold">Book a tandem</p>
+	<p class="font-medium">Book a tandem</p>
 	<div class="mt-2.5 grid grid-cols-4 gap-1.5">
 		{#each days as day (day.d + day.n)}
 			<div
@@ -26,7 +26,7 @@
 						: 'border-border'}"
 			>
 				<p class="text-[10px] {day.active ? 'opacity-90' : day.off ? '' : 'opacity-75'}">{day.d}</p>
-				<p class="font-semibold tabular-nums">{day.n}</p>
+				<p class="font-medium tabular-nums">{day.n}</p>
 			</div>
 		{/each}
 	</div>
@@ -46,7 +46,7 @@
 	</div>
 	<div class="mt-3 space-y-1.5 border-t border-border pt-3">
 		<div class="flex justify-between"><span class="text-muted">Tandem + handcam video</span><span class="font-mono tabular-nums">R4 150</span></div>
-		<div class="flex justify-between"><span class="text-muted">Deposit now (PayFast)</span><span class="font-mono font-semibold tabular-nums">R1 000</span></div>
+		<div class="flex justify-between"><span class="text-muted">Deposit now (PayFast)</span><span class="font-mono font-medium tabular-nums">R1 000</span></div>
 	</div>
 	<div class="mt-3 flex items-center gap-2 rounded-lg bg-emerald-500/10 px-2.5 py-2 text-emerald-700 dark:text-emerald-300">
 		<svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15l2 2 4-4" /></svg>

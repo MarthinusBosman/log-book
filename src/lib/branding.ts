@@ -29,7 +29,7 @@ export const MIN_CONTRAST = 4.5;
 /** Light / dark surfaces the colour must read on (bg, surface, surface-2, elevated from app.css). */
 export const SURFACES = {
 	light: ['#f6f8fc', '#ffffff', '#f0f3f9'],
-	dark: ['#060b17', '#0b1324', '#111b31', '#131e36']
+	dark: ['#0a0d14', '#10141c', '#161b25', '#1a1f2a']
 } as const;
 /**
  * Strongest tint the UI puts behind same-colour text (badges and notices are
@@ -185,11 +185,6 @@ export type BrandTheme = {
 	warnings: string[];
 };
 
-const rgba = (hex: string, a: number) => {
-	const { r, g, b } = hexToRgb(hex);
-	return `rgb(${r} ${g} ${b} / ${a})`;
-};
-
 function modeColors(base: string, mode: 'light' | 'dark'): ModeColors {
 	const surfaces = SURFACES[mode];
 	const originalRatio = minContrast(base, surfaces, TEXT_TINT);
@@ -252,8 +247,7 @@ export function modeVars(m: ModeColors, palette: Record<number, string>, mode: '
 		'--dz-primary-fg': m.primaryFg,
 		'--dz-ring': m.ring,
 		'--color-brand-600': m.hover,
-		'--color-brand-700': m.active,
-		'--shadow-glow': `0 0 0 1px ${rgba(m.primary, 0.25)}, 0 8px 30px -8px ${rgba(m.primary, 0.45)}`
+		'--color-brand-700': m.active
 	};
 	if (mode === 'light') {
 		for (const [k, v] of Object.entries(palette)) if (k !== '600' && k !== '700') vars[`--color-brand-${k}`] = v;

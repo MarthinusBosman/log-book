@@ -27,7 +27,7 @@
 <svelte:head><title>Linked accounts</title></svelte:head>
 
 <div class="mx-auto max-w-3xl">
-	<h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Linked accounts</h1>
+	<h1 class="text-2xl font-medium tracking-tight sm:text-3xl">Linked accounts</h1>
 	<p class="mt-1 text-muted">
 		{#if data.mode === 'global'}
 			Dropzones running their own {brand.name} server that you've allowed to add jumps to your logbook.
@@ -85,7 +85,6 @@
 		{/if}
 
 		<Card class="relative mt-6 overflow-hidden">
-			<div class="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-primary/10 blur-3xl" aria-hidden="true"></div>
 			<div class="relative flex flex-col gap-5 sm:flex-row sm:items-center">
 				<span
 					class="grid size-14 shrink-0 place-items-center rounded-2xl {data.link ? 'bg-success/15 text-success' : 'bg-primary/10 text-primary'}"

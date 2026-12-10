@@ -88,7 +88,7 @@
 			{@const open = openToday(dz, Date.now(), dz.loadsToday)}
 			<li class="group relative flex flex-col rounded-2xl border border-border bg-surface p-4 transition-colors hover:border-border-strong">
 				<div class="flex items-start gap-3">
-					<span class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-linear-to-br from-primary/25 to-primary/5 text-lg font-semibold text-primary">
+					<span class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface-2 text-lg font-medium text-muted">
 						{#if dz.photo}
 							<img src={dz.photo} alt="" width="48" height="48" class="size-full object-cover" loading="lazy" decoding="async" />
 						{:else}
@@ -96,7 +96,7 @@
 						{/if}
 					</span>
 					<div class="min-w-0 flex-1">
-						<a href="/app/dropzones/{dz.slug}" class="block truncate font-semibold tracking-tight after:absolute after:inset-0">{dz.name}</a>
+						<a href="/app/dropzones/{dz.slug}" class="block truncate font-medium tracking-tight after:absolute after:inset-0">{dz.name}</a>
 						<p class="truncate text-sm text-muted">{dz.address ?? 'Address not set'}</p>
 					</div>
 					<form method="POST" action="?/favourite" use:enhance={quiet} class="relative z-10">

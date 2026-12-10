@@ -62,7 +62,7 @@
 
 	<div class="rounded-2xl border border-border bg-surface" data-testid="next-load">
 		<header class="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-			<h2 class="font-semibold tracking-tight">Next load</h2>
+			<h2 class="font-medium tracking-tight">Next load</h2>
 			<div class="flex items-center gap-2">
 				<Button href="/app/display" size="sm" variant="ghost"><Icon name="display" class="size-4" /> <span class="sr-only sm:not-sr-only">Display</span></Button>
 				<Button href="/app/manifest" size="sm" variant="secondary">Open manifest</Button>
@@ -71,7 +71,7 @@
 		{#if next}
 			<div class="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:p-5">
 				<a href="/app/manifest/{next.id}" class="flex items-center gap-3 sm:w-64 sm:shrink-0 sm:flex-col sm:items-start">
-					<span class={cn('grid size-14 shrink-0 place-items-center rounded-2xl text-2xl font-bold tabular-nums', next.status === 'called' ? 'bg-warning/15 text-warning' : next.status === 'boarding' ? 'bg-danger/15 text-danger' : 'bg-primary/10 text-primary')}>
+					<span class={cn('grid size-14 shrink-0 place-items-center rounded-xl font-mono text-2xl font-medium tabular-nums', next.status === 'called' ? 'bg-warning/15 text-warning' : next.status === 'boarding' ? 'bg-danger/15 text-danger' : 'bg-primary/10 text-primary')}>
 						{next.loadNumber}
 					</span>
 					<span class="min-w-0">

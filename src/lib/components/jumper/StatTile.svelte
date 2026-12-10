@@ -4,7 +4,8 @@
 
 	/** Compact stat for phone grids (the shared Stat is roomier). */
 	type Props = { label: string; value: string | number; hint?: string; tone?: 'default' | 'warning' | 'danger' | 'success'; href?: string; icon?: Snippet; class?: string };
-	let { label, value, hint, tone = 'default', href, icon, class: className }: Props = $props();
+	// `icon` is accepted for older callers but not drawn: a stat tile is its label, figure and hint.
+	let { label, value, hint, tone = 'default', href, class: className }: Props = $props();
 	const tones = { default: 'text-fg', warning: 'text-warning', danger: 'text-danger', success: 'text-success' };
 </script>
 
@@ -17,10 +18,7 @@
 		className
 	)}
 >
-	<span class="flex items-center justify-between gap-2 text-xs font-medium text-muted">
-		{label}
-		{#if icon}<span class="text-subtle">{@render icon()}</span>{/if}
-	</span>
-	<span class={cn('mt-1.5 truncate text-xl font-semibold tracking-tight tabular-nums sm:text-2xl', tones[tone])}>{value}</span>
+	<span class="text-xs text-muted">{label}</span>
+	<span class={cn('mt-1.5 truncate text-xl font-medium tracking-tight tabular-nums sm:text-2xl', tones[tone])}>{value}</span>
 	{#if hint}<span class="mt-0.5 truncate text-xs text-muted">{hint}</span>{/if}
 </svelte:element>

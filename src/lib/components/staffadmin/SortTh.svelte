@@ -7,10 +7,10 @@
 	const active = $derived(sorter.key === key);
 </script>
 
-<th scope="col" aria-sort={sorter.aria(key)} class={cn('px-3 py-2.5 text-xs font-medium tracking-wide text-muted uppercase', align === 'right' ? 'text-right' : 'text-left', className)}>
+<th scope="col" aria-sort={sorter.aria(key)} class={cn('px-3 py-2.5 text-xs font-medium text-muted', align === 'right' ? 'text-right' : 'text-left', className)}>
 	<button
 		type="button"
-		class={cn('inline-flex items-center gap-1 uppercase transition-colors hover:text-fg', active && 'text-fg', align === 'right' && 'flex-row-reverse')}
+		class={cn('inline-flex items-center gap-1 transition-colors hover:text-fg', active && 'text-fg', align === 'right' && 'flex-row-reverse')}
 		onclick={() => sorter.toggle(key)}
 	>
 		{label}

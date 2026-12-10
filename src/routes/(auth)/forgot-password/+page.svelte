@@ -9,7 +9,7 @@
 
 <svelte:head><title>Reset password</title></svelte:head>
 
-<h1 class="text-3xl font-semibold tracking-tight">Reset your password</h1>
+<h1 class="text-3xl font-medium tracking-tight">Reset your password</h1>
 <p class="mt-2 text-muted">We'll email you a link to choose a new one.</p>
 
 {#if form && 'sent' in form}

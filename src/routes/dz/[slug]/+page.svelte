@@ -49,8 +49,8 @@
 		<div class="absolute -bottom-24 -left-24 -z-10 size-[22rem] rounded-full bg-cyan-400/10 blur-[100px]"></div>
 	{/if}
 	<div class="mx-auto max-w-5xl px-4 pt-16 pb-14 text-white sm:px-6 sm:pt-24 sm:pb-20">
-		<p class="text-xs font-semibold tracking-[0.2em] text-brand-300 uppercase">Tandem skydiving{countryLabel ? ` · ${countryLabel}` : ''}</p>
-		<h1 class="mt-3 max-w-2xl text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">{dz.name}</h1>
+		<p class="text-xs font-medium text-brand-300">Tandem skydiving{countryLabel ? ` · ${countryLabel}` : ''}</p>
+		<h1 class="mt-3 max-w-2xl text-4xl leading-[1.05] font-medium tracking-tight text-balance sm:text-6xl">{dz.name}</h1>
 		{#if dz.description}<p class="mt-5 max-w-xl text-base text-pretty text-white/75 sm:text-lg">{dz.description}</p>{/if}
 		<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
 			{#if bookable}<Button href={bookHref} size="lg" data-testid="book-cta">Book a tandem <Icon name="arrowRight" class="size-4" /></Button>{/if}
@@ -83,7 +83,7 @@
 			<NoBookingTimes {dz} class="mt-3" />
 		{/if}
 		{#if data.offer.extras.length}
-			<h3 class="mt-6 text-xs font-semibold tracking-wider text-subtle uppercase">Add-ons</h3>
+			<h3 class="mt-6 text-xs font-medium text-subtle">Add-ons</h3>
 			<ul class="mt-2 flex flex-wrap gap-2">
 				{#each data.offer.extras as e (e.code)}
 					<li class="rounded-full border border-border bg-surface-2/50 px-3 py-1 text-sm">

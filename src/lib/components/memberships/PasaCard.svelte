@@ -105,7 +105,7 @@
 			<JIcon name={linked && !expired ? 'badgeCheck' : expired || check?.status === 'needs_review' ? 'alert' : 'link'} class="size-5" />
 		</span>
 		<div class="min-w-0 flex-1">
-			<h3 class="font-semibold tracking-tight">
+			<h3 class="font-medium tracking-tight">
 				{#if preview}PASA member information{:else if linked && !expired}Connected to PASA{:else if expired}PASA membership expired{:else if check?.status === 'needs_review'}Waiting for staff confirmation{:else}Verify with PASA{/if}
 			</h3>
 			<p class="text-sm text-muted">

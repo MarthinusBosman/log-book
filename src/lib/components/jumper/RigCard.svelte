@@ -16,7 +16,7 @@
 		<div class="min-w-0 flex-1">
 			<div class="flex items-start justify-between gap-2">
 				<div class="min-w-0">
-					<svelte:element this={`h${level}`} class="truncate font-semibold tracking-tight">{rig.title}</svelte:element>
+					<svelte:element this={`h${level}`} class="truncate font-medium tracking-tight">{rig.title}</svelte:element>
 					<p class="truncate text-sm text-muted">{[rig.container !== rig.title ? rig.container : null, rig.mainCanopy && `${rig.mainCanopy}${rig.mainSizeSqft ? ` ${rig.mainSizeSqft}` : ''}`].filter(Boolean).join(' · ') || 'No canopy details'}</p>
 				</div>
 				{#if rig.wingLoading}<span class="shrink-0 rounded-lg bg-surface-2 px-2 py-1 text-xs font-medium tabular-nums" title="Wing loading {rig.wingLoading.toFixed(2)} lb/ft²{wlBand ? ` · ${wlBand.label}` : ''}" data-testid="rig-wing-loading"><span aria-hidden="true">WL</span><span class="sr-only">Wing loading</span> {rig.wingLoading.toFixed(2)}</span>{/if}

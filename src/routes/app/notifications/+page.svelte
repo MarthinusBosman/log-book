@@ -61,7 +61,7 @@
 	<div class="space-y-6" data-testid="notification-list">
 		{#each groups as group (group.day)}
 			<section aria-labelledby="day-{group.day}" data-testid="notification-day">
-				<h2 id="day-{group.day}" class="mb-2 px-1 text-xs font-semibold tracking-wide text-muted uppercase">{group.label}</h2>
+				<h2 id="day-{group.day}" class="mb-2 px-1 text-xs font-medium text-muted">{group.label}</h2>
 				<ul class="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
 					{#each group.items as n (n.id)}
 						<li class={cn('group relative flex items-start gap-3 px-4 py-4 sm:px-5', !n.read && 'bg-primary/[0.04]')}>

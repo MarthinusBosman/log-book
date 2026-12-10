@@ -21,7 +21,7 @@
 	<div class="w-full max-w-sm rounded-3xl border border-border bg-surface p-6 text-center shadow-sm sm:p-8">
 		<span class="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon name="shield" class="size-6" /></span>
 		<p class="mt-4 text-sm text-muted">{data.dzName}</p>
-		<p class="mt-1 text-3xl font-semibold tracking-tight tabular-nums" data-testid="pay-amount">{formatMoney(data.amountMinor, data.currency)}</p>
+		<p class="mt-1 text-3xl font-medium tracking-tight tabular-nums" data-testid="pay-amount">{formatMoney(data.amountMinor, data.currency)}</p>
 		<h1 class="mt-3 text-sm font-normal text-muted">Taking you to {label}’s secure payment page…</h1>
 		<form bind:this={form} method="POST" action={data.action} class="mt-6">
 			{#each data.fields as [name, value] (name)}<input type="hidden" {name} {value} />{/each}

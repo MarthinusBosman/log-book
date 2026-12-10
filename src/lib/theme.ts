@@ -9,7 +9,7 @@ export function parseTheme(value: string | undefined | null): Theme {
 }
 
 export const THEME_COLORS: Record<Theme, string> = {
-	dark: '#060b17',
+	dark: '#0a0d14',
 	light: '#f6f8fc'
 };
 

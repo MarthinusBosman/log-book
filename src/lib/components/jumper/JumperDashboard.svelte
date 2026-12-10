@@ -46,17 +46,16 @@
 		<!-- Next load hero -->
 		<div
 			class={cn(
-				'relative overflow-hidden rounded-3xl border border-primary/25 bg-linear-to-br from-primary/20 via-surface to-surface p-5 sm:p-6 lg:col-span-3',
+				'relative overflow-hidden rounded-2xl border border-border bg-surface p-5 sm:p-6 lg:col-span-3',
 				!next && 'lg:flex lg:flex-col lg:justify-center'
 			)}
 			data-testid="next-load"
 		>
-			<div class="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-primary/20 blur-3xl"></div>
 			{#if next}
 				<div class="relative flex items-start justify-between gap-3">
 					<div>
-						<p class="text-xs font-medium tracking-wider text-primary uppercase">Your next load</p>
-						<h2 class="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">Load {next.load.loadNumber}</h2>
+						<p class="text-sm text-muted">Your next load</p>
+						<h2 class="mt-1 text-3xl font-medium tracking-tight sm:text-4xl">Load {next.load.loadNumber}</h2>
 						<p class="mt-1 text-sm text-muted">
 							{next.dropzone.name}{next.load.aircraftName ? ` · ${next.load.aircraftName}` : ''}{next.load.day !== data.today
 								? ` · ${fmtDate(next.load.day, { year: false })}`
@@ -71,19 +70,19 @@
 					<div>
 						{#if next.load.status === 'boarding'}
 							<p class="text-sm text-muted">Gear up and go</p>
-							<p class="text-4xl font-semibold tracking-tight text-danger sm:text-5xl">Boarding</p>
+							<p class="text-4xl font-medium tracking-tight text-danger sm:text-5xl">Boarding</p>
 						{:else if callLeft}
 							<p class="text-sm text-muted">{jumperLoadStatusLabel(next.load.status, next.load.callDueAt, now)} · time to gear up</p>
-							<p class="font-mono text-5xl font-semibold tracking-tight text-warning tabular-nums sm:text-6xl" data-testid="countdown">{callLeft}</p>
+							<p class="font-mono text-5xl font-medium tracking-tight text-warning tabular-nums sm:text-6xl" data-testid="countdown">{callLeft}</p>
 						{:else if next.load.status === 'called'}
 							<p class="text-sm text-muted">Call time is up</p>
-							<p class="text-4xl font-semibold tracking-tight text-warning sm:text-5xl" data-testid="call-over">Gear up</p>
+							<p class="text-4xl font-medium tracking-tight text-warning sm:text-5xl" data-testid="call-over">Gear up</p>
 						{:else if schedLeft}
 							<p class="text-sm text-muted">Scheduled {fmtTime(next.load.scheduledAt, page.data.timezone ?? undefined)}</p>
-							<p class="font-mono text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl" data-testid="countdown">{schedLeft}</p>
+							<p class="font-mono text-5xl font-medium tracking-tight tabular-nums sm:text-6xl" data-testid="countdown">{schedLeft}</p>
 						{:else}
 							<p class="text-sm text-muted">Waiting for the call</p>
-							<p class="text-3xl font-semibold tracking-tight">Stand by</p>
+							<p class="text-3xl font-medium tracking-tight">Stand by</p>
 						{/if}
 					</div>
 					<div class="text-right text-sm">
@@ -100,9 +99,9 @@
 				</div>
 			{:else}
 				<div class="relative">
-					<p class="text-xs font-medium tracking-wider text-primary uppercase">Next load</p>
-					<h2 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-						{data.checkin ? 'You’re not on a load yet' : 'Ready to jump?'}
+					<p class="text-sm text-muted">Next load</p>
+					<h2 class="mt-1 text-2xl font-medium tracking-tight sm:text-3xl">
+						{data.checkin ? 'You’re not on a load yet' : 'Check in to get on a load'}
 					</h2>
 					<p class="mt-1.5 max-w-md text-sm text-muted">
 						{#if data.checkin}
@@ -220,9 +219,9 @@
 				<a
 					href={a.href}
 					data-testid={a.testid}
-					class="group flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 transition-[border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-border-strong active:scale-[0.98]"
+					class="group flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 transition-[border-color,background-color,transform] duration-150 hover:border-border-strong hover:bg-surface-2/40 active:scale-[0.98]"
 				>
-					<span class="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-fg">
+					<span class="grid size-10 place-items-center rounded-lg bg-surface-2 text-muted transition-colors group-hover:text-fg">
 						{#if a.icon}<Icon name={a.icon} class="size-5" />{:else if a.jicon}<JIcon name={a.jicon} class="size-5" />{/if}
 					</span>
 					<span>

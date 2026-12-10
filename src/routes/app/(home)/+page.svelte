@@ -31,7 +31,7 @@
 <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
 	<div>
 		<p class="text-sm text-muted">{greeting},</p>
-		<h1 class="text-2xl font-semibold tracking-tight sm:text-3xl" data-testid="dashboard-heading">
+		<h1 class="text-2xl font-medium tracking-tight sm:text-3xl" data-testid="dashboard-heading">
 			{firstName} <span class="text-subtle">· Dashboard</span>
 		</h1>
 	</div>
@@ -82,7 +82,7 @@
 {#if data.topUpsToCollect.length}
 	<section class="mt-6 rounded-2xl border border-border bg-surface" data-testid="topups-to-collect" aria-labelledby="topups-title">
 		<header class="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-			<h2 id="topups-title" class="flex items-center gap-2 font-semibold tracking-tight">
+			<h2 id="topups-title" class="flex items-center gap-2 font-medium tracking-tight">
 				<Icon name="wallet" class="size-4 text-muted" /> Top-ups to collect
 			</h2>
 			<Badge tone="warning">{data.topUpsToCollect.length}</Badge>
@@ -104,7 +104,7 @@
 	{@const g = data.gear}
 	<section class="mt-6 rounded-2xl border border-border bg-surface" data-testid="gear-attention" aria-labelledby="gear-attention-title">
 		<header class="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-			<h2 id="gear-attention-title" class="flex items-center gap-2 font-semibold tracking-tight">
+			<h2 id="gear-attention-title" class="flex items-center gap-2 font-medium tracking-tight">
 				<Icon name="parachute" class="size-4 text-muted" /> Gear due
 			</h2>
 			<Button href="/app/gear" size="sm" variant="secondary">Open gear</Button>
@@ -136,6 +136,6 @@
 {/if}
 
 <div class="mt-6 lg:mt-8">
-	{#if data.isStaff}<h2 class="mb-4 text-lg font-semibold tracking-tight">My jumping</h2>{/if}
+	{#if data.isStaff}<h2 class="mb-4 text-lg font-medium tracking-tight">My jumping</h2>{/if}
 	<JumperDashboard data={data.jumper} />
 </div>

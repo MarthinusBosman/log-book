@@ -26,7 +26,7 @@
 					<th
 						scope="col"
 						class={cn(
-							'px-4 py-3 text-xs font-medium tracking-wide text-muted uppercase',
+							'px-4 py-3 text-xs font-medium text-muted',
 							align[col.align ?? 'left'],
 							col.class
 						)}>{col.label}</th

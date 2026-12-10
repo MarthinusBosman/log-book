@@ -139,17 +139,17 @@
 		<div class="mt-4 grid grid-cols-2 gap-2 text-center">
 			<div class="rounded-xl bg-surface-2/60 py-2.5">
 				<p class="text-xl font-semibold tabular-nums">{formatMoneyShort(data.tandems.totalMinor, data.currency)}</p>
-				<p class="text-[11px] text-muted uppercase">Booked value</p>
+				<p class="text-xs text-muted">Booked value</p>
 			</div>
 			<div class="rounded-xl bg-surface-2/60 py-2.5">
 				<p class="text-xl font-semibold tabular-nums {data.tandems.outstandingMinor ? 'text-warning' : ''}">{formatMoneyShort(data.tandems.outstandingMinor, data.currency)}</p>
-				<p class="text-[11px] text-muted uppercase">Outstanding</p>
+				<p class="text-xs text-muted">Outstanding</p>
 			</div>
 		</div>
 		{#if data.tandems.money.takingsMinor || data.tandems.money.refundsMinor}
 			{@const tm = data.tandems.money}
 			<div class="mt-4 flex items-center justify-between gap-3">
-				<p class="text-xs font-medium tracking-wide text-muted uppercase">Money taken in this range</p>
+				<p class="text-xs font-medium text-muted">Money taken in this range</p>
 				<a
 					href={csv('tandem-money')}
 					data-sveltekit-reload
@@ -186,7 +186,7 @@
 			empty="No tandem bookings in this range."
 		/>
 		{#if Object.keys(data.tandems.extras).length}
-			<p class="mt-4 text-xs font-medium tracking-wide text-muted uppercase">Extras</p>
+			<p class="mt-4 text-xs font-medium text-muted">Extras</p>
 			<div class="mt-2 flex flex-wrap gap-1.5 text-xs">
 				{#each Object.entries(data.tandems.extras) as [e, n] (e)}
 					<span class="rounded-full border border-border px-2.5 py-0.5">{SLOT_EXTRA_LABELS[e as SlotExtra] ?? e} <b class="tabular-nums">{n}</b></span>
@@ -210,7 +210,7 @@
 					]}
 				/>
 				<div>
-					<p class="text-xs font-medium tracking-wide text-muted uppercase">Top-ups by method</p>
+					<p class="text-xs font-medium text-muted">Top-ups by method</p>
 					<BarList
 						class="mt-3"
 						label="Top-ups by method"

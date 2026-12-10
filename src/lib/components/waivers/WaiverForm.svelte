@@ -46,13 +46,13 @@
 
 <div class={cn('relative rounded-2xl border border-border bg-surface', className)}>
 	{#if preview}
-		<div class="absolute top-3 right-3 rounded-md border border-warning/30 bg-warning/10 px-2 py-0.5 text-[11px] font-semibold tracking-wider text-warning uppercase">
+		<div class="absolute top-3 right-3 rounded-md border border-warning/30 bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
 			Preview only
 		</div>
 	{/if}
 	<header class="border-b border-border px-5 py-4 sm:px-6">
-		<p class="text-xs font-medium tracking-wider text-primary uppercase">{dropzoneName}</p>
-		<h2 class="mt-1 text-lg font-semibold tracking-tight">{title}</h2>
+		<p class="text-xs font-medium text-primary">{dropzoneName}</p>
+		<h2 class="mt-1 text-lg font-medium tracking-tight">{title}</h2>
 		<p class="mt-1 text-sm text-muted">Please read every section carefully before signing.</p>
 	</header>
 

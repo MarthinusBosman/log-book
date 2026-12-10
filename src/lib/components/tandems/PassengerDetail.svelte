@@ -106,13 +106,13 @@
 				{#if p.onlineBooking}<Badge tone="neutral">Online</Badge>{/if}
 				{#if minor}<Badge tone="warning">Under 18</Badge>{/if}
 			</div>
-			<svelte:element this={hName} class="mt-2 truncate text-xl font-semibold tracking-tight">{p.name}</svelte:element>
+			<svelte:element this={hName} class="mt-2 truncate text-xl font-medium tracking-tight">{p.name}</svelte:element>
 			<p class="mt-0.5 text-sm text-muted">
 				{p.jumpDate ? fmtDay(p.jumpDate, { weekday: 'long', day: 'numeric', month: 'long' }) : 'No date'}{p.bookingTime ? ` · ${p.bookingTime}` : ''}
 			</p>
 		</div>
 		<div class="text-right">
-			<p class="text-[11px] font-medium tracking-wider text-subtle uppercase">Confirmation</p>
+			<p class="text-xs font-medium text-subtle">Confirmation</p>
 			<p class="font-mono text-sm font-semibold tracking-wider text-primary" data-testid="confirmation-number">{p.confirmationNumber}</p>
 		</div>
 	</div>
@@ -369,13 +369,13 @@
 		{#snippet item(label: string, value: string | number | null | undefined)}
 			{#if value !== null && value !== undefined && value !== ''}
 				<div>
-					<dt class="text-[11px] font-medium tracking-wider text-subtle uppercase">{label}</dt>
+					<dt class="text-xs font-medium text-subtle">{label}</dt>
 					<dd class="mt-0.5 break-words">{value}</dd>
 				</div>
 			{/if}
 		{/snippet}
 		<div class="grid content-start gap-2 rounded-2xl border border-border p-4">
-			<svelte:element this={hSub} class="text-xs font-semibold tracking-wider text-muted uppercase">Passenger</svelte:element>
+			<svelte:element this={hSub} class="text-xs font-medium text-muted">Passenger</svelte:element>
 			<dl class="grid gap-2">
 			{@render item('Email', p.email)}
 			{@render item('Phone', p.phone)}
@@ -389,14 +389,14 @@
 			</dl>
 		</div>
 		<div class="grid content-start gap-2 rounded-2xl border border-border p-4">
-			<svelte:element this={hSub} class="text-xs font-semibold tracking-wider text-muted uppercase">Emergency contact</svelte:element>
+			<svelte:element this={hSub} class="text-xs font-medium text-muted">Emergency contact</svelte:element>
 			<dl class="grid gap-2">
 			{@render item('Name', p.emergencyName ?? '—')}
 			{@render item('Phone', p.emergencyPhone)}
 			{@render item('Email', p.emergencyEmail)}
 			</dl>
 			{#if minor || p.guardianName}
-				<svelte:element this={hSub} class="mt-2 text-xs font-semibold tracking-wider text-warning uppercase">Guardian</svelte:element>
+				<svelte:element this={hSub} class="mt-2 text-xs font-medium text-warning">Guardian</svelte:element>
 				<dl class="grid gap-2">
 				{@render item('Name', p.guardianName ?? 'Missing')}
 				{@render item('Email', p.guardianEmail)}

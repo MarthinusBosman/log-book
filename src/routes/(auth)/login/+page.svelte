@@ -12,7 +12,7 @@
 
 <svelte:head><title>Log in</title></svelte:head>
 
-<h1 class="text-3xl font-semibold tracking-tight">Welcome back</h1>
+<h1 class="text-3xl font-medium tracking-tight">Welcome back</h1>
 <p class="mt-2 text-muted">Log in to manifest, check in, or update your logbook.</p>
 
 {#if reset}

@@ -9,7 +9,7 @@
 
 <svelte:head><title>Confirm your new email</title></svelte:head>
 
-<h1 class="text-3xl font-semibold tracking-tight">{form?.done ? 'Email changed' : 'Confirm your new email'}</h1>
+<h1 class="text-3xl font-medium tracking-tight">{form?.done ? 'Email changed' : 'Confirm your new email'}</h1>
 
 {#if form?.done}
 	<p class="mt-6 rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm" role="status" data-testid="email-confirmed">

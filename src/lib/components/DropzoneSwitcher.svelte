@@ -38,7 +38,7 @@
 		class="flex w-full cursor-pointer list-none items-center gap-3 rounded-xl border border-border bg-surface-2/50 p-2 text-left transition-colors hover:border-border-strong hover:bg-surface-2 [&::-webkit-details-marker]:hidden"
 	>
 		<span
-			class="grid size-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-brand-500/30 to-brand-700/30 text-xs font-bold text-primary dark:text-brand-300 ring-1 ring-brand-500/30 ring-inset"
+			class="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-2 text-xs font-medium text-muted ring-1 ring-border ring-inset"
 			aria-hidden="true"
 		>
 			{current ? initials(current.dropzone.name) : '—'}
@@ -59,7 +59,7 @@
 		class="absolute inset-x-0 top-full z-50 mt-2 origin-top animate-slide-up rounded-xl border border-border bg-elevated p-1.5 shadow-2xl shadow-black/40"
 	>
 		{#if memberships.length}
-			<p class="px-2.5 pt-1.5 pb-1 text-[11px] font-medium tracking-wider text-subtle uppercase" aria-hidden="true">
+			<p class="px-2.5 pt-1.5 pb-1 text-xs font-medium text-subtle" aria-hidden="true">
 				Your dropzones
 			</p>
 			<ul class="space-y-0.5" aria-label="Your dropzones">

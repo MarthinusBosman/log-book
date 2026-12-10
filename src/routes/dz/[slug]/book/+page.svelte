@@ -205,7 +205,7 @@
 
 {#if !bookable}
 	<div class="mx-auto max-w-2xl px-4 pt-10 pb-16 sm:px-6">
-		<h1 data-testid="step-heading" class="text-2xl font-semibold tracking-tight sm:text-3xl">Book a tandem at {data.dz.name}</h1>
+		<h1 data-testid="step-heading" class="text-2xl font-medium tracking-tight sm:text-3xl">Book a tandem at {data.dz.name}</h1>
 		<div class="mt-6 rounded-2xl border border-border bg-surface p-5">
 			<NoBookingTimes dz={data.dz} />
 		</div>
@@ -215,7 +215,7 @@
 <div bind:this={top} class="mx-auto max-w-5xl px-4 pt-6 pb-28 sm:px-6 lg:pb-12">
 	<div class="max-w-2xl">
 		<BookingSteps current={STEPS[step]} waiver={data.waiver} />
-		<h1 bind:this={heading} tabindex="-1" data-testid="step-heading" class="mt-6 text-2xl font-semibold tracking-tight outline-none sm:text-3xl">
+		<h1 bind:this={heading} tabindex="-1" data-testid="step-heading" class="mt-6 text-2xl font-medium tracking-tight outline-none sm:text-3xl">
 			{step === 0 ? 'When would you like to jump?' : step === 1 ? 'Who’s jumping?' : 'Make it yours'}
 		</h1>
 		<p class="mt-1 text-sm text-muted">
@@ -279,7 +279,7 @@
 										onkeydown={(e) => timeKey(e, i)}
 										data-time={t.time}
 										class={cn(
-											'flex flex-col items-center rounded-xl border px-2 py-2.5 transition-all',
+											'flex flex-col items-center rounded-xl border px-2 py-2.5 transition-[background-color,border-color,color,box-shadow]',
 											time === t.time
 												? 'border-primary bg-primary text-primary-fg shadow-glow'
 												: t.remaining
@@ -501,7 +501,7 @@
 		<!-- summary -->
 		<aside class="hidden lg:block">
 			<div class="sticky top-20 rounded-2xl border border-border bg-surface p-5">
-				<p class="text-xs font-semibold tracking-wider text-subtle uppercase">Your booking</p>
+				<p class="text-xs font-medium text-subtle">Your booking</p>
 				<p class="mt-2 font-semibold">{data.dz.name}</p>
 				<p class="text-sm text-muted">
 					{date ? fmtDay(date, { weekday: 'short', day: 'numeric', month: 'long' }) : 'Choose a date'}{time ? ` · ${time}` : ''}

@@ -18,10 +18,9 @@
 </script>
 
 <section class="relative isolate border-b border-border">
-	<div class="bg-chart absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden="true"></div>
 	<div class="mx-auto max-w-3xl px-5 pt-16 pb-12 sm:px-8 sm:pt-20">
-		<p class="font-mono text-xs font-medium tracking-[0.16em] text-primary uppercase">{eyebrow}</p>
-		<h1 class="mt-4 text-4xl font-[580] tracking-[-0.03em] text-balance sm:text-5xl">{title}</h1>
+		<p class="font-mono text-[13px] text-muted">{eyebrow}</p>
+		<h1 class="mt-4 text-4xl font-medium tracking-[-0.03em] text-balance sm:text-5xl">{title}</h1>
 		<p class="mt-6 text-lg leading-relaxed text-muted">{intro}</p>
 		<p class="mt-4 text-sm text-subtle">
 			Effective <time datetime={LEGAL.effective}>{LEGAL.effectiveLabel}</time> · Covers the hosted service at {brand.domain}

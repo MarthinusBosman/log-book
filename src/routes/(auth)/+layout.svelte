@@ -38,8 +38,8 @@
 		<div class="absolute -bottom-48 -left-20 size-[30rem] rounded-full bg-cyan-400/10 blur-[110px]"></div>
 		<div class="relative flex h-full flex-col justify-end p-12 text-white">
 			<div class="max-w-md">
-				<p class="text-sm font-medium tracking-widest text-brand-300 uppercase">Load 7 · 13 500 ft</p>
-				<p class="mt-4 text-3xl leading-tight font-semibold tracking-tight">
+				<p class="text-sm font-medium text-brand-300">Load 7 · 13 500 ft</p>
+				<p class="mt-4 text-3xl leading-tight font-medium tracking-tight">
 					“Manifest used to be a whiteboard and a prayer. Now the whole dropzone runs from a phone.”
 				</p>
 				<div class="mt-8 grid grid-cols-3 gap-3 text-sm">

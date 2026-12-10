@@ -104,7 +104,7 @@
 	<header class="flex items-start gap-3 px-4 pt-4">
 		<div
 			class={cn(
-				'grid size-11 shrink-0 place-items-center rounded-xl text-lg font-bold tabular-nums',
+				'grid size-11 shrink-0 place-items-center rounded-xl font-mono text-lg font-medium tabular-nums',
 				load.status === 'called' ? 'bg-warning/15 text-warning' : load.status === 'boarding' ? 'bg-danger/15 text-danger' : done ? 'bg-surface-2 text-subtle' : 'bg-primary/10 text-primary'
 			)}
 		>
@@ -113,9 +113,9 @@
 		<div class="min-w-0 flex-1">
 			<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 				{#if detail}
-					<h1 class="font-semibold tracking-tight">Load {load.loadNumber}</h1>
+					<h1 class="font-medium tracking-tight">Load {load.loadNumber}</h1>
 				{:else}
-					<a href="/app/manifest/{load.id}" class="font-semibold tracking-tight hover:text-primary">Load {load.loadNumber}</a>
+					<a href="/app/manifest/{load.id}" class="font-medium tracking-tight hover:text-primary">Load {load.loadNumber}</a>
 				{/if}
 				<StatusPill status={load.status} callDueAt={load.callDueAt} />
 				<!-- Only while jumpers can still self-manifest: a boarding load is locked for them even when it's open. -->

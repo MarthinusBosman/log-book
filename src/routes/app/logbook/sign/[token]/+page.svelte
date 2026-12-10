@@ -31,8 +31,8 @@
 		<Card>
 			<div class="flex items-start justify-between gap-3">
 				<div>
-					<p class="text-xs font-medium tracking-wider text-muted uppercase">{data.ownerName}</p>
-					<h2 class="mt-1 text-2xl font-semibold tracking-tight">Jump #{j.jumpNumber}</h2>
+					<p class="text-xs font-medium text-muted">{data.ownerName}</p>
+					<h2 class="mt-1 text-2xl font-medium tracking-tight">Jump #{j.jumpNumber}</h2>
 					<p class="text-sm text-muted">{fmtDate(j.jumpDate)}{j.place ? ` · ${j.place}` : ''}</p>
 				</div>
 				{#if j.verified}<Badge tone="success"><JIcon name="badgeCheck" class="size-3.5" /> Verified</Badge>{/if}

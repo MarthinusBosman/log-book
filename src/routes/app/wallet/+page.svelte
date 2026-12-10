@@ -19,14 +19,13 @@
 {:else}
 	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="wallet-list">
 		{#each data.accounts as a (a.dropzone.id)}
-			<a href="/app/wallet/{a.dropzone.slug}" class="group relative overflow-hidden rounded-3xl border border-border bg-linear-to-br from-primary/15 via-surface to-surface p-5 transition-colors hover:border-primary/40">
-				<div class="pointer-events-none absolute -right-10 -bottom-16 size-40 rounded-full bg-primary/15 blur-2xl"></div>
+			<a href="/app/wallet/{a.dropzone.slug}" class="group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-border-strong">
 				<div class="relative flex items-center justify-between">
 					<span class="truncate text-sm font-medium">{a.dropzone.name}</span>
 					<JIcon name="chevronRight" class="size-4 text-muted transition-transform group-hover:translate-x-0.5" />
 				</div>
 				<p class="relative mt-6 text-xs text-muted">Available</p>
-				<p class="relative text-3xl font-semibold tracking-tight tabular-nums {a.availableMinor < 0 ? 'text-danger' : ''}">{formatMoney(a.availableMinor, a.currency)}</p>
+				<p class="relative text-3xl font-medium tracking-tight tabular-nums {a.availableMinor < 0 ? 'text-danger' : ''}">{formatMoney(a.availableMinor, a.currency)}</p>
 				<p class="relative mt-1 text-sm text-muted tabular-nums">{a.pendingMinor ? `${formatMoney(a.pendingMinor, a.currency)} reserved for jumps` : 'Nothing reserved'}</p>
 			</a>
 		{/each}

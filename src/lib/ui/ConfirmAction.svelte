@@ -30,7 +30,7 @@
 	const triggerTones: Record<Tone, string> = {
 		danger: 'text-danger hover:bg-surface-2 group-open:bg-surface-2',
 		neutral: 'text-muted hover:bg-surface-2 hover:text-fg group-open:bg-surface-2 group-open:text-fg',
-		primary: 'bg-primary text-primary-fg shadow-sm shadow-brand-500/20 hover:bg-brand-600 group-open:bg-brand-700'
+		primary: 'bg-primary text-primary-fg hover:bg-brand-600 group-open:bg-brand-700'
 	};
 	const panelTones: Record<Tone, string> = {
 		danger: 'border-danger/30 bg-danger/5',

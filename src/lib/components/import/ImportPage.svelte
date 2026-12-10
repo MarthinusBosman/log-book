@@ -42,7 +42,7 @@
 <div class="mx-auto max-w-5xl">
 	<header class="flex flex-wrap items-end justify-between gap-4">
 		<div>
-			<h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+			<h1 class="text-2xl font-medium tracking-tight sm:text-3xl">{title}</h1>
 			<p class="mt-1 max-w-2xl text-muted">{subtitle}</p>
 		</div>
 		{@render aside?.()}

@@ -59,7 +59,7 @@
 					<div class="flex items-center gap-4">
 						<span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon name="checkin" class="size-7" /></span>
 						<div>
-							<h2 class="text-lg font-semibold tracking-tight">Check in for today</h2>
+							<h2 class="text-lg font-medium tracking-tight">Check in for today</h2>
 							<p class="text-sm text-muted">Manifest sees you’re on site and you can join loads.</p>
 						</div>
 					</div>
@@ -112,8 +112,8 @@
 			<div class="rounded-2xl border border-success/30 bg-success/5 p-5" data-testid="checked-in">
 				<div class="flex items-start justify-between gap-3">
 					<div class="min-w-0">
-						<p class="text-xs font-medium tracking-wider text-success uppercase">Checked in</p>
-						<h2 class="mt-1 truncate text-xl font-semibold tracking-tight">{c.dropzone.name}</h2>
+						<p class="text-xs font-medium text-success">Checked in</p>
+						<h2 class="mt-1 truncate text-xl font-medium tracking-tight">{c.dropzone.name}</h2>
 						<p class="text-sm text-muted">since {fmtTime(c.checkedInAt, data.timezone ?? undefined)}</p>
 					</div>
 					{#if c.verified}<Badge tone="success"><JIcon name="badgeCheck" class="size-3.5" /> Verified</Badge>{/if}
@@ -207,7 +207,7 @@
 			{/if}
 
 			<div class="flex items-end justify-between">
-				<h2 class="text-lg font-semibold tracking-tight">Today’s loads</h2>
+				<h2 class="text-lg font-medium tracking-tight">Today’s loads</h2>
 				{#if data.loads.length}
 					{@const joinable = joinableCount(data.loads, SELF_SERVICE_LOAD_STATUSES)}
 					<p class="text-sm text-muted" data-testid="loads-summary">{joinable ? `${joinable} open to join` : `${data.loads.length} today`}</p>

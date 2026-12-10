@@ -49,7 +49,7 @@
 <NoJsOutcome />
 
 <section class="mt-8">
-	<h2 class="text-sm font-medium tracking-wide text-muted uppercase">Fleet</h2>
+	<h2 class="text-sm font-medium text-muted">Fleet</h2>
 	{#if data.fleet.length === 0}
 		<EmptyState class="mt-3" title="No planes yet" description="Add your aircraft so loads get the right capacity and weight limit.">
 			{#snippet icon()}<Icon name="plane" class="size-6" />{/snippet}
@@ -61,22 +61,22 @@
 				<Card class={a.active ? '' : 'opacity-70'}>
 					<div class="flex items-start justify-between gap-3">
 						<div class="min-w-0">
-							<p class="truncate font-semibold tracking-tight">{a.name}</p>
+							<p class="truncate font-medium tracking-tight">{a.name}</p>
 							<p class="font-mono text-xs text-muted">{a.tailNumber ?? 'No tail number'}</p>
 						</div>
 						{#if a.active}<Badge tone="success" dot>In service</Badge>{:else}<Badge>Inactive</Badge>{/if}
 					</div>
 					<dl class="mt-4 grid grid-cols-3 gap-2 text-center">
 						<div class="rounded-xl bg-surface-2/60 py-2">
-							<dt class="text-[11px] text-muted uppercase">Pax</dt>
+							<dt class="text-xs text-muted">Pax</dt>
 							<dd class="text-lg font-semibold tabular-nums">{a.capacity}</dd>
 						</div>
 						<div class="rounded-xl bg-surface-2/60 py-2">
-							<dt class="text-[11px] text-muted uppercase">Max kg</dt>
+							<dt class="text-xs text-muted">Max kg</dt>
 							<dd class="text-lg font-semibold tabular-nums">{a.weightLimitKg ?? '—'}</dd>
 						</div>
 						<div class="rounded-xl bg-surface-2/60 py-2">
-							<dt class="text-[11px] text-muted uppercase">Loads 30d</dt>
+							<dt class="text-xs text-muted">Loads 30d</dt>
 							<dd class="text-lg font-semibold tabular-nums">{a.loads30}</dd>
 						</div>
 					</dl>
@@ -101,13 +101,13 @@
 
 <section class="mt-10">
 	<div class="flex items-end justify-between gap-3">
-		<h2 class="text-sm font-medium tracking-wide text-muted uppercase">Pilots</h2>
+		<h2 class="text-sm font-medium text-muted">Pilots</h2>
 		<a href="/app/settings/members" class="text-sm text-primary hover:underline">Manage roles</a>
 	</div>
 	<div class="mt-3 overflow-x-auto rounded-2xl border border-border bg-surface">
 		<table class="w-full text-sm">
 			<thead>
-				<tr class="border-b border-border bg-surface-2/60 text-left text-xs tracking-wide text-muted uppercase">
+				<tr class="border-b border-border bg-surface-2/60 text-left text-xs text-muted">
 					<th class="px-4 py-2.5 font-medium">Pilot</th>
 					<th class="px-4 py-2.5 text-right font-medium">Weight</th>
 					<th class="px-4 py-2.5 text-right font-medium">Loads 30d</th>

@@ -104,10 +104,9 @@
 
 <div class="grid grid-cols-1 gap-6 lg:grid-cols-5">
 	<div class="space-y-4 lg:col-span-2">
-		<div class="relative overflow-hidden rounded-3xl border border-primary/25 bg-linear-to-br from-primary/20 via-surface to-surface p-6" data-testid="wallet-balance">
-			<div class="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-primary/20 blur-3xl"></div>
-			<p class="relative text-xs font-medium tracking-wider text-primary uppercase">Available</p>
-			<p class="relative mt-1 text-4xl font-semibold tracking-tight tabular-nums {data.account && data.account.availableMinor < 0 ? 'text-danger' : ''}">{money(data.account?.availableMinor ?? 0)}</p>
+		<div class="relative overflow-hidden rounded-2xl border border-border bg-surface p-6" data-testid="wallet-balance">
+			<p class="relative text-xs font-medium text-primary">Available</p>
+			<p class="relative mt-1 text-4xl font-medium tracking-tight tabular-nums {data.account && data.account.availableMinor < 0 ? 'text-danger' : ''}">{money(data.account?.availableMinor ?? 0)}</p>
 			<div class="relative mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
 				{#if data.account?.pendingMinor}<span data-testid="wallet-reserved"><span class="font-medium text-fg tabular-nums">{money(data.account.pendingMinor)}</span> reserved for jumps</span>{:else}<span data-testid="wallet-reserved">Nothing reserved</span>{/if}
 				{#if data.account?.updatedAt}<span>Updated {relativeTime(data.account.updatedAt, undefined, data.timezone)}</span>{/if}

@@ -105,8 +105,8 @@ LOG_BOOK_VERSION=0.1`;
 />
 
 {#snippet code(text: string, label: string)}
-	<figure class="mt-5 overflow-hidden rounded-xl border border-[#1b2742] bg-[#050a15]">
-		<figcaption class="border-b border-white/10 px-4 py-2 font-mono text-[11px] tracking-[0.12em] text-white/50 uppercase">{label}</figcaption>
+	<figure class="mt-5 overflow-hidden rounded-xl border border-[#232936] bg-[#0a0d14]">
+		<figcaption class="border-b border-white/10 px-4 py-2 font-mono text-xs text-white/50">{label}</figcaption>
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex (scrollable: keyboard users need focus to scroll it) -->
 		<pre tabindex="0" aria-label={label} class="overflow-x-auto p-4 outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-inset font-mono text-[13px] leading-relaxed text-white/85"><code>{text}</code></pre>
 	</figure>
@@ -125,14 +125,13 @@ LOG_BOOK_VERSION=0.1`;
 	</ol>
 {/snippet}
 
-{#snippet badge(text: string)}<span class="ml-2 inline-block rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 align-middle font-mono text-[11px] tracking-wide text-warning uppercase">{text}</span>{/snippet}
+{#snippet badge(text: string)}<span class="ml-2 inline-block rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 align-middle font-mono text-xs text-warning">{text}</span>{/snippet}
 
 <section class="relative isolate border-b border-border">
-	<div class="bg-chart absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden="true"></div>
 	<div class="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-5 pt-16 pb-14 sm:px-8 sm:pt-24 sm:pb-20 lg:grid-cols-[1fr_24rem] lg:items-end">
 		<div>
-			<p class="font-mono text-xs font-medium tracking-[0.16em] text-primary uppercase">Self-host guide</p>
-			<h1 class="mt-4 max-w-3xl text-4xl font-[580] tracking-[-0.03em] text-balance sm:text-6xl">Run it on your own server.</h1>
+			<p class="font-mono text-[13px] text-muted">Self-host guide</p>
+			<h1 class="mt-4 max-w-3xl text-4xl font-medium tracking-[-0.03em] text-balance sm:text-6xl">Run it on your own server</h1>
 			<p class="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
 				The self-hosted build is the same app as the hosted one, in one Docker container. Everything it stores lives in
 				a SQLite file and an uploads folder on a single volume. Put it on the internet under your own domain, or keep it
@@ -161,7 +160,7 @@ LOG_BOOK_VERSION=0.1`;
 
 	<div class="max-w-3xl min-w-0 space-y-16 text-[16px] leading-relaxed">
 		<section id="need" class="scroll-mt-6">
-			<h2 class="text-2xl font-[580] tracking-[-0.02em]">What you need</h2>
+			<h2 class="text-2xl font-medium tracking-[-0.02em]">What you need</h2>
 			<ul class="mt-4 list-disc space-y-2 pl-5 text-muted marker:text-subtle">
 				<li>
 					Any 64-bit machine with Docker: a mini PC in the manifest office, a NAS, or a Raspberry Pi 4 or 5. Put it and the
@@ -177,7 +176,7 @@ LOG_BOOK_VERSION=0.1`;
 		</section>
 
 		<section id="install" class="scroll-mt-6">
-			<h2 class="text-2xl font-[580] tracking-[-0.02em]">Install</h2>
+			<h2 class="text-2xl font-medium tracking-[-0.02em]">Install</h2>
 			<p class="mt-4 text-muted">
 				You don’t need the source code: {brand.name} ships as a ready-made Docker image for regular PCs and for ARM
 				boards like the Raspberry Pi 4 or 5 (64-bit OS). With Docker installed, run the installer. It asks how people will
@@ -196,7 +195,7 @@ LOG_BOOK_VERSION=0.1`;
 		</section>
 
 		<section id="reach" class="scroll-mt-6">
-			<h2 class="text-2xl font-[580] tracking-[-0.02em]">How people reach it</h2>
+			<h2 class="text-2xl font-medium tracking-[-0.02em]">How people reach it</h2>
 			<p class="mt-4 text-muted">
 				Pick one front end. The installer asks; by hand, set {@render c('COMPOSE_PROFILES=<name>')} in .env or use
 				{@render c('docker compose --profile <name> up -d')}.
@@ -213,8 +212,8 @@ LOG_BOOK_VERSION=0.1`;
 		</section>
 
 		<section id="domain" class="scroll-mt-6">
-			<h2 class="text-2xl font-[580] tracking-[-0.02em]">Custom domain</h2>
-			<h3 class="mt-6 font-semibold">Your own domain, e.g. manifest.your-dz.co.za</h3>
+			<h2 class="text-2xl font-medium tracking-[-0.02em]">Custom domain</h2>
+			<h3 class="mt-6 font-medium">Your own domain, e.g. manifest.your-dz.co.za</h3>
 			{@render ol([
 					'Register a domain (a .co.za costs roughly R50–R150 a year) or add a subdomain to the dropzone website’s domain.',
 					'In the DNS settings add an A record (and AAAA for IPv6) for "manifest" pointing at your public IP. Use a CNAME to a dynamic-DNS name if the IP changes.',
@@ -223,7 +222,7 @@ LOG_BOOK_VERSION=0.1`;
 				])}
 			{@render code(ownDomain, 'Own domain')}
 
-			<h3 class="mt-10 font-semibold">No static IP, or behind CGNAT: Cloudflare Tunnel</h3>
+			<h3 class="mt-10 font-medium">No static IP, or behind CGNAT: Cloudflare Tunnel</h3>
 			<p class="mt-3 text-muted">
 				Most LTE/5G and many fibre lines have no public IP to forward ports to. A tunnel connects outwards from the server
 				instead, so nothing on the router changes.
@@ -236,7 +235,7 @@ LOG_BOOK_VERSION=0.1`;
 				])}
 			{@render code(tunnel, 'Cloudflare Tunnel')}
 
-			<h3 class="mt-10 font-semibold">Free names</h3>
+			<h3 class="mt-10 font-medium">Free names</h3>
 			<ul class="mt-3 list-disc space-y-2 pl-5 text-muted marker:text-subtle">
 				<li>DuckDNS gives you a free name like mydz.duckdns.org. Use it like your own domain; it needs a public IP, so not behind CGNAT.</li>
 				<li>Cloudflare Tunnel is free, but needs a domain you own.</li>
@@ -245,7 +244,7 @@ LOG_BOOK_VERSION=0.1`;
 		</section>
 
 		<section id="lan" class="scroll-mt-6">
-			<h2 class="text-2xl font-[580] tracking-[-0.02em]">Dropzone WiFi only</h2>
+			<h2 class="text-2xl font-medium tracking-[-0.02em]">Dropzone WiFi only</h2>
 			<p class="mt-4 text-muted">No domain, nothing on the internet. The server sits in the office and only devices on your network can open it.</p>
 			{@render ol([
 					'Give the server a fixed address with a DHCP reservation on the router, e.g. 192.168.1.10.',
@@ -263,19 +262,19 @@ LOG_BOOK_VERSION=0.1`;
 		</section>
 
 		<section id="payments" class="scroll-mt-6">
-			<h2 class="text-2xl font-[580] tracking-[-0.02em]">Payments</h2>
+			<h2 class="text-2xl font-medium tracking-[-0.02em]">Payments</h2>
 			<p class="mt-4 text-muted">
 				Your dropzone is the merchant. Payments go to your own PayFast or Stripe account and settle straight into your bank
 				account; {brand.name} never holds the money.
 			</p>
-			<h3 class="mt-6 font-semibold">Works today</h3>
+			<h3 class="mt-6 font-medium">Works today</h3>
 			<ul class="mt-3 list-disc space-y-2 pl-5 text-muted marker:text-subtle">
 				<li>Pay at manifest: staff mark slots paid as cash, card machine or EFT from the load.</li>
 				<li>Wallet top-ups: the jumper pays at the desk and staff press Add funds on the jumper’s page.</li>
 				<li>Jumpers pay their slots from the wallet, and staff pay can go into wallets.</li>
 				<li>Tandem bookings without online payment: customers pay at check-in.</li>
 			</ul>
-			<h3 class="mt-8 font-semibold">Online card payments {@render badge('Coming soon')}</h3>
+			<h3 class="mt-8 font-medium">Online card payments {@render badge('Coming soon')}</h3>
 			<p class="mt-3 text-muted">
 				PayFast and Stripe aren’t live yet: you can save your details now, but nothing is charged and customers don’t see
 				the option. To be ready, set {@render c('SECRETS_KEY')} first, then:
@@ -290,7 +289,7 @@ LOG_BOOK_VERSION=0.1`;
 		</section>
 
 		<section id="tv" class="scroll-mt-6">
-			<h2 class="text-2xl font-[580] tracking-[-0.02em]">Hangar TV</h2>
+			<h2 class="text-2xl font-medium tracking-[-0.02em]">Hangar TV</h2>
 			<p class="mt-4 text-muted">
 				Open <span class="font-medium text-fg">Display</span> in the app, or create a
 				<span class="font-medium text-fg">Public display link</span> from its menu so the TV doesn’t need a staff login.
@@ -302,7 +301,7 @@ LOG_BOOK_VERSION=0.1`;
 		</section>
 
 		<section id="config" class="scroll-mt-6">
-			<h2 class="text-2xl font-[580] tracking-[-0.02em]">Configuration</h2>
+			<h2 class="text-2xl font-medium tracking-[-0.02em]">Configuration</h2>
 			<p class="mt-4 text-muted">Everything goes in {@render c('.env')} next to the compose file.</p>
 			<dl class="mt-6 divide-y divide-border overflow-hidden rounded-2xl border border-border">
 				{#each env as [k, v] (k)}
@@ -315,7 +314,7 @@ LOG_BOOK_VERSION=0.1`;
 		</section>
 
 		<section id="backups" class="scroll-mt-6">
-			<h2 class="text-2xl font-[580] tracking-[-0.02em]">Backups</h2>
+			<h2 class="text-2xl font-medium tracking-[-0.02em]">Backups</h2>
 			<p class="mt-4 text-muted">
 				Everything is in {@render c('/data')}: the database and uploaded files such as waiver PDFs and signatures. The
 				backup script takes a consistent snapshot while the app runs; copy it somewhere off the machine. Keep your
@@ -329,7 +328,7 @@ LOG_BOOK_VERSION=0.1`;
 		</section>
 
 		<section id="updates" class="scroll-mt-6">
-			<h2 class="text-2xl font-[580] tracking-[-0.02em]">Updates</h2>
+			<h2 class="text-2xl font-medium tracking-[-0.02em]">Updates</h2>
 			<p class="mt-4 text-muted">
 				Take a backup, then pull the new image. Database migrations run when it starts, so keep that backup until you’re
 				happy with the new version. Downtime is the few seconds the container takes to restart. To upgrade only when you
@@ -339,7 +338,7 @@ LOG_BOOK_VERSION=0.1`;
 		</section>
 
 		<section id="link" class="scroll-mt-6">
-			<h2 class="text-2xl font-[580] tracking-[-0.02em]">Link to jumper logbooks</h2>
+			<h2 class="text-2xl font-medium tracking-[-0.02em]">Link to jumper logbooks</h2>
 			<p class="mt-4 text-muted">
 				Jumpers keep one logbook on the hosted {brand.name}. To send them the jumps they make at your dropzone:
 			</p>
@@ -352,7 +351,7 @@ LOG_BOOK_VERSION=0.1`;
 		</section>
 
 		<div class="rounded-2xl border border-border bg-surface p-6 sm:p-8">
-			<h2 class="text-lg font-semibold tracking-tight">The full guide</h2>
+			<h2 class="text-lg font-medium tracking-tight">The full guide</h2>
 			<p class="mt-2 text-muted">
 				Step-by-step details (certificate install per device, router DNS examples, CGNAT checks, every environment
 				variable) are in the <a href="{brand.sourceUrl}/blob/main/docs/SELF_HOSTING.md" class="font-medium text-fg underline underline-offset-2">full self-hosting guide</a>.
@@ -366,7 +365,7 @@ LOG_BOOK_VERSION=0.1`;
 		</div>
 
 		<div class="rounded-2xl border border-border bg-surface p-6 sm:p-8">
-			<h2 class="text-lg font-semibold tracking-tight">Rather not run a server?</h2>
+			<h2 class="text-lg font-medium tracking-tight">Rather not run a server?</h2>
 			<p class="mt-2 text-muted">The hosted version is the same app, and you can move your data across with an export later.</p>
 			<div class="mt-5 flex flex-col gap-3 sm:flex-row">
 				<a href="/signup" class="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 font-medium text-primary-fg transition-colors hover:bg-brand-600">Use the hosted version</a>

@@ -55,7 +55,7 @@
 <svelte:head><title>New dropzone</title></svelte:head>
 
 <div class="mx-auto max-w-xl">
-	<h1 class="text-2xl font-semibold tracking-tight">Set up a dropzone</h1>
+	<h1 class="text-2xl font-medium tracking-tight">Set up a dropzone</h1>
 	<p class="mt-1 text-muted">You'll be its owner. You can invite staff and fine-tune everything later.</p>
 
 	<Card class="mt-6">

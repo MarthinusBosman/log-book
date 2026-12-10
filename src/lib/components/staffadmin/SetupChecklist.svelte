@@ -8,11 +8,11 @@
 	const next = $derived(steps.find((s) => !s.done && !s.optional) ?? steps.find((s) => !s.done));
 </script>
 
-<section class={cn('rounded-2xl border border-primary/25 bg-linear-to-br from-primary/10 via-surface to-surface p-5', className)} aria-labelledby="setup-title" data-testid="setup-checklist">
+<section class={cn('rounded-2xl border border-border bg-surface p-5', className)} aria-labelledby="setup-title" data-testid="setup-checklist">
 	<div class="flex flex-wrap items-end justify-between gap-3">
 		<div>
-			<p class="text-xs font-medium tracking-wider text-primary uppercase">Get ready to fly</p>
-			<h2 id="setup-title" class="mt-1 text-lg font-semibold tracking-tight">Set up {dropzoneName}</h2>
+			<p class="text-xs font-medium text-primary">Get ready to fly</p>
+			<h2 id="setup-title" class="mt-1 text-lg font-medium tracking-tight">Set up {dropzoneName}</h2>
 			<p class="text-sm text-muted">{done} of {steps.length} done — this card disappears once the essentials are set.</p>
 		</div>
 		<div class="h-2 w-full overflow-hidden rounded-full bg-surface-2 sm:w-48" role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done}>

@@ -77,11 +77,11 @@
 		<thead>
 			<tr class="border-b border-border bg-surface-2/60">
 				<SortTh {sorter} key="name" label="Staff member" class="pl-4" />
-				<th class="px-3 py-2.5 text-left text-xs font-medium tracking-wide text-muted uppercase">Ratings & membership</th>
+				<th class="px-3 py-2.5 text-left text-xs font-medium text-muted">Ratings & membership</th>
 				<SortTh {sorter} key="jumps" label="Jumps" align="right" />
 				<SortTh {sorter} key="loads" label="Loads" align="right" />
 				<SortTh {sorter} key="earned" label="Earned" align="right" />
-				<th class="px-3 py-2.5 text-right text-xs font-medium tracking-wide text-muted uppercase">To wallet</th>
+				<th class="px-3 py-2.5 text-right text-xs font-medium text-muted">To wallet</th>
 				<SortTh {sorter} key="owed" label="Owed" align="right" class="pr-4" />
 			</tr>
 		</thead>

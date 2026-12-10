@@ -96,7 +96,7 @@
 					{#each SWATCHES as c (c)}
 						<button
 							type="button"
-							class={cn('size-7 rounded-full ring-offset-2 ring-offset-surface transition-transform hover:scale-110', valid === c && 'ring-2 ring-fg')}
+							class={cn('size-7 rounded-full ring-offset-2 ring-offset-surface transition-shadow', valid === c && 'ring-2 ring-fg')}
 							style="background:{c}"
 							aria-label="Use {c}"
 							onclick={() => (hex = picker = c)}

@@ -26,7 +26,7 @@
 	{#each marks as m (m.label)}
 		<div class="absolute left-14 flex -translate-y-1/2 items-center gap-2" style="top:{top(m.kft)}">
 			<span class="h-px w-5 {m.dot} opacity-60"></span>
-			<span class="font-mono text-[10px] tracking-[0.14em] whitespace-nowrap uppercase {m.tone}">{m.label}</span>
+			<span class="font-mono text-xs whitespace-nowrap {m.tone}">{m.label}</span>
 		</div>
 	{/each}
 	<!-- jumper -->

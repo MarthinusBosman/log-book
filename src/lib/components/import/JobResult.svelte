@@ -15,10 +15,6 @@
 </script>
 
 <Card class="relative overflow-hidden" data-testid="import-result">
-	<div
-		class="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full blur-3xl {ok ? 'bg-success/15' : 'bg-danger/15'}"
-		aria-hidden="true"
-	></div>
 	<div class="relative flex items-start gap-4">
 		<span class="grid size-12 shrink-0 place-items-center rounded-2xl {ok ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'}">
 			{#if ok}<Icon name="check" class="size-6" />{:else}<Glyph name="alert" class="size-6" />{/if}

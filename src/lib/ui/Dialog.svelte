@@ -144,7 +144,7 @@
 		{#if title}
 			<header class="flex items-start justify-between gap-4 px-5 pt-5 pb-3">
 				<div>
-					<h2 id="{uid}-title" class="text-lg font-semibold tracking-tight">{title}</h2>
+					<h2 id="{uid}-title" class="text-lg font-medium tracking-tight">{title}</h2>
 					{#if description}<p id="{uid}-desc" class="mt-1 text-sm text-muted">{description}</p>{/if}
 				</div>
 				<!-- method="dialog" closes natively, so this also works before hydration / without JS -->

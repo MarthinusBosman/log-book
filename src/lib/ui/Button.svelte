@@ -46,7 +46,7 @@
 
 	const variants: Record<ButtonVariant, string> = {
 		primary:
-			'bg-primary text-primary-fg shadow-sm shadow-brand-500/20 hover:bg-brand-600 hover:shadow-glow active:bg-brand-700',
+			'bg-primary text-primary-fg hover:bg-brand-600 active:bg-brand-700',
 		secondary: 'bg-surface-2 text-fg hover:bg-elevated border border-border',
 		outline: 'border border-border-strong text-fg hover:bg-surface-2',
 		ghost: 'text-muted hover:text-fg hover:bg-surface-2',
@@ -62,7 +62,7 @@
 	const classes = $derived(
 		cn(
 			'inline-flex select-none items-center justify-center font-medium whitespace-nowrap',
-			'transition-[background-color,box-shadow,color,opacity,transform] duration-150 active:scale-[0.98]',
+			'transition-[background-color,border-color,color,opacity,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]',
 			'disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-wait aria-busy:opacity-50',
 			variants[variant],
 			sizes[size],

@@ -45,7 +45,7 @@
 	const tiText = $derived(staffRole === 'tandem_instructor' ? chipTextColors(colour) : null);
 	const short: Record<SlotStaffRole, string> = { ...SLOT_STAFF_ROLE_LABELS, jumpmaster: 'JM' };
 	const chip = $derived(
-		cn('inline-flex items-center rounded-md border font-semibold tracking-wide uppercase', size === 'lg' ? 'px-2 py-0.5 text-sm' : 'px-1.5 text-[10px] leading-4')
+		cn('inline-flex items-center rounded-md border font-medium', size === 'lg' ? 'px-2 py-0.5 text-sm' : 'px-1.5 text-[10px] leading-4')
 	);
 </script>
 

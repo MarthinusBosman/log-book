@@ -177,7 +177,7 @@
 		<div class="relative mt-3 overflow-x-auto rounded-2xl border border-border bg-surface">
 			<table class="table-stack w-full text-sm [--stack-col:9rem] md:min-w-[52rem]">
 				<thead>
-					<tr class="border-b border-border bg-surface-2/60 text-left text-xs tracking-wide text-muted uppercase">
+					<tr class="border-b border-border bg-surface-2/60 text-left text-xs text-muted">
 						<th class="py-2.5 pr-3 pl-4 font-medium">Rig</th>
 						<th class="px-3 py-2.5 font-medium">Canopies</th>
 						<th class="px-3 py-2.5 font-medium">Repack due</th>
@@ -264,7 +264,7 @@
 	<div class="relative mt-3 overflow-x-auto rounded-2xl border border-border bg-surface">
 		<table class="table-stack w-full text-sm [--stack-col:9rem] md:min-w-[44rem]">
 			<thead>
-				<tr class="border-b border-border bg-surface-2/60 text-left text-xs tracking-wide text-muted uppercase">
+				<tr class="border-b border-border bg-surface-2/60 text-left text-xs text-muted">
 					<th class="py-2.5 pr-3 pl-4 font-medium">Jumper</th>
 					<th class="px-3 py-2.5 font-medium">Rig</th>
 					<th class="px-3 py-2.5 font-medium">Repack due</th>

@@ -69,7 +69,7 @@
 							<div class="flex items-start gap-3">
 								<span class="mt-1 size-3 shrink-0 rounded-full" style="background: {t.colour ?? 'var(--color-border-strong)'}"></span>
 								<div class="min-w-0 flex-1">
-									<p class="truncate font-semibold tracking-tight">{t.name}</p>
+									<p class="truncate font-medium tracking-tight">{t.name}</p>
 									<p class="text-sm text-muted">{t.discipline ?? 'Team'} · {t.members.length} {t.members.length === 1 ? 'member' : 'members'}</p>
 								</div>
 								{#if t.dz}<Badge>Dropzone team</Badge>{:else if t.mine}<Badge tone="brand">Owner</Badge>{/if}

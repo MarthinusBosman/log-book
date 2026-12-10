@@ -13,7 +13,7 @@
 			<Icon name={icon} />
 		</span>
 		<div class="min-w-0">
-			<h1 class="truncate text-2xl font-semibold tracking-tight">{title}</h1>
+			<h1 class="truncate text-2xl font-medium tracking-tight">{title}</h1>
 			{#if description}<p class="text-sm text-muted">{description}</p>{/if}
 		</div>
 	</div>

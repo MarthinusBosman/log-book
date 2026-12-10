@@ -74,7 +74,7 @@
 		{/if}
 	</div>
 	<div class="min-w-0 flex-1">
-		<h2 class="truncate text-xl font-semibold tracking-tight">{p.name}</h2>
+		<h2 class="truncate text-xl font-medium tracking-tight">{p.name}</h2>
 		<p class="truncate text-sm text-muted">{p.email}</p>
 		<div class="mt-2 flex flex-wrap gap-1.5">
 			{#if p.licence}<Badge tone="brand">Licence {p.licence}</Badge>{/if}

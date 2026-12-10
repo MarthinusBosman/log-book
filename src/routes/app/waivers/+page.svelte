@@ -24,7 +24,7 @@
 <div class="flex flex-wrap items-center gap-3">
 	<span class="hidden size-10 place-items-center rounded-xl border border-border bg-surface text-primary sm:grid"><Icon name="waiver" /></span>
 	<div class="mr-auto">
-		<h1 class="text-2xl font-semibold tracking-tight">Waivers</h1>
+		<h1 class="text-2xl font-medium tracking-tight">Waivers</h1>
 		<p class="text-sm text-muted">Indemnity forms, signed waivers and who is covered.</p>
 	</div>
 	{#if data.dz.sportActive && data.sections.sport.length > 0}

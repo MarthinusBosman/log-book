@@ -14,7 +14,7 @@
 	data-testid="jump-card"
 >
 	<span class="flex w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-surface-2 py-2 sm:w-16">
-		<span class="text-[10px] font-medium tracking-wider text-muted uppercase">Jump</span>
+		<span class="text-xs font-medium text-muted">Jump</span>
 		<span class="text-lg leading-tight font-semibold tabular-nums">{j.jumpNumber}</span>
 	</span>
 	<span class="min-w-0 flex-1">

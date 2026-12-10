@@ -123,14 +123,13 @@
 
 	<!-- ticket -->
 	<section class="relative mt-6 overflow-hidden rounded-3xl border border-border bg-surface" data-testid="ticket">
-		<div class="absolute -top-24 -right-24 size-64 rounded-full bg-primary/20 blur-3xl"></div>
 		<div class="relative p-5 sm:p-6">
 			<div class="flex items-start gap-3">
 				<span class={cn('grid size-11 shrink-0 place-items-center rounded-2xl', b.status === 'cancelled' ? 'bg-danger/15 text-danger' : 'bg-success/15 text-success')}>
 					<Icon name={b.status === 'cancelled' ? 'waiver' : 'check'} />
 				</span>
 				<div class="min-w-0">
-					<h1 class="text-xl font-semibold tracking-tight sm:text-2xl">
+					<h1 class="text-xl font-medium tracking-tight sm:text-2xl">
 						{b.status === 'cancelled' ? 'Booking cancelled' : `You’re booked, ${b.name.split(' ')[0]}!`}
 					</h1>
 					<p class="mt-0.5 text-sm text-muted">Tandem skydive at {data.dz.name}</p>
@@ -139,7 +138,7 @@
 
 			<div class="mt-5 grid grid-cols-1 gap-4 rounded-2xl border border-dashed border-border-strong bg-surface-2/40 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
 				<div>
-					<p class="text-[11px] font-semibold tracking-wider text-subtle uppercase">Confirmation number</p>
+					<p class="text-xs font-medium text-subtle">Confirmation number</p>
 					<button type="button" class="mt-1 font-mono text-2xl font-semibold tracking-[0.15em] text-primary" onclick={() => copy(b.confirmationNumber, 'Your confirmation number')} data-testid="conf">
 						{b.confirmationNumber}
 					</button>
@@ -285,7 +284,7 @@
 	<!-- step 4: indemnity -->
 	{#if needsSign}
 		<section id="indemnity" class="mt-8 scroll-mt-2">
-			<h2 bind:this={indemnityHeading} tabindex="-1" class="text-2xl font-semibold tracking-tight outline-none">Sign your indemnity</h2>
+			<h2 bind:this={indemnityHeading} tabindex="-1" class="text-2xl font-medium tracking-tight outline-none">Sign your indemnity</h2>
 			<p class="mt-1 text-sm text-muted">
 				Everyone who jumps signs before boarding. Do it now on your phone and skip the queue at the dropzone{b.minor ? ' — a parent or guardian signs too' : ''}.
 			</p>

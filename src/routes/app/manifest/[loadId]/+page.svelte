@@ -69,7 +69,7 @@
 		<section class="rounded-2xl border border-border bg-surface" aria-labelledby="slots-title">
 			<header class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
 				<div>
-					<h2 id="slots-title" class="font-semibold tracking-tight">Slots <span class="text-subtle tabular-nums">{load.slots.length}/{load.capacity}</span></h2>
+					<h2 id="slots-title" class="font-medium tracking-tight">Slots <span class="text-subtle tabular-nums">{load.slots.length}/{load.capacity}</span></h2>
 					<p class="text-xs text-muted">
 						Total {formatMoney(money.totalMinor, data.dz.currency)}{#if money.paidMinor}{' · '}<span class="whitespace-nowrap" data-testid="paid-total">{formatMoney(money.paidMinor, data.dz.currency)} paid</span>{/if}{#if money.heldMinor}{' · '}<span class="whitespace-nowrap" data-testid="held-total">{formatMoney(money.heldMinor, data.dz.currency)} in wallets</span>{/if}{#if money.outstandingMinor}{' · '}<span class="whitespace-nowrap text-warning" data-testid="outstanding-total">{formatMoney(money.outstandingMinor, data.dz.currency)} outstanding</span>{/if}
 					</p>
@@ -144,7 +144,7 @@
 
 		{#if data.canManifest && data.editable}
 			<details class="group rounded-2xl border border-border bg-surface" bind:open={settingsOpen}>
-				<summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-semibold tracking-tight [&::-webkit-details-marker]:hidden">
+				<summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-medium tracking-tight [&::-webkit-details-marker]:hidden">
 					Plane, pilot & time
 					<MIcon name="chevronRight" class="size-4 text-muted transition-transform group-open:rotate-90" />
 				</summary>

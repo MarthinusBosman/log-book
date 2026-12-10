@@ -80,7 +80,7 @@
 <div class="flex flex-wrap items-center gap-3">
 	<span class="hidden size-10 place-items-center rounded-xl border border-border bg-surface text-primary sm:grid"><Icon name="tandem" /></span>
 	<div class="mr-auto">
-		<h1 class="text-2xl font-semibold tracking-tight">Tandems</h1>
+		<h1 class="text-2xl font-medium tracking-tight">Tandems</h1>
 		<p class="text-sm text-muted">Bookings, passengers, payments and manifesting.</p>
 	</div>
 	<div class="flex gap-2">
@@ -137,7 +137,7 @@
 						d.date === data.today && !sel && 'border-primary/50'
 					)}
 				>
-					<span class={cn('text-[11px] font-medium uppercase', sel ? 'text-primary-fg' : 'text-subtle')}>{fmtDay(d.date, { weekday: 'short' })}</span>
+					<span class={cn('text-xs font-medium', sel ? 'text-primary-fg' : 'text-subtle')}>{fmtDay(d.date, { weekday: 'short' })}</span>
 					<span class="text-lg leading-none font-semibold tabular-nums">{fmtDay(d.date, { day: 'numeric' })}</span>
 					<span
 						class={cn(
@@ -153,7 +153,7 @@
 
 <!-- day summary -->
 <div class="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-	<h2 class="text-lg font-semibold tracking-tight">
+	<h2 class="text-lg font-medium tracking-tight">
 		{#if data.q}Results for “{data.q}”{:else}{fmtDay(data.day, { weekday: 'long', day: 'numeric', month: 'long' })}{/if}
 	</h2>
 	{#if data.q}<a href={dayHref(data.day)} class="text-sm text-primary hover:underline">Clear search</a>{/if}
@@ -174,7 +174,7 @@
 <div class="mt-5 space-y-5">
 	{#each groups as [heading, list] (heading)}
 		<section>
-			<h3 class="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wider text-subtle uppercase">
+			<h3 class="mb-2 flex items-center gap-2 text-xs font-medium text-subtle">
 				<Icon name="calendar" class="size-3.5" />
 				{data.q && heading !== 'No date' ? fmtDay(heading) : heading}
 				<span class="font-normal">· {list.length}</span>

@@ -2,7 +2,7 @@
 	import ConfirmStep from '#lib/components/manifest/ConfirmStep.svelte';
 	import { goto, invalidate } from '$app/navigation';
 	import { deserialize } from '$app/forms';
-	import { Badge, Button, EmptyState, Icon, toast } from '#lib/ui/index.ts';
+	import { Button, EmptyState, Icon, toast } from '#lib/ui/index.ts';
 	import LoadCard from '#lib/components/manifest/LoadCard.svelte';
 	import CreateLoadDialog from '#lib/components/manifest/CreateLoadDialog.svelte';
 	import CompleteSummaryDialog from '#lib/components/manifest/CompleteSummaryDialog.svelte';
@@ -71,7 +71,7 @@
 <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
 	<div>
 		<p class="text-sm text-muted">{data.dz.name}</p>
-		<h1 class="text-2xl font-semibold tracking-tight sm:text-3xl" data-testid="manifest-heading">
+		<h1 class="text-2xl font-medium tracking-tight sm:text-3xl" data-testid="manifest-heading">
 			Loads <span class="text-subtle">· {prettyDay(data.day, data.today)}</span>
 		</h1>
 	</div>
@@ -104,11 +104,10 @@
 	</div>
 </div>
 
-<div class="mt-5 flex flex-wrap items-center gap-2 text-sm">
-	<Badge tone="brand">{plural(data.loads.filter((l) => l.status !== 'cancelled').length, 'load')}</Badge>
-	<Badge>{plural(totals.slots, 'slot')} manifested</Badge>
-	<Badge tone="success">{plural(totals.free, 'seat')} free</Badge>
-	<Badge>{totals.flown} flown</Badge>
+<div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+	<p class="text-muted tabular-nums" data-testid="manifest-totals">
+		{plural(data.loads.filter((l) => l.status !== 'cancelled').length, 'load')}<span class="px-1.5 text-subtle">·</span>{plural(totals.slots, 'slot')} manifested<span class="px-1.5 text-subtle">·</span>{plural(totals.free, 'seat')} free<span class="px-1.5 text-subtle">·</span>{totals.flown} flown
+	</p>
 	<span class="ml-auto hidden items-center gap-1.5 text-xs text-subtle sm:inline-flex">
 		<span class="size-1.5 animate-pulse rounded-full bg-success"></span> Live · updates every 10 s
 		{#if data.canManifest}· drag jumpers between loads{/if}

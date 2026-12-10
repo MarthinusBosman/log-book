@@ -50,7 +50,8 @@
 	--radius-xl: 0.875rem;
 	--radius-2xl: 1.125rem;
 
-	--shadow-glow: 0 0 0 1px rgb(30 107 255 / 0.25), 0 8px 30px -8px rgb(30 107 255 / 0.45);
+	/* Selected-state depth: a soft neutral shadow, never a coloured glow. */
+	--shadow-glow: 0 1px 2px rgb(0 0 0 / 0.12);
 
 	--animate-fade-in: fade-in 180ms ease-out both;
 	--animate-slide-up: slide-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -104,16 +105,16 @@
 	}
 
 	.dark {
-		/* deep navy night sky */
-		--dz-bg: #060b17;
-		--dz-surface: #0b1324;
-		--dz-surface-2: #111b31;
-		--dz-elevated: #131e36;
-		--dz-border: #1b2742;
-		--dz-border-strong: #2a3a5e;
-		--dz-fg: #e8eefb;
-		--dz-muted: #93a1bd;
-		--dz-subtle: #7787a7; /* ≥4.5:1 on surfaces incl. surface-2/elevated (WCAG AA) */
+		/* night before first light: ink-tinted neutrals, the colour stays in the content */
+		--dz-bg: #0a0d14;
+		--dz-surface: #10141c;
+		--dz-surface-2: #161b25;
+		--dz-elevated: #1a1f2a;
+		--dz-border: #232936;
+		--dz-border-strong: #333b4c;
+		--dz-fg: #eceff5;
+		--dz-muted: #a0a8b8;
+		--dz-subtle: #7d879a; /* ≥4.5:1 on surfaces incl. surface-2/elevated (WCAG AA) */
 		--dz-primary: #6097ff; /* 4.5:1 on dark surfaces + their /15 tints, so labels are near-black */
 		--dz-primary-fg: #0b1220;
 		--dz-ring: #6097ff; /* = primary: focus outlines need 3:1 (WCAG 1.4.11) */
@@ -128,16 +129,16 @@
 	/* Same tokens when following the OS (see the `dark` variant above). */
 	@media (prefers-color-scheme: dark) {
 		:root.system {
-			/* deep navy night sky */
-			--dz-bg: #060b17;
-			--dz-surface: #0b1324;
-			--dz-surface-2: #111b31;
-			--dz-elevated: #131e36;
-			--dz-border: #1b2742;
-			--dz-border-strong: #2a3a5e;
-			--dz-fg: #e8eefb;
-			--dz-muted: #93a1bd;
-			--dz-subtle: #7787a7; /* ≥4.5:1 on surfaces incl. surface-2/elevated (WCAG AA) */
+			/* night before first light: ink-tinted neutrals, the colour stays in the content */
+			--dz-bg: #0a0d14;
+			--dz-surface: #10141c;
+			--dz-surface-2: #161b25;
+			--dz-elevated: #1a1f2a;
+			--dz-border: #232936;
+			--dz-border-strong: #333b4c;
+			--dz-fg: #eceff5;
+			--dz-muted: #a0a8b8;
+			--dz-subtle: #7d879a; /* ≥4.5:1 on surfaces incl. surface-2/elevated (WCAG AA) */
 			--dz-primary: #6097ff; /* 4.5:1 on dark surfaces + their /15 tints, so labels are near-black */
 			--dz-primary-fg: #0b1220;
 			--dz-ring: #6097ff; /* = primary: focus outlines need 3:1 (WCAG 1.4.11) */
@@ -192,16 +193,16 @@
 		color-scheme: light;
 	}
 	.dark-scope {
-		/* deep navy night sky */
-		--dz-bg: #060b17;
-		--dz-surface: #0b1324;
-		--dz-surface-2: #111b31;
-		--dz-elevated: #131e36;
-		--dz-border: #1b2742;
-		--dz-border-strong: #2a3a5e;
-		--dz-fg: #e8eefb;
-		--dz-muted: #93a1bd;
-		--dz-subtle: #7787a7; /* ≥4.5:1 on surfaces incl. surface-2/elevated (WCAG AA) */
+		/* night before first light: ink-tinted neutrals, the colour stays in the content */
+		--dz-bg: #0a0d14;
+		--dz-surface: #10141c;
+		--dz-surface-2: #161b25;
+		--dz-elevated: #1a1f2a;
+		--dz-border: #232936;
+		--dz-border-strong: #333b4c;
+		--dz-fg: #eceff5;
+		--dz-muted: #a0a8b8;
+		--dz-subtle: #7d879a; /* ≥4.5:1 on surfaces incl. surface-2/elevated (WCAG AA) */
 		--dz-primary: #6097ff; /* 4.5:1 on dark surfaces + their /15 tints, so labels are near-black */
 		--dz-primary-fg: #0b1220;
 		--dz-ring: #6097ff; /* = primary: focus outlines need 3:1 (WCAG 1.4.11) */
@@ -282,13 +283,6 @@
 		background-size: 44px 44px;
 	}
 
-	.text-gradient {
-		@apply bg-clip-text text-transparent;
-		background-image: linear-gradient(110deg, #ffffff 10%, #9cc0ff 45%, #1e6bff 90%);
-	}
-	:where(:root:not(.dark)) .text-gradient {
-		background-image: linear-gradient(110deg, #0b1220 10%, #0a44c4 55%, #1e6bff 90%);
-	}
 }
 
 /*
@@ -333,10 +327,8 @@
 		content: attr(data-label);
 		display: block;
 		margin-bottom: 0.125rem;
-		font-size: 0.6875rem;
+		font-size: 0.75rem;
 		font-weight: 500;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
 		color: var(--color-muted);
 	}
 }

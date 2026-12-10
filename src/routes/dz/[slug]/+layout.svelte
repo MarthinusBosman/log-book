@@ -27,7 +27,7 @@
 				{:else}
 					<span class="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-xs font-bold text-primary-fg shadow-glow">{initials}</span>
 				{/if}
-				<span class="truncate font-semibold tracking-tight">{data.dz.name}</span>
+				<span class="truncate font-medium tracking-tight">{data.dz.name}</span>
 			</a>
 			<div class="ml-auto flex items-center gap-1">
 				<ThemeToggle />

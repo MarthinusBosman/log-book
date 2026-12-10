@@ -71,7 +71,7 @@
 	}}
 >
 	<section class="space-y-4">
-		<h3 class="text-xs font-semibold tracking-wider text-muted uppercase">Container</h3>
+		<h3 class="text-xs font-medium text-muted">Container</h3>
 		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 			<Input label="Container make & model *" name="container" placeholder="Mirage G4, Javelin Odyssey…" value={values.container ?? ''} required />
 			<Input label="Nickname" name="name" placeholder="e.g. Blue rig" value={values.name ?? ''} />
@@ -79,7 +79,7 @@
 	</section>
 
 	<section class="space-y-4">
-		<h3 class="text-xs font-semibold tracking-wider text-muted uppercase">Main canopy</h3>
+		<h3 class="text-xs font-medium text-muted">Main canopy</h3>
 		<div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
 			<Input label="Main canopy *" name="mainCanopy" placeholder="Sabre3, Pilot…" value={values.mainCanopy ?? ''} class="col-span-2 sm:col-span-1" required />
 			<Input label="Size (sq ft)" name="mainSizeSqft" type="number" inputmode="numeric" min="20" max="500" bind:value={main} />
@@ -106,7 +106,7 @@
 	</section>
 
 	<section class="space-y-4">
-		<h3 class="text-xs font-semibold tracking-wider text-muted uppercase">Reserve</h3>
+		<h3 class="text-xs font-medium text-muted">Reserve</h3>
 		<div class="grid grid-cols-2 gap-4">
 			<Input label="Reserve canopy *" name="reserveCanopy" placeholder="Smart, PD Reserve…" value={values.reserveCanopy ?? ''} class="col-span-2 sm:col-span-1" required />
 			<Input label="Size (sq ft)" name="reserveSizeSqft" type="number" inputmode="numeric" min="20" max="500" value={values.reserveSizeSqft ?? ''} class="col-span-2 sm:col-span-1" />
@@ -116,7 +116,7 @@
 	</section>
 
 	<section class="space-y-4">
-		<h3 class="text-xs font-semibold tracking-wider text-muted uppercase">AAD</h3>
+		<h3 class="text-xs font-medium text-muted">AAD</h3>
 		<div class="grid grid-cols-2 gap-4">
 			<Input label="AAD make & model" name="aad" placeholder="Cypres 2, Vigil…" value={values.aad ?? ''} />
 			<Input label="Serial" name="aadSerial" value={values.aadSerial ?? ''} />
@@ -126,7 +126,7 @@
 	</section>
 
 	<section class="space-y-4">
-		<h3 class="text-xs font-semibold tracking-wider text-muted uppercase">Other</h3>
+		<h3 class="text-xs font-medium text-muted">Other</h3>
 		<Input label="Wingsuit make & model" name="wingsuit" value={values.wingsuit ?? ''} />
 		<Textarea label="Notes" name="notes" value={values.notes ?? ''} rows={3} />
 	</section>

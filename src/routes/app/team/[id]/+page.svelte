@@ -155,7 +155,7 @@
 			{#if data.canEdit}
 				<div class="border-t border-border p-4">
 					{#if data.buddies.length}
-						<p class="mb-2 text-xs font-medium tracking-wider text-muted uppercase">Add a buddy</p>
+						<p class="mb-2 text-xs font-medium text-muted">Add a buddy</p>
 						<div class="mb-4 flex flex-wrap gap-1.5">
 							{#each data.buddies as b (b.id)}
 								<form method="POST" action="?/add" use:enhance={quiet()}>

@@ -23,8 +23,8 @@
 
 <div class="mx-auto flex max-w-2xl flex-col gap-5">
 	<div>
-		<p class="text-xs font-medium tracking-wider text-primary uppercase">{data.dz.name}</p>
-		<h1 class="mt-1 text-2xl font-semibold tracking-tight">Skydiver waiver</h1>
+		<p class="text-xs font-medium text-primary">{data.dz.name}</p>
+		<h1 class="mt-1 text-2xl font-medium tracking-tight">Skydiver waiver</h1>
 		<p class="mt-1 text-sm text-muted">Sign once a year to jump at {data.dz.name}. A PDF copy is kept for you and the dropzone.</p>
 	</div>
 
@@ -92,7 +92,7 @@
 
 	{#if data.history.length > 1}
 		<section>
-			<h2 class="mb-2 text-xs font-semibold tracking-wider text-subtle uppercase">Previous waivers</h2>
+			<h2 class="mb-2 text-xs font-medium text-subtle">Previous waivers</h2>
 			<ul class="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
 				{#each data.history.slice(1) as h (h.id)}
 					<li class="flex items-center justify-between px-4 py-2.5 text-sm">

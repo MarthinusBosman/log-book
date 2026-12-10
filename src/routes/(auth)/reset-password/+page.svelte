@@ -10,7 +10,7 @@
 
 <svelte:head><title>{title}</title></svelte:head>
 
-<h1 class="text-3xl font-semibold tracking-tight">{title}</h1>
+<h1 class="text-3xl font-medium tracking-tight">{title}</h1>
 {#if data.valid}
 	<p class="mt-2 text-muted">
 		{#if data.firstPassword}

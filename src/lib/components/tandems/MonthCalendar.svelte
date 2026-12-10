@@ -70,7 +70,7 @@
 			aria-label="Next month">›</button
 		>
 	</div>
-	<div class="mt-3 grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-subtle uppercase">
+	<div class="mt-3 grid grid-cols-7 gap-1 text-center text-xs font-medium text-subtle">
 		{#each ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] as d (d)}<span>{d}</span>{/each}
 	</div>
 	<div class="mt-1 grid grid-cols-7 gap-1" bind:this={grid}>
@@ -93,7 +93,7 @@
 						onselect?.(d);
 					}}
 					class={cn(
-						'relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm tabular-nums transition-all',
+						'relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm tabular-nums transition-[background-color,border-color,color,box-shadow]',
 						sel
 							? 'bg-primary font-semibold text-primary-fg shadow-glow'
 							: left

@@ -14,7 +14,7 @@
 <div class="mx-auto max-w-5xl">
 	<header class="flex flex-wrap items-end justify-between gap-4">
 		<div>
-			<h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Export your data</h1>
+			<h1 class="text-2xl font-medium tracking-tight sm:text-3xl">Export your data</h1>
 			<p class="mt-1 max-w-2xl text-muted">
 				Your data is yours. Exports use the same open format the importer reads, so you can move between {brand.name} instances — hosted or
 				self-hosted — at any time.
@@ -26,7 +26,7 @@
 	</header>
 
 	<section class="mt-8">
-		<h2 class="text-xs font-medium tracking-wider text-subtle uppercase">Personal</h2>
+		<h2 class="text-xs font-medium text-subtle">Personal</h2>
 		<div class="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
 			<Card class="flex flex-col">
 				<div class="flex items-start gap-3">
@@ -57,7 +57,7 @@
 
 	{#if s.dropzone}
 		<section class="mt-10">
-			<h2 class="text-xs font-medium tracking-wider text-subtle uppercase">Dropzone</h2>
+			<h2 class="text-xs font-medium text-subtle">Dropzone</h2>
 			<Card class="mt-3">
 				<div class="flex flex-col gap-5 sm:flex-row sm:items-center">
 					<span class="grid size-10 shrink-0 place-items-center rounded-xl bg-warning/10 text-warning"><Icon name="server" class="size-5" /></span>

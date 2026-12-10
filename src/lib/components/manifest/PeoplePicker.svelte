@@ -84,9 +84,9 @@
 							{#if p.colour}<span class="size-2 rounded-full" style="background:{p.colour}"></span>{/if}{p.name}
 						</span>
 						{#if p.sub || off}<span class="block truncate text-xs text-muted">{p.onLoad ? 'Already on this load' : (p.blocked ?? p.sub)}</span>{/if}
-						{#if p.gearWarn}<span class="mt-0.5 inline-block rounded-md bg-danger/10 px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-danger uppercase" data-testid="picker-gear-warning">{p.gearWarn}</span>{/if}
+						{#if p.gearWarn}<span class="mt-0.5 inline-block rounded-md bg-danger/10 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-danger" data-testid="picker-gear-warning">{p.gearWarn}</span>{/if}
 					</span>
-					{#if p.warn}<span class="shrink-0 rounded-md bg-danger/10 px-1.5 py-0.5 text-[10px] font-semibold text-danger uppercase">{p.warn}</span>{/if}
+					{#if p.warn}<span class="shrink-0 rounded-md bg-danger/10 px-1.5 py-0.5 text-[11px] font-medium text-danger">{p.warn}</span>{/if}
 					{#if !off && p.alsoOn?.length}
 						<span class="shrink-0 rounded-md border border-border px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted" data-also-on title="Already manifested on another load today">
 							{alsoOnLabel(p.alsoOn, true)}

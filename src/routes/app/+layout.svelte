@@ -47,13 +47,13 @@
 		aria-current={active ? 'page' : undefined}
 		class={cn(
 			'group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
-			active ? 'bg-primary/10 text-fg' : 'text-muted hover:bg-surface-2 hover:text-fg'
+			active ? 'bg-surface-2 text-fg' : 'text-muted hover:bg-surface-2/60 hover:text-fg'
 		)}
 	>
 		{#if active}<span class="absolute inset-y-1.5 -left-3 w-0.5 rounded-full bg-primary"></span>{/if}
 		<Icon
 			name={item.icon}
-			class={cn('size-[18px] transition-colors', active ? 'text-primary' : 'text-subtle group-hover:text-muted')}
+			class={cn('size-[18px] transition-colors', active ? 'text-fg' : 'text-subtle group-hover:text-muted')}
 		/>
 		{item.label}
 	</a>
@@ -82,10 +82,10 @@
 		<div class="px-3">
 			<DropzoneSwitcher memberships={data.memberships} current={data.current} />
 		</div>
-		<nav class="scrollbar-thin mt-4 flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Main">
+		<nav class="scrollbar-thin mt-4 flex-1 space-y-6 overflow-y-auto px-3 pb-4" aria-label="Main">
 			{#if staffItems.length > 1}
 				<div>
-					<p class="px-2.5 pb-1.5 text-[11px] font-medium tracking-wider text-subtle uppercase">Dropzone</p>
+					<p class="px-2.5 pb-2 text-xs font-medium text-subtle">Dropzone</p>
 					<div class="space-y-0.5">
 						{#each staffItems as item (item.slug)}{@render navLink(item)}{/each}
 					</div>
@@ -94,7 +94,7 @@
 				<div class="space-y-0.5">{@render navLink(staffItems[0])}</div>
 			{/if}
 			<div>
-				<p class="px-2.5 pb-1.5 text-[11px] font-medium tracking-wider text-subtle uppercase">My jumping</p>
+				<p class="px-2.5 pb-2 text-xs font-medium text-subtle">My jumping</p>
 				<div class="space-y-0.5">
 					{#each jumperNav as item (item.slug)}{@render navLink(item)}{/each}
 				</div>

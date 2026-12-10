@@ -16,12 +16,12 @@
 <svelte:head><title>Create account</title></svelte:head>
 
 {#if forDropzone}
-	<h1 class="text-3xl font-semibold tracking-tight">Set up your dropzone</h1>
+	<h1 class="text-3xl font-medium tracking-tight">Set up your dropzone</h1>
 	<p class="mt-2 text-muted" data-testid="signup-kind">
 		Step 1 of 2: create your own account. Next you add the dropzone and become its owner.
 	</p>
 {:else}
-	<h1 class="text-3xl font-semibold tracking-tight">Create your account</h1>
+	<h1 class="text-3xl font-medium tracking-tight">Create your account</h1>
 	<p class="mt-2 text-muted" data-testid="signup-kind">
 		One free {brand.name} account for every dropzone you jump at. Running a dropzone?
 		<a href="/signup?redirectTo={encodeURIComponent(NEW_DZ)}" class="font-medium text-primary hover:underline">Set up your dropzone</a>

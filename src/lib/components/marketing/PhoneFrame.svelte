@@ -13,7 +13,7 @@
 	aria-hidden="true"
 >
 	<div class="relative overflow-hidden rounded-[2.1rem] border border-border bg-bg">
-		<div class="flex h-9 items-center justify-between px-6 pt-1 text-[11px] font-semibold tabular-nums">
+		<div class="flex h-9 items-center justify-between px-6 pt-1 text-[11px] font-medium tabular-nums">
 			<span>09:48</span>
 			<span class="h-5 w-20 rounded-full bg-black dark:bg-black/80"></span>
 			<span class="flex items-center gap-1">

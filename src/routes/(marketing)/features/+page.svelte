@@ -113,11 +113,10 @@
 <Seo title="Features" description="Every {brand.name} feature for dropzones and jumpers: manifest, tandems, waivers, wallets, staff pay, gear, reports, logbooks and import." />
 
 <section class="relative isolate border-b border-border">
-	<div class="bg-chart absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden="true"></div>
 	<div class="mx-auto max-w-6xl px-5 pt-16 pb-14 sm:px-8 sm:pt-24 sm:pb-20">
-		<p class="font-mono text-xs font-medium tracking-[0.16em] text-primary uppercase">Features</p>
-		<h1 class="mt-4 max-w-3xl text-4xl font-[580] tracking-[-0.03em] text-balance sm:text-6xl">
-			Everything in the box, in plain words.
+		<p class="font-mono text-[13px] text-muted">Features</p>
+		<h1 class="mt-4 max-w-3xl text-4xl font-medium tracking-[-0.03em] text-balance sm:text-6xl">
+			Everything in the box, in plain words
 		</h1>
 		<p class="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
 			One app for the whole dropzone day, and a logbook that follows each jumper. Here is what it does today.
@@ -140,7 +139,7 @@
 				<div class="flex items-baseline gap-4">
 					<span class="font-mono text-xs text-subtle tabular-nums">{String(i + 1).padStart(2, '0')}</span>
 					<div>
-						<h2 id="{g.id}-h" class="text-2xl font-[580] tracking-[-0.02em] sm:text-3xl">{g.title}</h2>
+						<h2 id="{g.id}-h" class="text-2xl font-medium tracking-[-0.02em] sm:text-3xl">{g.title}</h2>
 						<p class="mt-2 text-muted">
 							{g.intro}
 							<span class="ml-1 rounded-full border border-border px-2 py-0.5 align-middle text-[11px] font-medium text-muted"
@@ -164,7 +163,7 @@
 
 <section class="border-t border-border">
 	<div class="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-16 sm:px-8 md:flex-row md:items-center md:justify-between">
-		<h2 class="text-2xl font-[580] tracking-tight sm:text-3xl">Try it with your own loads.</h2>
+		<h2 class="text-2xl font-medium tracking-tight sm:text-3xl">Try it with your own loads</h2>
 		<div class="flex flex-col gap-3 sm:flex-row">
 			<a href="/signup" class="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 font-medium text-primary-fg transition-colors hover:bg-brand-600">Create an account</a>
 			<a href="/self-host" class="inline-flex h-11 items-center justify-center rounded-xl border border-border-strong px-5 font-medium transition-colors hover:bg-surface-2">Self-host it</a>

@@ -51,14 +51,12 @@
 <div class="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
 	<div class="space-y-4 lg:col-span-2">
 		<!-- hero / check-in -->
-		<div class="relative overflow-hidden rounded-3xl border border-primary/25 bg-linear-to-br from-primary/15 via-surface to-surface p-5 sm:p-6">
+		<div class="relative overflow-hidden rounded-2xl border border-border bg-surface p-5 sm:p-6">
 			{#if dz.photo}
 				<div class="relative -mx-5 -mt-5 mb-5 sm:-mx-6 sm:-mt-6">
 					<img src={dz.photo} alt="{dz.name}" width="1200" height="400" class="h-40 w-full object-cover sm:h-56" decoding="async" data-testid="dz-photo" />
 					<div class="absolute inset-0 bg-linear-to-t from-surface via-transparent to-transparent"></div>
 				</div>
-			{:else}
-				<div class="pointer-events-none absolute -top-20 -right-16 size-56 rounded-full bg-primary/20 blur-3xl"></div>
 			{/if}
 			<div class="relative flex flex-wrap items-center gap-2">
 				{#if open}<Badge tone={open.tone} dot>{open.label}</Badge>{/if}
@@ -114,7 +112,7 @@
 		<Card title="Team & aircraft">
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<div>
-					<p class="text-xs font-medium tracking-wider text-muted uppercase">Staff</p>
+					<p class="text-xs font-medium text-muted">Staff</p>
 					{#if data.staffCounts.length}
 						<ul class="mt-2 space-y-1.5 text-sm">
 							{#each data.staffCounts as s (s.role)}
@@ -125,7 +123,7 @@
 					<p class="mt-3 text-sm text-muted"><span class="font-medium text-fg tabular-nums">{data.jumpers}</span> jumpers</p>
 				</div>
 				<div>
-					<p class="text-xs font-medium tracking-wider text-muted uppercase">Aircraft</p>
+					<p class="text-xs font-medium text-muted">Aircraft</p>
 					{#if data.aircraft.length}
 						<ul class="mt-2 space-y-1.5 text-sm">
 							{#each data.aircraft as a (a.id)}

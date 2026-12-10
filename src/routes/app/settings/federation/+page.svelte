@@ -31,7 +31,7 @@
 <div class="mx-auto max-w-5xl">
 	<header>
 		<div class="flex items-center gap-2">
-			<h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Federation</h1>
+			<h1 class="text-2xl font-medium tracking-tight sm:text-3xl">Federation</h1>
 			<Badge tone="brand">{data.mode === 'global' ? 'Global instance' : 'Dropzone instance'}</Badge>
 		</div>
 		<p class="mt-1 max-w-2xl text-muted">

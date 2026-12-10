@@ -25,7 +25,7 @@
 		{#each data.active as rig (rig.id)}<RigCard {rig} level={2} />{/each}
 	</div>
 	{#if data.retired.length}
-		<h2 class="mt-8 mb-3 text-sm font-semibold tracking-wider text-muted uppercase">Retired</h2>
+		<h2 class="mt-8 mb-3 text-sm font-medium text-muted">Retired</h2>
 		<div class="grid grid-cols-1 gap-4 opacity-75 lg:grid-cols-2">
 			{#each data.retired as rig (rig.id)}<RigCard {rig} />{/each}
 		</div>

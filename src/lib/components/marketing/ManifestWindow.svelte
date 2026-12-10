@@ -11,13 +11,13 @@
 
 	type Pay = { label: string; tone: 'ok' | 'warn' | 'info' };
 	const slots: { n: number; name: string; initials: string; hue: string; jump: string; alt: string; pay: Pay }[] = [
-		{ n: 1, name: 'Ruan Steyn', initials: 'RS', hue: 'from-sky-400 to-indigo-500', jump: 'Wingsuit', alt: '13 500', pay: { label: 'Wallet R420', tone: 'ok' } },
-		{ n: 2, name: 'Naledi Mokoena', initials: 'NM', hue: 'from-emerald-400 to-teal-600', jump: '4-way FS', alt: '13 500', pay: { label: 'Ticket', tone: 'ok' } },
-		{ n: 3, name: 'Kim Naidoo', initials: 'KN', hue: 'from-fuchsia-400 to-purple-600', jump: '4-way FS', alt: '13 500', pay: { label: 'Wallet R380', tone: 'ok' } },
-		{ n: 4, name: 'Pieter van Wyk', initials: 'PW', hue: 'from-amber-400 to-orange-600', jump: 'Tandem · TI', alt: '13 500', pay: { label: 'Staff', tone: 'info' } },
-		{ n: 5, name: 'Sarah Jones', initials: 'SJ', hue: 'from-rose-400 to-pink-600', jump: 'Tandem · passenger', alt: '13 500', pay: { label: 'Booking T-1042', tone: 'ok' } },
-		{ n: 6, name: 'Lebo Dlamini', initials: 'LD', hue: 'from-cyan-400 to-sky-600', jump: 'Video · outside', alt: '13 500', pay: { label: 'Staff', tone: 'info' } },
-		{ n: 7, name: 'Aisha Patel', initials: 'AP', hue: 'from-lime-400 to-green-600', jump: 'AFF level 4', alt: '13 500', pay: { label: 'Owes R1 950', tone: 'warn' } }
+		{ n: 1, name: 'Ruan Steyn', initials: 'RS', hue: 'bg-sky-700', jump: 'Wingsuit', alt: '13 500', pay: { label: 'Wallet R420', tone: 'ok' } },
+		{ n: 2, name: 'Naledi Mokoena', initials: 'NM', hue: 'bg-emerald-700', jump: '4-way FS', alt: '13 500', pay: { label: 'Ticket', tone: 'ok' } },
+		{ n: 3, name: 'Kim Naidoo', initials: 'KN', hue: 'bg-fuchsia-700', jump: '4-way FS', alt: '13 500', pay: { label: 'Wallet R380', tone: 'ok' } },
+		{ n: 4, name: 'Pieter van Wyk', initials: 'PW', hue: 'bg-amber-700', jump: 'Tandem · TI', alt: '13 500', pay: { label: 'Staff', tone: 'info' } },
+		{ n: 5, name: 'Sarah Jones', initials: 'SJ', hue: 'bg-rose-700', jump: 'Tandem · passenger', alt: '13 500', pay: { label: 'Booking T-1042', tone: 'ok' } },
+		{ n: 6, name: 'Lebo Dlamini', initials: 'LD', hue: 'bg-cyan-700', jump: 'Video · outside', alt: '13 500', pay: { label: 'Staff', tone: 'info' } },
+		{ n: 7, name: 'Aisha Patel', initials: 'AP', hue: 'bg-green-700', jump: 'AFF level 4', alt: '13 500', pay: { label: 'Owes R1 950', tone: 'warn' } }
 	];
 
 	const payTone = {
@@ -28,7 +28,7 @@
 </script>
 
 <div
-	class="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_40px_120px_-30px_rgb(4_12_32/0.55)] ring-1 ring-black/[0.02] dark:shadow-[0_40px_140px_-30px_rgb(30_107_255/0.35)]"
+	class="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_8px_24px_rgb(0_0_0/0.06)] dark:shadow-[0_24px_64px_-24px_rgb(0_0_0/0.6)]"
 	aria-hidden="true"
 >
 	<!-- window bar -->
@@ -74,7 +74,7 @@
 		<!-- loads -->
 		<div class="hidden border-r border-border p-3 md:block">
 			<div class="mb-2 flex items-center justify-between px-1">
-				<p class="text-[11px] font-medium tracking-wider text-subtle uppercase">Today · 6 loads</p>
+				<p class="text-xs font-medium text-subtle">Today · 6 loads</p>
 				<span class="rounded-md bg-primary px-1.5 py-0.5 text-[11px] font-medium text-primary-fg">+ Load</span>
 			</div>
 			<ul class="space-y-2">
@@ -85,7 +85,7 @@
 							: 'border-border'}"
 					>
 						<div class="flex items-center justify-between">
-							<p class="text-sm font-semibold">Load {l.n}</p>
+							<p class="text-sm font-medium">Load {l.n}</p>
 							<p class="font-mono text-sm tabular-nums {l.active ? 'text-primary' : 'text-muted'}">
 								{l.call}<span class="text-[10px]">m</span>
 							</p>
@@ -106,17 +106,17 @@
 		<div class="min-w-0 p-4 sm:p-5">
 			<div class="flex flex-wrap items-start justify-between gap-4">
 				<div>
-					<p class="text-[11px] font-medium tracking-wider text-subtle uppercase">Load 7 · Caravan ZS-SKY</p>
-					<p class="mt-1 text-lg font-semibold tracking-tight">14 of 16 slots · 13 500 ft</p>
+					<p class="text-xs font-medium text-subtle">Load 7 · Caravan ZS-SKY</p>
+					<p class="mt-1 text-lg font-medium tracking-tight">14 of 16 slots · 13 500 ft</p>
 				</div>
 				<div class="rounded-xl border border-primary/30 bg-primary/[0.07] px-3.5 py-2 text-right">
-					<p class="text-[10px] font-medium tracking-wider text-primary uppercase">Call</p>
-					<p class="font-mono text-2xl leading-none font-semibold text-primary tabular-nums">12:00</p>
+					<p class="text-xs font-medium text-primary">Call</p>
+					<p class="font-mono text-2xl leading-none font-medium text-primary tabular-nums">12:00</p>
 				</div>
 			</div>
 
 			<div class="mt-4 overflow-hidden rounded-xl border border-border">
-				<div class="grid grid-cols-[1.75rem_1fr_auto] gap-3 border-b border-border bg-surface-2/50 px-3 py-2 text-[11px] font-medium text-subtle uppercase sm:grid-cols-[1.75rem_1.3fr_1fr_4rem_auto]">
+				<div class="grid grid-cols-[1.75rem_1fr_auto] gap-3 border-b border-border bg-surface-2/50 px-3 py-2 text-xs font-medium text-subtle sm:grid-cols-[1.75rem_1.3fr_1fr_4rem_auto]">
 					<span>#</span><span>Jumper</span><span class="hidden sm:block">Jump</span><span class="hidden sm:block">Alt</span><span class="text-right">Paid</span>
 				</div>
 				<ul class="divide-y divide-border">
@@ -124,7 +124,7 @@
 						<li class="grid grid-cols-[1.75rem_1fr_auto] items-center gap-3 px-3 py-2 text-[13px] sm:grid-cols-[1.75rem_1.3fr_1fr_4rem_auto]">
 							<span class="font-mono text-xs text-subtle tabular-nums">{s.n}</span>
 							<span class="flex min-w-0 items-center gap-2">
-								<span class="grid size-6 shrink-0 place-items-center rounded-full bg-gradient-to-br {s.hue} text-[9px] font-semibold text-white">{s.initials}</span>
+								<span class="grid size-6 shrink-0 place-items-center rounded-full {s.hue} text-[10px] font-medium text-white">{s.initials}</span>
 								<span class="truncate font-medium">{s.name}</span>
 							</span>
 							<span class="hidden truncate text-muted sm:block">{s.jump}</span>

@@ -85,7 +85,7 @@
 	<header class="flex items-start justify-between gap-3 p-4 sm:p-5">
 		<div class="min-w-0">
 			<div class="flex flex-wrap items-center gap-2">
-				<h3 class="text-lg font-semibold tracking-tight">Load {load.loadNumber}</h3>
+				<h3 class="text-lg font-medium tracking-tight">Load {load.loadNumber}</h3>
 				<Badge {tone} dot>{jumperLoadStatusLabel(load.status as LoadStatus, load.callDueAt, now)}</Badge>
 				{#if load.refuel}<Badge tone="warning">Plane refuel</Badge>{/if}
 				{#if load.shutdownMinutes}<Badge tone="warning">Shutdown {load.shutdownMinutes} min</Badge>{/if}

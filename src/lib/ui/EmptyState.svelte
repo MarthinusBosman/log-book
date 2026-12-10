@@ -27,7 +27,7 @@
 			{@render icon()}
 		</div>
 	{/if}
-	<svelte:element this={`h${level}`} class="text-base font-semibold tracking-tight text-fg">{title}</svelte:element>
+	<svelte:element this={`h${level}`} class="text-base font-medium tracking-tight text-fg">{title}</svelte:element>
 	{#if description}<p class="mt-1.5 max-w-sm text-sm text-muted">{description}</p>{/if}
 	{#if action}<div class="mt-5">{@render action()}</div>{/if}
 </div>

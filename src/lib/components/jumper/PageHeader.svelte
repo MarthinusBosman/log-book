@@ -28,7 +28,7 @@
 				</span>
 			{/if}
 			<div class="min-w-0">
-				<h1 class="truncate text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+				<h1 class="truncate text-2xl font-medium tracking-tight sm:text-3xl">{title}</h1>
 				{#if description}<p class="mt-0.5 text-sm text-muted">{description}</p>{/if}
 			</div>
 		</div>

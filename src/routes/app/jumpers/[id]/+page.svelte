@@ -51,7 +51,7 @@
 	<div class="flex min-w-0 items-center gap-4">
 		<Avatar name={data.user.name} src={data.user.avatar} size="lg" />
 		<div class="min-w-0">
-			<h1 class="truncate text-2xl font-semibold tracking-tight">{data.user.name}</h1>
+			<h1 class="truncate text-2xl font-medium tracking-tight">{data.user.name}</h1>
 			<p class="truncate text-sm text-muted">{data.user.email}{data.user.phone ? ` · ${data.user.phone}` : ''}</p>
 			<div class="mt-2 flex flex-wrap gap-1">
 				{#each data.roles as r (r)}<Badge tone={r === 'jumper' ? 'neutral' : 'brand'}>{ROLE_LABELS[r]}</Badge>{/each}
@@ -61,7 +61,7 @@
 	</div>
 	{#if data.walletEnabled}
 		<div class="rounded-2xl border border-border bg-surface px-5 py-3 sm:text-right">
-			<p class="text-xs font-medium tracking-wide text-muted uppercase">Wallet</p>
+			<p class="text-xs font-medium text-muted">Wallet</p>
 			<p class="text-2xl font-semibold tabular-nums {(data.account?.availableMinor ?? 0) < 0 ? 'text-danger' : ''}">{money(data.account?.availableMinor ?? 0)}</p>
 			{#if data.account?.pendingMinor}<p class="text-xs text-muted">{money(data.account.pendingMinor)} held for jumps</p>{/if}
 		</div>
@@ -106,7 +106,7 @@
 		</dl>
 		<StaffPasaPanel check={data.pasa} profileName={data.user.name} canReview={data.canReviewPasa} isSelf={data.isSelf} today={data.pasaToday} />
 		{#if data.ratings.length}
-			<h3 class="mt-5 text-xs font-medium tracking-wide text-muted uppercase">Ratings</h3>
+			<h3 class="mt-5 text-xs font-medium text-muted">Ratings</h3>
 			<div class="mt-2 flex flex-wrap gap-1">
 				{#each data.ratings as r (r.body + r.rating)}
 					<Badge tone={r.expiresOn && r.expiresOn < data.pasaToday ? 'danger' : 'neutral'}>
@@ -170,7 +170,7 @@
 								role="tab"
 								aria-selected={kind === k.id}
 								onclick={() => (kind = k.id)}
-								class={cn('h-8 rounded-lg px-3 text-sm font-medium transition-all', kind === k.id ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg')}
+								class={cn('h-8 rounded-lg px-3 text-sm font-medium transition-[background-color,border-color,color,box-shadow]', kind === k.id ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg')}
 							>
 								{k.label}
 							</button>
@@ -214,7 +214,7 @@
 				<div class="mt-3 overflow-x-auto">
 					<table class="w-full text-sm">
 						<thead>
-							<tr class="border-y border-border bg-surface-2/60 text-left text-xs tracking-wide text-muted uppercase">
+							<tr class="border-y border-border bg-surface-2/60 text-left text-xs text-muted">
 								<th class="hidden py-2 pr-3 pl-5 font-medium sm:table-cell">When</th>
 								<th class="py-2 pr-3 pl-5 font-medium sm:pl-3">Entry</th>
 								<th class="hidden px-3 py-2 font-medium sm:table-cell">By</th>
@@ -253,7 +253,7 @@
 			<div class="mt-3 overflow-x-auto">
 				<table class="w-full text-sm">
 					<thead>
-						<tr class="border-y border-border bg-surface-2/60 text-left text-xs tracking-wide text-muted uppercase">
+						<tr class="border-y border-border bg-surface-2/60 text-left text-xs text-muted">
 							<th class="hidden py-2 pr-3 pl-5 font-medium sm:table-cell">Day</th>
 							<th class="hidden px-3 py-2 font-medium sm:table-cell">Load</th>
 							<th class="py-2 pr-3 pl-5 font-medium sm:px-3">Jump</th>

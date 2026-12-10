@@ -27,7 +27,7 @@
 			<div class="mx-auto grid size-14 place-items-center rounded-2xl bg-success/15 text-success">
 				<MIcon name="check" class="size-7" strokeWidth={2.5} />
 			</div>
-			<h2 class="mt-4 text-lg font-semibold tracking-tight">Load {summary.loadNumber} completed</h2>
+			<h2 class="mt-4 text-lg font-medium tracking-tight">Load {summary.loadNumber} completed</h2>
 			<p class="mt-1 text-sm text-muted">Logged on everyone's logbook. Blue skies!</p>
 		</div>
 		<dl class="mt-5 grid grid-cols-2 gap-2">

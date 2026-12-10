@@ -135,7 +135,7 @@
 				<SortTh {sorter} key="name" label="Jumper" class="pl-4" />
 				<SortTh {sorter} key="licence" label="Licence" class="hidden md:table-cell" />
 				<SortTh {sorter} key="membership" label="Membership" class="hidden sm:table-cell" />
-				{#if data.waiverRequired}<th class="hidden px-3 py-2.5 text-left text-xs font-medium tracking-wide text-muted uppercase lg:table-cell">Waiver</th>{/if}
+				{#if data.waiverRequired}<th class="hidden px-3 py-2.5 text-left text-xs font-medium text-muted lg:table-cell">Waiver</th>{/if}
 				<SortTh {sorter} key="balance" label="Balance" align="right" class="pr-4" />
 			</tr>
 		</thead>

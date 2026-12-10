@@ -36,7 +36,7 @@
 		<p class="text-[11px] text-muted">Logbook</p>
 		<p class="text-[11px] text-muted">14 Nov 2026</p>
 	</div>
-	<p class="text-lg font-semibold tracking-tight">Jump 412</p>
+	<p class="text-lg font-medium tracking-tight">Jump 412</p>
 
 	<dl class="mt-3 divide-y divide-border rounded-xl border border-border bg-surface text-[12px]">
 		{#each rows as [k, v] (k)}

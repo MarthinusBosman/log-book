@@ -67,7 +67,7 @@
 	<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
 		<section class="rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:order-2 lg:self-start" data-testid="logbook-breakdown">
 			<div class="flex items-center justify-between gap-2">
-				<h2 class="font-semibold tracking-tight">Breakdown</h2>
+				<h2 class="font-medium tracking-tight">Breakdown</h2>
 				<nav aria-label="Breakdown by" class="inline-flex rounded-lg border border-border bg-surface-2/60 p-0.5 text-xs" data-testid="breakdown-tabs">
 					{#each TABS as [id, label] (id)}
 						<a

@@ -22,7 +22,7 @@
 		{#each steps as s, i (s.label)}
 			<li class="flex items-center gap-2 {s.current ? 'font-medium text-fg' : 'text-muted'}">
 				<span
-					class="grid size-5 place-items-center rounded-full text-[10px] font-semibold {s.done
+					class="grid size-5 place-items-center rounded-full text-[10px] font-medium {s.done
 						? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
 						: 'bg-primary text-primary-fg'}"
 				>
@@ -38,7 +38,7 @@
 	<div class="mt-5 grid grid-cols-3 gap-2">
 		{#each counts as c (c.label)}
 			<div class="rounded-xl border border-border bg-bg/50 px-3 py-2.5">
-				<p class="font-mono text-xl font-semibold tabular-nums">{c.n}</p>
+				<p class="font-mono text-xl font-medium tabular-nums">{c.n}</p>
 				<p class="text-[12px] text-muted">{c.label}</p>
 			</div>
 		{/each}

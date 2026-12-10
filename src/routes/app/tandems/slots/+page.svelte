@@ -65,7 +65,7 @@
 <div class="flex flex-wrap items-center gap-3">
 	<span class="hidden size-10 place-items-center rounded-xl border border-border bg-surface text-primary sm:grid"><Icon name="calendar" /></span>
 	<div class="mr-auto">
-		<h1 class="text-2xl font-semibold tracking-tight">Booking slots</h1>
+		<h1 class="text-2xl font-medium tracking-tight">Booking slots</h1>
 		<p class="text-sm text-muted">When customers can book a tandem online, and how many places each time has.</p>
 	</div>
 	<Button variant="secondary" href="/dz/{data.dz.slug}/book" target="_blank"><Icon name="globe" class="size-4" /> View booking page</Button>
@@ -151,7 +151,7 @@
 	<div class="flex flex-col gap-6">
 		<!-- weekly -->
 		<section>
-			<h2 class="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wider text-subtle uppercase">Every week</h2>
+			<h2 class="mb-2 flex items-center gap-2 text-xs font-medium text-subtle">Every week</h2>
 			{#if data.recurring.length}
 				<div class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
 					{#each byWeekday.filter((d) => d.slots.length) as d (d.label)}
@@ -179,7 +179,7 @@
 
 		<!-- dated -->
 		<section>
-			<h2 class="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wider text-subtle uppercase">By date</h2>
+			<h2 class="mb-2 flex items-center gap-2 text-xs font-medium text-subtle">By date</h2>
 			{#if data.dated.length}
 				<ul class="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
 					{#each visible as d (d.date)}

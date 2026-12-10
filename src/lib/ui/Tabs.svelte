@@ -42,7 +42,7 @@
 
 	const tabClass = (active: boolean) =>
 		cn(
-			'inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 whitespace-nowrap text-sm font-medium transition-all duration-150',
+			'inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 whitespace-nowrap text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150',
 			active ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg'
 		);
 </script>

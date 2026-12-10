@@ -26,7 +26,7 @@
 					href={href(tab.slug)}
 					aria-current={active(tab.slug) ? 'page' : undefined}
 					class={cn(
-						'inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-all',
+						'inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow]',
 						active(tab.slug) ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg'
 					)}
 				>

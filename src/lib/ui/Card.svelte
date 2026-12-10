@@ -33,7 +33,7 @@
 <div
 	class={cn(
 		'rounded-2xl border border-border bg-surface',
-		interactive && 'transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-lg hover:shadow-black/10',
+		interactive && 'transition-colors duration-150 hover:border-border-strong',
 		className
 	)}
 	{...rest}
@@ -41,7 +41,7 @@
 	{#if title || actions}
 		<div class="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
 			<div class="min-w-0">
-				{#if title}<svelte:element this={`h${level}`} class="font-semibold tracking-tight text-fg">{title}</svelte:element>{/if}
+				{#if title}<svelte:element this={`h${level}`} class="font-medium text-fg">{title}</svelte:element>{/if}
 				{#if description}<p class="mt-0.5 text-sm text-muted">{description}</p>{/if}
 			</div>
 			{#if actions}<div class="flex shrink-0 items-center gap-2">{@render actions()}</div>{/if}

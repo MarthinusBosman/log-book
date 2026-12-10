@@ -114,7 +114,7 @@
 							{#each team.members as m (m.id)}
 								<label class="relative inline-flex cursor-pointer select-none">
 									<input type="checkbox" name="memberIds" value={m.id} bind:group={memberIds} class="peer sr-only" />
-									<span class="inline-flex h-10 items-center rounded-xl border border-border bg-surface px-3.5 text-sm font-medium text-muted transition-all peer-checked:border-primary/50 peer-checked:bg-primary/10 peer-checked:text-fg peer-focus-visible:outline-2 peer-focus-visible:outline-ring">{m.name}</span>
+									<span class="inline-flex h-10 items-center rounded-xl border border-border bg-surface px-3.5 text-sm font-medium text-muted transition-[background-color,border-color,color,box-shadow] peer-checked:border-primary/50 peer-checked:bg-primary/10 peer-checked:text-fg peer-focus-visible:outline-2 peer-focus-visible:outline-ring">{m.name}</span>
 								</label>
 							{/each}
 						</div>
@@ -159,7 +159,7 @@
 				<p class="text-muted">
 					{mode === 'team' ? `${people} × ${formatMoney(each, currency)}` : mode === 'change' ? 'New price' : 'Your slot'}
 				</p>
-				<p class="text-xl font-semibold tracking-tight tabular-nums" data-testid="live-price">{formatMoney(total, currency)}</p>
+				<p class="text-xl font-medium tracking-tight tabular-nums" data-testid="live-price">{formatMoney(total, currency)}</p>
 				{#if wallet && mode !== 'team'}
 					<p class={cn('text-xs', short ? 'text-danger' : 'text-muted')} data-testid="wallet-note">
 						Wallet: {formatMoney(wallet.availableMinor, wallet.currency)} available{short

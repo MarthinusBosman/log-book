@@ -11,16 +11,14 @@
 		icon?: Snippet;
 		class?: string;
 	};
-	let { label, value, hint, delta, trend = 'flat', icon, class: className }: Props = $props();
+	// `icon` is accepted for older callers but not drawn: a stat card is its label, figure and hint.
+	let { label, value, hint, delta, trend = 'flat', class: className }: Props = $props();
 	const trendClass = { up: 'text-success', down: 'text-danger', flat: 'text-muted' };
 </script>
 
 <div class={cn('rounded-2xl border border-border bg-surface p-5', className)}>
-	<div class="flex items-center justify-between gap-3">
-		<p class="text-sm font-medium text-muted">{label}</p>
-		{#if icon}<span class="text-subtle">{@render icon()}</span>{/if}
-	</div>
-	<p class="mt-2 text-3xl font-semibold tracking-tight text-fg tabular-nums">{value}</p>
+	<p class="text-sm text-muted">{label}</p>
+	<p class="mt-2 text-3xl font-medium tracking-tight text-fg tabular-nums">{value}</p>
 	{#if delta || hint}
 		<p class="mt-1 text-sm">
 			{#if delta}<span class={cn('font-medium', trendClass[trend])}>{delta}</span>{/if}
