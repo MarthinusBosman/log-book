@@ -33,6 +33,33 @@ export function canFocus(el: Element | null | undefined): el is HTMLElement {
 }
 
 const CONTROL = ':is(input:not([type=hidden]), button, select, textarea, a[href]):not(:disabled)';
+// Tab stops a user can land on next to a removed row (adds <summary>: ConfirmAction triggers).
+const STOP = ':is(input:not([type=hidden]), button, select, textarea, a[href], summary):not(:disabled)';
+
+/** Tab stops right after / before the row the form sits in, outside it (recorded at submit time). */
+export type Neighbours = { next: HTMLElement | null; prev: HTMLElement | null };
+
+/**
+ * The form's row (`li`, `tr`, `[data-row]`, else the form) and the closest usable tab stops after
+ * and before it in document order. A delete removes the row (and the form with it) from the page,
+ * so these are recorded before the request and tried when nothing in the form is left.
+ */
+export function neighbours(form: HTMLFormElement): Neighbours {
+	const row = form.closest<HTMLElement>('li, tr, [data-row]') ?? form;
+	const doc = form.ownerDocument;
+	let next: HTMLElement | null = null;
+	let prev: HTMLElement | null = null;
+	for (const el of doc.querySelectorAll<HTMLElement>(STOP)) {
+		if (row.contains(el) || !canFocus(el)) continue;
+		const pos = row.compareDocumentPosition(el);
+		if (pos & Node.DOCUMENT_POSITION_PRECEDING) prev = el;
+		else if (pos & Node.DOCUMENT_POSITION_FOLLOWING) {
+			next = el;
+			break;
+		}
+	}
+	return { next, prev };
+}
 
 /**
  * Candidates in order of preference after a submit from `form`:
@@ -40,21 +67,30 @@ const CONTROL = ':is(input:not([type=hidden]), button, select, textarea, a[href]
  * 2. the first control in the form's `[data-refocus]` element (a list the user picks from);
  * 3. when the form sat in a dialog that has now closed: the element that opened the dialog;
  * 4. the `[data-refocus]` element itself, if it is a tab stop (tabindex=-1): no phone keyboard;
- * 5. the first control left in the form (a row whose button was swapped for another).
+ * 5. the first control left in the form (a row whose button was swapped for another);
+ * 6. when the form itself is gone (its row was deleted): the next tab stop after the row, then the
+ *    one before it, then the page's `<main>` (tabindex=-1), so focus never falls to `<body>`.
  */
 export function focusCandidates(
 	form: HTMLFormElement,
 	submitter: Element | null,
 	// read at submit time: dialogs often drop their content on close, taking the form out of the DOM
-	dialog: HTMLDialogElement | null = form.closest('dialog')
+	dialog: HTMLDialogElement | null = form.closest('dialog'),
+	around: Neighbours | null = null
 ): (Element | null)[] {
 	const box = form.querySelector<HTMLElement>('[data-refocus]');
+	const gone = !form.isConnected;
+	const doc = form.ownerDocument;
+	const main = doc.querySelector<HTMLElement>('main[tabindex]');
 	return [
 		submitter && form.contains(submitter) ? submitter : null,
 		box?.querySelector(CONTROL) ?? null,
 		dialog && !dialog.open ? dialogOpener(dialog) : null,
 		box?.hasAttribute('tabindex') ? box : null,
-		form.querySelector(CONTROL)
+		form.querySelector(CONTROL),
+		gone ? (around?.next ?? null) : null,
+		gone ? (around?.prev ?? null) : null,
+		gone ? main : null
 	];
 }
 
@@ -67,11 +103,12 @@ export function restoreFocus(
 	form: HTMLFormElement,
 	submitter: Element | null,
 	doc: Document = form.ownerDocument,
-	dialog: HTMLDialogElement | null = form.closest('dialog')
+	dialog: HTMLDialogElement | null = form.closest('dialog'),
+	around: Neighbours | null = null
 ): void {
 	const active = doc.activeElement;
 	if (active && active !== doc.body && active.isConnected) return;
-	const target = focusCandidates(form, submitter, dialog).find(canFocus);
+	const target = focusCandidates(form, submitter, dialog, around).find(canFocus);
 	target?.focus({ preventScroll: true });
 }
 
@@ -83,9 +120,10 @@ export function focusKeeper(form: HTMLFormElement, submitter: Element | null | u
 	const doc = form.ownerDocument;
 	const hadFocus = form.contains(doc.activeElement);
 	const dialog = form.closest('dialog');
+	const around = hadFocus ? neighbours(form) : null;
 	return async () => {
 		if (!hadFocus) return;
 		await tick(); // let Svelte flush the re-render (and a dialog closing) first
-		restoreFocus(form, submitter ?? null, doc, dialog);
+		restoreFocus(form, submitter ?? null, doc, dialog, around);
 	};
 }

@@ -599,6 +599,25 @@ test('jumper forms keep keyboard focus after a save (Kit resets it to <body>)', 
 	await page.keyboard.press('Enter');
 	await expect(star).not.toHaveAttribute('aria-pressed', before!);
 	await focusStays(star);
+
+	// Deleting a row takes its form with it: focus moves to the next tab stop, not <body>.
+	await page.goto('/app/profile?tab=credentials');
+	await page.waitForLoadState('networkidle');
+	const ratingForm = page.getByTestId('rating-form');
+	for (const r of ['Coach', 'Packer']) {
+		await ratingForm.getByLabel('Rating').fill(r);
+		await ratingForm.getByRole('button', { name: 'Add' }).click();
+		await expect(page.getByTestId('ratings')).toContainText(r);
+	}
+	const ratings = page.getByTestId('ratings');
+	await ratings.getByRole('button', { name: 'Remove Coach' }).focus();
+	await page.keyboard.press('Enter');
+	await expect(ratings).not.toContainText('Coach');
+	await focusStays(ratings.getByRole('button', { name: 'Remove Packer' }));
+	// The last row: the next stop is the add form below the list.
+	await page.keyboard.press('Enter');
+	await expect(ratings).toContainText('No ratings added.');
+	await focusStays(ratingForm.getByLabel('Association'));
 });
 
 test('logbook hints: out-of-order dates and duplicate numbers are pointed out, not blocked', async ({ page }) => {
