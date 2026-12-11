@@ -203,6 +203,12 @@ test('layout: icon tiles and checkboxes stay square next to wrapping text', asyn
 		}
 	}
 	expect(misses).toEqual({});
+	// Manifest day totals wrap between items, never between a number and its word ("2 / flown").
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/app/manifest');
+	const parts = page.getByTestId('manifest-totals').locator('span.whitespace-nowrap');
+	await expect(parts).toHaveCount(4);
+	expect(await parts.evaluateAll((ps) => ps.filter((p) => p.getClientRects().length !== 1).map((p) => p.textContent))).toEqual([]);
 });
 
 test('keyboard: "Skip to content" is the first Tab stop and jumps past the navigation', async ({ page, browser }) => {
