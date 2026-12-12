@@ -165,6 +165,12 @@ export function calendarDayLabel(date: string, placesLeft: number): string {
 	return placesLeft > 0 ? `${day}, ${placesLeft} ${placesLeft === 1 ? 'place' : 'places'} left` : `${day}, unavailable`;
 }
 
+/** Spoken name for a staff day-strip link: "Saturday 12 December, 6 tandems" (not "Sat 12 6"). */
+export function stripDayLabel(date: string, count: number): string {
+	const day = fmtDay(date, { weekday: 'long', day: 'numeric', month: 'long' });
+	return `${day}, ${count ? `${count} ${count === 1 ? 'tandem' : 'tandems'}` : 'no tandems'}`;
+}
+
 /** Accessible name for an extras toggle: "Add Video for Thandi Nkosi" (single jumper: "Add Video"). */
 export function extraToggleLabel(extraTitle: string, jumperName: string | null): string {
 	return jumperName ? `Add ${extraTitle} for ${jumperName}` : `Add ${extraTitle}`;

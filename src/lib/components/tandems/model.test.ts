@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { addOnsSuffix, calendarDayLabel, extraToggleLabel, fmtDay, isFullyPaid, isUnpriced, stageCounts, tandemStage, toggleExtra } from './model.ts';
+import { addOnsSuffix, calendarDayLabel, extraToggleLabel, fmtDay, isFullyPaid, isUnpriced, stageCounts, stripDayLabel, tandemStage, toggleExtra } from './model.ts';
 
 describe('stageCounts', () => {
 	test('counts in journey order with the tandem list labels, cancelled last, empty stages skipped', () => {
@@ -38,6 +38,12 @@ describe('booking accessible names', () => {
 		expect(calendarDayLabel('2026-11-14', 1)).toBe('Saturday 14 November, 1 place left');
 		expect(calendarDayLabel('2026-11-14', 12)).toBe('Saturday 14 November, 12 places left');
 		expect(calendarDayLabel('2026-11-15', 0)).toBe('Sunday 15 November, unavailable');
+	});
+
+	test('staff day-strip links say how many tandems, not a bare number or dot', () => {
+		expect(stripDayLabel('2026-12-12', 6)).toBe('Saturday 12 December, 6 tandems');
+		expect(stripDayLabel('2026-12-12', 1)).toBe('Saturday 12 December, 1 tandem');
+		expect(stripDayLabel('2026-12-13', 0)).toBe('Sunday 13 December, no tandems');
 	});
 
 	test('extras toggles name the extra and, in a group, the jumper', () => {

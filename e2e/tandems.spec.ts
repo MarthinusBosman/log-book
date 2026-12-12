@@ -479,6 +479,9 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 			return nav.scrollWidth > nav.clientWidth && a.left >= n.left && a.right <= n.right;
 		});
 	await expect.poll(dayInView).toBe(true);
+	// Strip links are named for screen readers ("Sunday 13 December, no tandems"), not "Sun 13 ·".
+	await expect(days.locator('[aria-current="date"]')).toHaveAccessibleName(/^\w+day \d{1,2} \w+, (no tandems|\d+ tandems?)$/);
+	await expect(days.locator(`a[href="/app/tandems?day=${tomorrow}"]`)).toHaveAccessibleName(/, \d+ tandems?$/);
 	// The selected day's count stays readable on the primary fill in both themes (it was
 	// white at 60 % on the dark theme's light-blue primary, ~1.6:1). Check an empty and a
 	// booked day; colours are composited on a canvas so alpha/oklab values resolve.

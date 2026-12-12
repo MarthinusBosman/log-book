@@ -22,6 +22,7 @@
 		isFullyPaid,
 		isUnpriced,
 		limitWarnings,
+		stripDayLabel,
 		tandemStage
 	} from '#lib/components/tandems/model.ts';
 	import type { PageProps } from './$types';
@@ -99,7 +100,7 @@
 			type="search"
 			name="q"
 			value={data.q}
-			placeholder="Search name, email or confirmation number"
+			placeholder="Name, email or confirmation no."
 			aria-label="Search tandems"
 			class="h-11 w-full rounded-xl border border-border bg-surface pr-3.5 pl-10 text-[15px] outline-none placeholder:text-subtle hover:border-border-strong focus:border-primary focus:ring-4 focus:ring-primary/15"
 		/>
@@ -130,6 +131,7 @@
 			<li>
 				<a
 					href={dayHref(d.date)}
+					aria-label={stripDayLabel(d.date, d.count)}
 					aria-current={sel ? 'date' : undefined}
 					class={cn(
 						'flex w-14 flex-col items-center gap-0.5 rounded-xl border py-2 text-center transition-colors',
