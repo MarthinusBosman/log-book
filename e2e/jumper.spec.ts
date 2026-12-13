@@ -1323,6 +1323,21 @@ test('changing or leaving a load works before hydration / without JS, and leavin
 	await leave.locator('summary').click();
 	await leave.getByRole('button', { name: 'Leave load' }).click();
 	await expect(load.getByTestId('join-solo')).toBeVisible();
+
+	// Keyboard: opening, closing and completing the join panel keeps focus in the card, not <body>
+	await load.getByTestId('join-solo').focus();
+	await page.keyboard.press('Enter');
+	await expect(load.getByRole('tab', { name: 'Solo jump' })).toBeFocused();
+	await load.getByRole('button', { name: 'Close' }).focus();
+	await page.keyboard.press('Enter');
+	await expect(load.getByTestId('join-solo')).toBeFocused();
+	await page.keyboard.press('Enter');
+	await load.getByRole('button', { name: 'Join this load' }).focus();
+	await page.keyboard.press('Enter');
+	await expect(load.getByText('You’re on this load')).toBeVisible();
+	await expect(load.getByTestId('change-slot')).toBeFocused();
+	await page.waitForTimeout(300); // Kit's focus reset lands after the re-render: check it held
+	await expect(load.getByTestId('change-slot')).toBeFocused();
 });
 
 test('two dropzones: checking in makes that one active; with no dz cookie the check-in decides', async ({ page, context }) => {

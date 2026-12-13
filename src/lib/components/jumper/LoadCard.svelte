@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { JUMP_TYPE_LABELS, SELF_SERVICE_LOAD_STATUSES, formatMoney, type JumpType, type LoadStatus } from '#lib/domain/constants.ts';
@@ -53,10 +53,28 @@
 	 */
 	function closeIf(p: 'solo' | 'team' | 'change') {
 		if (panel === p) panel = 'none';
+		refocus('[data-testid=change-slot], [data-testid=join-solo]');
 	}
 	function open(e: MouseEvent, p: 'solo' | 'team') {
 		e.preventDefault();
 		panel = p;
+		refocus('[role=tab][aria-selected=true]');
+	}
+	function close() {
+		panel = 'none';
+		refocus('[data-testid=join-solo]');
+	}
+	let card = $state<HTMLElement>();
+	/**
+	 * Opening, closing or completing a panel removes the control that had focus (and Kit's
+	 * `update()` resets focus), dropping a keyboard user to `<body>`: move it to `sel` in this card.
+	 */
+	function refocus(sel: string) {
+		tick().then(() => {
+			const active = document.activeElement;
+			if (active && active !== document.body && active.isConnected) return;
+			card?.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true });
+		});
 	}
 	$effect(() => {
 		// reopen the right panel when the server returned an error for this load
@@ -75,6 +93,7 @@
 </script>
 
 <article
+	bind:this={card}
 	class={cn(
 		'overflow-hidden rounded-2xl border bg-surface transition-colors',
 		load.mine ? 'border-primary/40 shadow-[0_0_0_1px_rgb(30_107_255/0.15)]' : 'border-border'
@@ -232,7 +251,7 @@
 						<button type="button" role="tab" aria-selected={panel === 'solo'} class={cn('h-8 rounded-lg px-3 text-sm font-medium', panel === 'solo' ? 'bg-surface text-fg shadow-sm' : 'text-muted')} onclick={() => (panel = 'solo')}>Solo jump</button>
 						<button type="button" role="tab" aria-selected={panel === 'team'} class={cn('h-8 rounded-lg px-3 text-sm font-medium', panel === 'team' ? 'bg-surface text-fg shadow-sm' : 'text-muted')} onclick={() => (panel = 'team')}>Team jump</button>
 					</div>
-					<button type="button" class="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg" aria-label="Close" onclick={() => (panel = 'none')}>
+					<button type="button" class="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg" aria-label="Close" onclick={close}>
 						<JIcon name="x" class="size-4" />
 					</button>
 				</div>
