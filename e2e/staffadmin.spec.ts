@@ -537,6 +537,13 @@ test('owner runs the back office', async ({ page }) => {
 	await expect(page.getByRole('cell', { name: /Cash at manifest/ })).toBeVisible();
 	// The method reads as a word, not a raw id.
 	await expect(page.getByRole('cell', { name: /Top-up · Cash/ })).toBeVisible();
+	// Transaction type tabs: one tab stop, arrow keys switch type and move focus
+	const kinds = page.getByRole('tablist', { name: 'Transaction type' });
+	await kinds.getByRole('tab', { name: 'Add funds' }).focus();
+	await page.keyboard.press('ArrowLeft');
+	await expect(kinds.getByRole('tab', { name: 'Refund' })).toBeFocused();
+	await expect(page.getByRole('tabpanel', { name: 'Refund' })).toContainText('Money returned to the wallet');
+	await expect(kinds.getByRole('tab', { name: 'Add funds' })).toHaveAttribute('tabindex', '-1');
 
 	// Staff + reports render; CSV export works.
 	await go(page, '/app/staff');

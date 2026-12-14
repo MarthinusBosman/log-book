@@ -1328,6 +1328,14 @@ test('changing or leaving a load works before hydration / without JS, and leavin
 	await load.getByTestId('join-solo').focus();
 	await page.keyboard.press('Enter');
 	await expect(load.getByRole('tab', { name: 'Solo jump' })).toBeFocused();
+	await page.keyboard.press('ArrowRight');
+	await expect(load.getByRole('tab', { name: 'Team jump' })).toBeFocused();
+	await expect(load.getByRole('tab', { name: 'Team jump' })).toHaveAttribute('aria-selected', 'true');
+	await expect(load.getByRole('tabpanel', { name: 'Team jump' })).toBeVisible();
+	await expect(load.getByRole('tab', { name: 'Solo jump' })).toHaveAttribute('tabindex', '-1');
+	await page.keyboard.press('ArrowLeft');
+	await expect(load.getByRole('tab', { name: 'Solo jump' })).toBeFocused();
+	await expect(load.getByRole('tabpanel', { name: 'Solo jump' })).toBeVisible();
 	await load.getByRole('button', { name: 'Close' }).focus();
 	await page.keyboard.press('Enter');
 	await expect(load.getByTestId('join-solo')).toBeFocused();

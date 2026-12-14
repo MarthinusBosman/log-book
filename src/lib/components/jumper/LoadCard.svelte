@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { JUMP_TYPE_LABELS, SELF_SERVICE_LOAD_STATUSES, formatMoney, type JumpType, type LoadStatus } from '#lib/domain/constants.ts';
 	import { Badge, Button, cn, toast } from '#lib/ui/index.ts';
+	import { radioKeyTarget } from '#lib/ui/radio-keys.ts';
 	import ConfirmAction from '#lib/ui/ConfirmAction.svelte';
 	import type { LoadCard, PriceTable } from '#lib/server/jumper/manifest.ts';
 	import JIcon from './JIcon.svelte';
@@ -26,6 +27,18 @@
 		blocked?: boolean;
 	};
 	let { load, prices, currency, soloTypes, teamTypes, changeTypes, extras, teams, wallet, defaultExtras, error, blocked = false }: Props = $props();
+
+	const uid = $props.id();
+
+	/** Solo/Team tabs: arrow keys and Home/End switch tab and move focus (one tab stop). */
+	function tabKey(e: KeyboardEvent) {
+		const ids = ['solo', 'team'] as const;
+		const to = radioKeyTarget([true, true], ids.indexOf(panel as (typeof ids)[number]), e.key);
+		if (to === null) return;
+		e.preventDefault();
+		panel = ids[to];
+		document.getElementById(`${uid}-tab-${panel}`)?.focus();
+	}
 
 	let now = $state(Date.now());
 	onMount(() => {
@@ -247,19 +260,22 @@
 				</div>
 			{:else}
 				<div class="mb-4 flex items-center justify-between">
-					<div class="inline-flex gap-1 rounded-xl border border-border bg-surface-2/60 p-1" role="tablist">
-						<button type="button" role="tab" aria-selected={panel === 'solo'} class={cn('h-8 rounded-lg px-3 text-sm font-medium', panel === 'solo' ? 'bg-surface text-fg shadow-sm' : 'text-muted')} onclick={() => (panel = 'solo')}>Solo jump</button>
-						<button type="button" role="tab" aria-selected={panel === 'team'} class={cn('h-8 rounded-lg px-3 text-sm font-medium', panel === 'team' ? 'bg-surface text-fg shadow-sm' : 'text-muted')} onclick={() => (panel = 'team')}>Team jump</button>
+					<div class="inline-flex gap-1 rounded-xl border border-border bg-surface-2/60 p-1" role="tablist" aria-label="Jump kind" tabindex="-1" onkeydown={tabKey}>
+						{#each [{ id: 'solo', label: 'Solo jump' }, { id: 'team', label: 'Team jump' }] as const as t (t.id)}
+							<button type="button" role="tab" id="{uid}-tab-{t.id}" aria-controls="{uid}-panel" aria-selected={panel === t.id} tabindex={panel === t.id ? 0 : -1} class={cn('h-8 rounded-lg px-3 text-sm font-medium', panel === t.id ? 'bg-surface text-fg shadow-sm' : 'text-muted')} onclick={() => (panel = t.id)}>{t.label}</button>
+						{/each}
 					</div>
 					<button type="button" class="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg" aria-label="Close" onclick={close}>
 						<JIcon name="x" class="size-4" />
 					</button>
 				</div>
-				{#if panel === 'solo'}
-					<JoinForm mode="solo" loadId={load.id} types={soloTypes} {extras} {prices} {currency} initialExtras={defaultExtras} {wallet} error={error?.action === 'join' ? error.message : null} ondone={() => closeIf('solo')} />
-				{:else}
-					<JoinForm mode="team" loadId={load.id} types={teamTypes} {extras} {prices} {currency} {teams} {wallet} error={error?.action === 'team' ? error.message : null} ondone={() => closeIf('team')} />
-				{/if}
+				<div role="tabpanel" id="{uid}-panel" aria-labelledby="{uid}-tab-{panel}">
+					{#if panel === 'solo'}
+						<JoinForm mode="solo" loadId={load.id} types={soloTypes} {extras} {prices} {currency} initialExtras={defaultExtras} {wallet} error={error?.action === 'join' ? error.message : null} ondone={() => closeIf('solo')} />
+					{:else}
+						<JoinForm mode="team" loadId={load.id} types={teamTypes} {extras} {prices} {currency} {teams} {wallet} error={error?.action === 'team' ? error.message : null} ondone={() => closeIf('team')} />
+					{/if}
+				</div>
 			{/if}
 			{#if panel === 'none' && error?.message && (error.action === 'join' || error.action === 'leave')}
 				<p class="mt-3 text-sm text-danger" role="alert">{error.message}</p>

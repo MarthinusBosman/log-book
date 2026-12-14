@@ -530,6 +530,17 @@ test('add-to-load picker warns before submit when more people are ticked than fi
 
 	// ticking someone says so right away and keeps the button off (no round trip to learn it)
 	await page.getByRole('tab', { name: 'Members' }).click();
+	// the tab row is one tab stop: arrows / Home / End switch tab and move focus
+	await page.keyboard.press('ArrowRight');
+	await expect(page.getByRole('tab', { name: 'Custom' })).toBeFocused();
+	await expect(page.getByRole('tabpanel', { name: 'Custom' })).toBeVisible();
+	await page.keyboard.press('Home');
+	await expect(page.getByRole('tab', { name: /^Checked in/ })).toBeFocused();
+	await page.keyboard.press('ArrowLeft');
+	await expect(page.getByRole('tab', { name: 'Custom' })).toHaveAttribute('aria-selected', 'true');
+	await page.keyboard.press('ArrowLeft');
+	await expect(page.getByRole('tab', { name: 'Members' })).toBeFocused();
+	await expect(page.getByRole('tab', { name: 'Staff' })).toHaveAttribute('tabindex', '-1');
 	const over = page.getByRole('tabpanel').getByTestId('add-over');
 	const add = page.getByRole('button', { name: 'Add jumper', exact: true });
 	await expect(over).toBeHidden();

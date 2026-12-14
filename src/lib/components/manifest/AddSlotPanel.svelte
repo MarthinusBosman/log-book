@@ -3,6 +3,7 @@
 	import { Button, Input, Select } from '#lib/ui/index.ts';
 	import { ROLE_LABELS, SLOT_EXTRA_LABELS, SLOT_STAFF_ROLE_LABELS, formatMoney, type DropzoneRole, type JumpType, type SlotExtra } from '#lib/domain/constants.ts';
 	import { cn } from '#lib/ui/cn.ts';
+	import { radioKeyTarget } from '#lib/ui/radio-keys.ts';
 	import { page } from '$app/state';
 	import { act } from './forms.ts';
 	import { alsoOnLabel, formAction, pickedOverFree, rentalApplies, rentalLabel, tandemOverFree, teamOptionLabel, tandemVideoHint } from './manifest.ts';
@@ -32,6 +33,16 @@
 	const flying = (id: string) => (pilotId && id === pilotId ? 'Flying this load' : null);
 
 	let tab = $state('checked');
+	const uid = $props.id();
+
+	/** Arrow keys and Home/End switch tab and move focus (one tab stop for the tab row). */
+	function tabKey(e: KeyboardEvent) {
+		const to = radioKeyTarget(tabs.map(() => true), tabs.findIndex((t) => t.id === tab), e.key);
+		if (to === null) return;
+		e.preventDefault();
+		tab = tabs[to].id;
+		document.getElementById(`${uid}-tab-${tab}`)?.focus();
+	}
 	let busy = $state(false);
 	let lastError = $state<string | null>(null);
 
@@ -178,12 +189,15 @@
 		<span class={cn('text-xs font-medium', free === 0 ? 'text-danger' : 'text-muted')}>{free === 0 ? 'Load is full' : `${free} slot${free === 1 ? '' : 's'} left`}</span>
 	</header>
 	<div class="p-4">
-		<div role="tablist" aria-label="Who to add" class="grid grid-cols-3 gap-1 rounded-xl border border-border bg-surface-2/60 p-1">
+		<div role="tablist" aria-label="Who to add" tabindex="-1" onkeydown={tabKey} class="grid grid-cols-3 gap-1 rounded-xl border border-border bg-surface-2/60 p-1">
 			{#each tabs as t (t.id)}
 				<button
 					type="button"
 					role="tab"
+					id="{uid}-tab-{t.id}"
+					aria-controls="{uid}-panel"
 					aria-selected={tab === t.id}
+					tabindex={tab === t.id ? 0 : -1}
 					class={cn(
 						'flex h-8 items-center justify-center gap-1.5 rounded-lg px-2 text-[13px] font-medium whitespace-nowrap transition-colors',
 						tab === t.id ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg'
@@ -194,7 +208,7 @@
 				</button>
 			{/each}
 		</div>
-		<div class="mt-4" role="tabpanel">
+		<div class="mt-4" role="tabpanel" id="{uid}-panel" aria-labelledby="{uid}-tab-{tab}">
 				{#if tab === 'checked'}
 					<form method="POST" action={formAction(page.url, 'addMembers')} class="flex flex-col gap-3" use:enhance={done(() => ((selChecked = []), (rentalOn = true)))}>
 						<input type="hidden" name="loadId" value={loadId} />

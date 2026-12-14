@@ -20,6 +20,7 @@
 	import { cn } from '#lib/ui/index.ts';
 	import StaffPasaPanel from '#lib/components/memberships/StaffPasaPanel.svelte';
 	import { fmtDate, fmtDateTime } from '#lib/components/jumper/format.ts';
+	import { radioKeyTarget } from '#lib/ui/radio-keys.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -27,6 +28,15 @@
 	const symbol = $derived(currencySymbol(data.currency));
 
 	let kind = $state<'topup' | 'adjust' | 'refund'>('topup');
+
+	/** Transaction-type tabs: arrow keys and Home/End switch and move focus (one tab stop). */
+	function kindKey(e: KeyboardEvent) {
+		const to = radioKeyTarget(kinds.map(() => true), kinds.findIndex((k) => k.id === kind), e.key);
+		if (to === null) return;
+		e.preventDefault();
+		kind = kinds[to].id;
+		document.getElementById(`kind-tab-${kind}`)?.focus();
+	}
 	let pending = $state(false);
 	let amount = $state('');
 	const kinds = [
@@ -163,12 +173,15 @@
 			<Card>
 				<div class="flex flex-wrap items-center justify-between gap-3">
 					<h2 class="text-sm font-semibold">Wallet transaction</h2>
-					<div class="inline-flex rounded-xl border border-border bg-surface-2/60 p-1" role="tablist" aria-label="Transaction type">
+					<div class="inline-flex rounded-xl border border-border bg-surface-2/60 p-1" role="tablist" aria-label="Transaction type" tabindex="-1" onkeydown={kindKey}>
 						{#each kinds as k (k.id)}
 							<button
 								type="button"
 								role="tab"
+								id="kind-tab-{k.id}"
+								aria-controls="kind-panel"
 								aria-selected={kind === k.id}
+								tabindex={kind === k.id ? 0 : -1}
 								onclick={() => (kind = k.id)}
 								class={cn('h-8 rounded-lg px-3 text-sm font-medium transition-[background-color,border-color,color,box-shadow]', kind === k.id ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg')}
 							>
@@ -177,33 +190,35 @@
 						{/each}
 					</div>
 				</div>
-				<p class="mt-2 text-sm text-muted">{kinds.find((k) => k.id === kind)?.hint}</p>
-				<form
-					method="POST"
-					action="?/wallet"
-					class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[10rem_9rem_1fr_auto] sm:items-end"
-					use:enhance={toastEnhance({ pending: (v) => (pending = v), reset: true, onSuccess: () => (amount = '') })}
-				>
-					<input type="hidden" name="kind" value={kind} />
-					<MoneyField name="amount" label="Amount" {symbol} bind:value={amount} allowNegative={kind === 'adjust'} required />
-					{#if kind === 'topup'}
-						<Select
-							label="Paid by"
-							name="provider"
-							value="cash"
-							options={[
-								{ value: 'cash', label: 'Cash' },
-								{ value: 'card', label: 'Card' },
-								{ value: 'eft', label: 'EFT' },
-								{ value: 'manual', label: 'Other' }
-							]}
-						/>
-					{:else}
-						<div class="hidden sm:block"></div>
-					{/if}
-					<Input label="Reason" name="reason" required maxlength={200} placeholder={kind === 'topup' ? 'Cash at manifest' : kind === 'refund' ? 'Load 4 cancelled' : 'Account credit'} />
-					<Button type="submit" loading={pending}>Record</Button>
-				</form>
+				<div role="tabpanel" id="kind-panel" aria-labelledby="kind-tab-{kind}">
+					<p class="mt-2 text-sm text-muted">{kinds.find((k) => k.id === kind)?.hint}</p>
+					<form
+						method="POST"
+						action="?/wallet"
+						class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[10rem_9rem_1fr_auto] sm:items-end"
+						use:enhance={toastEnhance({ pending: (v) => (pending = v), reset: true, onSuccess: () => (amount = '') })}
+					>
+						<input type="hidden" name="kind" value={kind} />
+						<MoneyField name="amount" label="Amount" {symbol} bind:value={amount} allowNegative={kind === 'adjust'} required />
+						{#if kind === 'topup'}
+							<Select
+								label="Paid by"
+								name="provider"
+								value="cash"
+								options={[
+									{ value: 'cash', label: 'Cash' },
+									{ value: 'card', label: 'Card' },
+									{ value: 'eft', label: 'EFT' },
+									{ value: 'manual', label: 'Other' }
+								]}
+							/>
+						{:else}
+							<div class="hidden sm:block"></div>
+						{/if}
+						<Input label="Reason" name="reason" required maxlength={200} placeholder={kind === 'topup' ? 'Cash at manifest' : kind === 'refund' ? 'Load 4 cancelled' : 'Account credit'} />
+						<Button type="submit" loading={pending}>Record</Button>
+					</form>
+				</div>
 				{#if !data.allowNegative}<p class="mt-2 text-xs text-subtle">Negative balances are off: debits can't take the wallet below zero.</p>{/if}
 			</Card>
 		{/if}
