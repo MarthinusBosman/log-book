@@ -19,9 +19,19 @@
 				]
 			: []
 	);
+
+	function closed() {
+		summary = null;
+		// The browser returns focus to what opened the dialog, but "Complete load" is gone once the
+		// card shows Completed, so focus would fall to <body> (next Tab = skip link at the top).
+		setTimeout(() => {
+			const active = document.activeElement;
+			if (!active || active === document.body) document.querySelector<HTMLElement>('main[tabindex]')?.focus({ preventScroll: true });
+		});
+	}
 </script>
 
-<Dialog bind:open onclose={() => (summary = null)}>
+<Dialog bind:open onclose={closed}>
 	{#if summary}
 		<div class="pt-6 text-center" data-testid="complete-summary">
 			<div class="mx-auto grid size-14 place-items-center rounded-2xl bg-success/15 text-success">

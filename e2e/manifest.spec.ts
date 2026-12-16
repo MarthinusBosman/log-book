@@ -134,8 +134,11 @@ test('manifest: load lifecycle, slots, display and dashboard', async ({ page }) 
 	await expect(page.getByTestId('complete-summary')).toContainText('Load 1 completed');
 	// everyone paid: no "Still to collect" list
 	expect(await page.getByTestId('complete-unpaid').count()).toBe(0);
-	await page.getByRole('button', { name: 'Done' }).click();
+	// by keyboard: "Complete load" is gone, so focus must not fall to <body> on close
+	await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
+	await page.keyboard.press('Enter');
 	await expect(loadCard).toHaveAttribute('data-status', 'completed');
+	await expect(page.locator('main#main')).toBeFocused();
 
 	// Hangar display and the staff dashboard part
 	await page.goto('/app/display');
