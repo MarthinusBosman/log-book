@@ -88,7 +88,7 @@
 						<ul class="divide-y divide-border rounded-xl border border-border text-sm">
 							{#each preview.samples.loads as l, i (i)}
 								<li class="flex items-center justify-between gap-3 px-3 py-2">
-									<span class="tabular-nums">{l.day} · Load {l.loadNumber}</span>
+									<span class="tabular-nums">{fmtDate(l.day)} · Load {l.loadNumber}</span>
 									<span class="text-xs text-muted">{l.aircraftName ?? ''} · {l.slots} slots · {l.status}</span>
 								</li>
 							{/each}

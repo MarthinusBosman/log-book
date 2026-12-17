@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import { Badge, Button, ConfirmAction, Icon, Input, Select, canShareLinks, cn, shareOrCopy, toast } from '#lib/ui/index.ts';
 	import { SLOT_EXTRA_LABELS, formatMoney, paymentMethodLabel, type SlotExtra } from '#lib/domain/constants.ts';
-	import { fmtDateTime, relativeTime } from '#lib/components/jumper/format.ts';
+	import { fmtDate, fmtDateTime, relativeTime } from '#lib/components/jumper/format.ts';
 	import JIcon from '#lib/components/jumper/JIcon.svelte';
 	import type { PassengerDetail } from '#lib/server/tandems/detail.ts';
 	import PassengerFields from './PassengerFields.svelte';
@@ -380,7 +380,7 @@
 			{@render item('Email', p.email)}
 			{@render item('Phone', p.phone)}
 			{@render item('ID / Passport', p.idNumber)}
-			{@render item('Date of birth', p.dob ? `${p.dob}${minor ? ' (under 18)' : ''}` : null)}
+			{@render item('Date of birth', p.dob ? `${fmtDate(p.dob)}${minor ? ' (under 18)' : ''}` : null)}
 			{@render item('Weight / height', [p.weightKg && `${p.weightKg} kg`, p.heightCm && `${p.heightCm} cm`].filter(Boolean).join(' · '))}
 			{@render item('Nationality', p.nationality)}
 			{@render item('Address', [p.addressLine1, p.city, p.country].filter(Boolean).join(', '))}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import PrintSheet from '#lib/components/staffadmin/PrintSheet.svelte';
 	import { brand } from '#lib/brand.ts';
-	import { fmtTime } from '#lib/components/jumper/format.ts';
+	import { fmtDate, fmtTime } from '#lib/components/jumper/format.ts';
 	import {
 		JUMP_TYPE_LABELS,
 		LOAD_STATUS_LABELS,
@@ -19,11 +19,11 @@
 	const shift = (n: number) => new Date(Date.parse(`${data.day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 </script>
 
-<PrintSheet title="Load sheet {data.day}" back="/app/reports">
+<PrintSheet title="Load sheet {fmtDate(data.day)}" back="/app/reports">
 	<header class="flex flex-wrap items-start justify-between gap-4 border-b-2 border-zinc-900 pb-4">
 		<div>
 			<h1 class="text-2xl font-bold tracking-tight">Load Sheet</h1>
-			<p class="mt-1 text-sm"><b>{data.dzName}</b> · {data.day}</p>
+			<p class="mt-1 text-sm"><b>{data.dzName}</b> · {fmtDate(data.day)}</p>
 		</div>
 		<form method="GET" class="flex items-center gap-2 text-sm print:hidden">
 			<a href="?day={shift(-1)}" class="rounded-lg border border-zinc-300 px-2 py-1 hover:bg-zinc-100" aria-label="Previous day">←</a>
@@ -81,8 +81,8 @@
 			</table>
 		</section>
 	{:else}
-		<p class="py-16 text-center text-zinc-500">No loads on {data.day}.</p>
+		<p class="py-16 text-center text-zinc-500">No loads on {fmtDate(data.day)}.</p>
 	{/each}
 
-	<footer class="mt-10 border-t border-zinc-200 pt-3 text-xs text-zinc-500">Printed {data.today} with {brand.name}</footer>
+	<footer class="mt-10 border-t border-zinc-200 pt-3 text-xs text-zinc-500">Printed {fmtDate(data.today)} with {brand.name}</footer>
 </PrintSheet>

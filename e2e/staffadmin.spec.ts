@@ -581,6 +581,8 @@ test('owner runs the back office', async ({ page }) => {
 	await expect(page.getByText(/Generated on \d{1,2} [A-Z][a-z]{2} \d{4} with/)).toBeVisible();
 	await go(page, '/app/reports/loadsheet');
 	await expect(page.getByRole('main').getByLabel('Day', { exact: true })).toHaveAttribute('type', 'date');
+	await expect(page).toHaveTitle(/^Load sheet \d{1,2} [A-Z][a-z]{2} \d{4}/);
+	await expect(page.getByText(/^Printed \d{1,2} [A-Z][a-z]{2} \d{4} with/)).toBeVisible();
 });
 
 

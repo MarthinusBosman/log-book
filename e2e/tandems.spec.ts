@@ -330,6 +330,8 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	const drawer = page.locator('dialog[open]');
 	await expect(drawer.getByRole('heading', { name: 'Emergency contact' })).toBeVisible();
 	await expect(drawer.locator('dl > :not(dt, dd, div)')).toHaveCount(0);
+	// Date of birth reads like every other date ("5 May 1990"), not ISO.
+	await expect(drawer.getByText('5 May 1990', { exact: true })).toBeVisible();
 	// In the drawer the name sits under the dialog title (h2); as a full page it is the h1.
 	await expect(drawer.getByRole('heading', { level: 2, name: 'Pat Passenger' })).toBeVisible();
 	// Staff on a phone share the customer's booking link (share sheet still stubbed from above).
