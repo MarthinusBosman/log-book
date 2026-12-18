@@ -242,12 +242,28 @@
 			scrollTo({ top: y });
 			const i = at(y);
 			bubble.textContent = i < 0 ? 'Top of the section' : trails[i].map((h) => h.dataset.short || h.id).join(' › ');
-			bubble.style.top = `${e.clientY - r.top}px`;
+			if (e.pointerType === 'mouse') {
+				// Next to the pointer.
+				Object.assign(bubble.style, { position: '', top: `${e.clientY - r.top}px`, left: '', right: '', transform: '' });
+			} else {
+				// A thumb covers everything around it: show the label up top, under the "you are here" bar.
+				Object.assign(bubble.style, {
+					position: 'fixed',
+					top: `${bar.getBoundingClientRect().bottom + 12}px`,
+					left: '50%',
+					right: 'auto',
+					transform: 'translateX(-50%)'
+				});
+			}
 			bubble.hidden = false;
 		};
 		rail.addEventListener('pointerdown', (e) => {
 			dragging = true;
-			rail.setPointerCapture(e.pointerId);
+			try {
+				rail.setPointerCapture(e.pointerId);
+			} catch {
+				/* pointer already gone */
+			}
 			thumb.dataset.active = '';
 			clearTimeout(hideTimer);
 			scrub(e);

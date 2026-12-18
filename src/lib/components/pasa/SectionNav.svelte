@@ -103,7 +103,7 @@
 		<div
 			data-bubble
 			hidden
-			class="absolute right-8 max-w-[75vw] -translate-y-1/2 truncate rounded-lg bg-fg px-3 py-1.5 text-sm font-medium whitespace-nowrap text-bg shadow-lg"
+			class="absolute right-8 max-w-[85vw] -translate-y-1/2 truncate rounded-lg bg-fg px-3.5 py-2 text-base font-medium whitespace-nowrap text-bg shadow-lg"
 		></div>
 		<template><span class="absolute right-1.5 h-0.5 w-2 rounded-full bg-muted/70"></span></template>
 	</div>

@@ -146,3 +146,20 @@ test('PASA documents: step buttons, pull-out menu and scrubber on a section page
 	await page.mouse.up();
 	await expect(crumbs).toContainText(landing);
 });
+
+test('PASA scrubber: on a touch screen the label shows up top, clear of the thumb', async ({ page, isMobile }) => {
+	test.skip(!isMobile, 'touch');
+	await page.goto('/pasa/sop/6');
+	const rail = page.locator('[data-pasa-rail]');
+	await expect(rail).toBeVisible();
+	const box = (await rail.boundingBox())!;
+	const x = box.x + box.width / 2;
+	await rail.dispatchEvent('pointerdown', { pointerType: 'touch', pointerId: 7, clientX: x, clientY: box.y + box.height * 0.6, isPrimary: true });
+	const bubble = rail.locator('[data-bubble]');
+	await expect(bubble).toBeVisible();
+	const b = (await bubble.boundingBox())!;
+	const bar = (await page.getByTestId('pasa-crumbs').boundingBox())!;
+	expect(b.y).toBeLessThan(bar.y + bar.height + 40); // just under the bar
+	expect(b.y + b.height).toBeLessThan(box.y + box.height * 0.6 - 100); // well above the finger
+	await rail.dispatchEvent('pointerup', { pointerType: 'touch', pointerId: 7 });
+});
