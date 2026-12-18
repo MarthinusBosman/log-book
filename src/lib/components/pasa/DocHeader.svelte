@@ -6,7 +6,8 @@
 		crumbs,
 		title,
 		eyebrow,
-		page
+		page,
+		narrow = false
 	}: {
 		doc: Pick<PasaDoc, 'id' | 'title' | 'short' | 'revision' | 'source'>;
 		crumbs: { href: string; label: string }[];
@@ -14,6 +15,8 @@
 		eyebrow?: string;
 		/** First PDF page of what this page shows (deep link into the PDF). */
 		page?: number;
+		/** Match a page whose content is a single centred max-w-3xl column. */
+		narrow?: boolean;
 	} = $props();
 
 	const checked = $derived(
@@ -23,7 +26,7 @@
 	);
 </script>
 
-<section class="mx-auto max-w-6xl px-5 pt-10 pb-8 sm:px-8 sm:pt-14">
+<section class={['mx-auto px-5 pt-10 pb-8 sm:px-8 sm:pt-14', narrow ? 'max-w-3xl' : 'max-w-6xl']}>
 	{#if crumbs.length}<nav aria-label="Breadcrumb" class="mb-5 text-sm text-muted">
 		<ol class="flex flex-wrap items-center gap-1.5">
 			{#each crumbs as c, i (c.href)}

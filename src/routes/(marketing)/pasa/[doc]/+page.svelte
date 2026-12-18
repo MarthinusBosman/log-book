@@ -19,7 +19,7 @@
 />
 <svelte:head><script src="/pasa-search.js" defer></script><script src="/pasa-recent.js" defer></script><script src="/pasa-offline.js" defer></script></svelte:head>
 
-<DocHeader doc={data.doc} crumbs={[{ href: '/pasa', label: 'PASA documents' }]} title={data.doc.title} />
+<DocHeader doc={data.doc} crumbs={[{ href: '/pasa', label: 'PASA documents' }]} title={data.doc.title} narrow />
 
 <div class="mx-auto max-w-3xl px-5 pb-20 sm:px-8">
 	<RecentlyViewed doc={data.doc.id} />
