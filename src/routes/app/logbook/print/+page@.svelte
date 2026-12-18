@@ -51,39 +51,42 @@
 		</dl>
 	</header>
 
-	<table class="mt-4 w-full border-collapse text-[13px] print:text-[10.5px]" data-testid="print-table">
-		<thead>
-			<tr class="border-b border-border text-left text-xs text-muted uppercase print:border-black print:text-neutral-700">
-				<th class="py-2 pr-2 font-medium">#</th>
-				<th class="py-2 pr-2 font-medium">Date</th>
-				<th class="py-2 pr-2 font-medium">Place</th>
-				<th class="py-2 pr-2 font-medium">Aircraft</th>
-				<th class="py-2 pr-2 text-right font-medium">Alt (ft)</th>
-				<th class="py-2 pr-2 text-right font-medium">FF</th>
-				<th class="py-2 pr-2 font-medium">Type</th>
-				<th class="py-2 pr-2 font-medium">Description</th>
-				<th class="py-2 font-medium">Signature</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each data.jumps as j (j.id)}
-				<tr class="border-b border-border/70 align-top break-inside-avoid print:border-neutral-300">
-					<td class="py-1.5 pr-2 font-medium tabular-nums">{j.jumpNumber}</td>
-					<td class="py-1.5 pr-2 whitespace-nowrap tabular-nums">{fmtDate(j.jumpDate)}</td>
-					<td class="py-1.5 pr-2">{j.place ?? ''}</td>
-					<td class="py-1.5 pr-2">{j.aircraft ?? ''}</td>
-					<td class="py-1.5 pr-2 text-right tabular-nums">{j.altitudeFt ? fmtNumber(j.altitudeFt) : ''}</td>
-					<td class="py-1.5 pr-2 text-right tabular-nums">{j.freefallSeconds ? `${j.freefallSeconds}s` : ''}</td>
-					<td class="py-1.5 pr-2">{j.jumpType ? (JUMP_TYPE_LABELS[j.jumpType as JumpType] ?? j.jumpType) : ''}</td>
-					<td class="py-1.5 pr-2">{j.description ?? ''}</td>
-					<td class="py-1.5 text-xs">
-						{#if j.signedAt}{j.signerName}{j.signerLicence ? ` (${j.signerLicence})` : ''}{#if j.signatureUrl}<img src={j.signatureUrl} alt="Signature of {j.signerName}" class="mt-0.5 block h-7 max-w-32 object-contain dark:invert print:invert-0" />{/if}{:else if j.verified}DZ verified{:else if j.signerName || j.signerLicence}<span data-testid="print-imported-signoff">{j.signerName ?? ''}{j.signerLicence ? ` (${j.signerLicence})` : ''} · imported</span>{/if}
-					</td>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (scrollable on phones: keyboard users need focus to scroll it) -->
+	<div tabindex="0" role="region" aria-label="Jumps" class="relative mt-4 overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-primary print:overflow-visible">
+		<table class="w-full border-collapse text-[13px] print:text-[10.5px]" data-testid="print-table">
+			<thead>
+				<tr class="border-b border-border text-left text-xs text-muted uppercase print:border-black print:text-neutral-700">
+					<th class="py-2 pr-2 font-medium">#</th>
+					<th class="py-2 pr-2 font-medium">Date</th>
+					<th class="py-2 pr-2 font-medium">Place</th>
+					<th class="py-2 pr-2 font-medium">Aircraft</th>
+					<th class="py-2 pr-2 text-right font-medium">Alt (ft)</th>
+					<th class="py-2 pr-2 text-right font-medium">FF</th>
+					<th class="py-2 pr-2 font-medium">Type</th>
+					<th class="py-2 pr-2 font-medium">Description</th>
+					<th class="py-2 font-medium">Signature</th>
 				</tr>
-			{:else}
-				<tr><td colspan="9" class="py-8 text-center text-muted">No jumps.</td></tr>
-			{/each}
-		</tbody>
-	</table>
+			</thead>
+			<tbody>
+				{#each data.jumps as j (j.id)}
+					<tr class="border-b border-border/70 align-top break-inside-avoid print:border-neutral-300">
+						<td class="py-1.5 pr-2 font-medium tabular-nums">{j.jumpNumber}</td>
+						<td class="py-1.5 pr-2 whitespace-nowrap tabular-nums">{fmtDate(j.jumpDate)}</td>
+						<td class="py-1.5 pr-2">{j.place ?? ''}</td>
+						<td class="py-1.5 pr-2">{j.aircraft ?? ''}</td>
+						<td class="py-1.5 pr-2 text-right tabular-nums">{j.altitudeFt ? fmtNumber(j.altitudeFt) : ''}</td>
+						<td class="py-1.5 pr-2 text-right tabular-nums">{j.freefallSeconds ? `${j.freefallSeconds}s` : ''}</td>
+						<td class="py-1.5 pr-2">{j.jumpType ? (JUMP_TYPE_LABELS[j.jumpType as JumpType] ?? j.jumpType) : ''}</td>
+						<td class="py-1.5 pr-2">{j.description ?? ''}</td>
+						<td class="py-1.5 text-xs">
+							{#if j.signedAt}{j.signerName}{j.signerLicence ? ` (${j.signerLicence})` : ''}{#if j.signatureUrl}<img src={j.signatureUrl} alt="Signature of {j.signerName}" class="mt-0.5 block h-7 max-w-32 object-contain dark:invert print:invert-0" />{/if}{:else if j.verified}DZ verified{:else if j.signerName || j.signerLicence}<span data-testid="print-imported-signoff">{j.signerName ?? ''}{j.signerLicence ? ` (${j.signerLicence})` : ''} · imported</span>{/if}
+						</td>
+					</tr>
+				{:else}
+					<tr><td colspan="9" class="py-8 text-center text-muted">No jumps.</td></tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
 	<p class="mt-4 text-xs text-muted print:text-neutral-600">Printed {fmtDate(data.printedOn)} from {brand.name}. {data.jumps.length} jumps.</p>
 </main>

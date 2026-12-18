@@ -145,6 +145,8 @@ test('jumper: check in, log + edit a jump, export, gear, profile, team, wallet',
 	await page.goto('/app/logbook/print?type=freefly');
 	await expect(page.getByTestId('print-stats')).toContainText(/Printed\s*1/);
 	await expect(page.getByTestId('print-table').locator('tbody tr')).toHaveCount(1);
+	// On a phone the wide table scrolls inside its own box; the page keeps the screen width.
+	expect(await page.evaluate(() => innerWidth)).toBe(page.viewportSize()!.width);
 
 	// Gear: add a rig, wing loading computed live
 	await page.goto('/app/my-gear/new');
