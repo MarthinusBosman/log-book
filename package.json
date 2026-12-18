@@ -24,7 +24,7 @@
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"test": "bun test src",
+		"test": "bun test src scripts",
 		"test:e2e": "playwright test",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate:d1:local": "wrangler d1 migrations apply DB --local",
@@ -32,7 +32,8 @@
 		"db:seed": "bun scripts/seed.ts",
 		"db:studio": "drizzle-kit studio",
 		"deploy:cf": "bash scripts/deploy-cf.sh",
-		"og": "bun scripts/og.ts"
+		"og": "bun scripts/og.ts",
+		"pasa:update": "bun scripts/pasa-docs/update.ts"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^5.20261110.1",
@@ -45,6 +46,7 @@
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/bun": "^1.4.4",
 		"drizzle-kit": "^0.31.11",
+		"pdfjs-dist": "4.10.38",
 		"svelte": "^5.57.2",
 		"svelte-check": "^4.6.0",
 		"tailwindcss": "^4.3.5",

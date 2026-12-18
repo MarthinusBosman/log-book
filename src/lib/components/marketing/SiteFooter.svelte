@@ -18,6 +18,7 @@
 			links: [
 				{ href: '/self-host', label: 'Self-host guide' },
 				{ href: '/#import', label: 'Import from Jump Master' },
+				{ href: '/pasa', label: 'PASA SOPs and MOP' },
 				{ href: '/#faq', label: 'FAQ' }
 			]
 		},

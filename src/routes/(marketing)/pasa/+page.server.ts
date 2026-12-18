@@ -1,0 +1,25 @@
+import { getPasaDoc, PASA_DOC_IDS, searchPasaDoc } from '#lib/server/pasa-docs/index.ts';
+import { queryTerms } from '#lib/pasa-docs/inline.ts';
+import type { PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({ url }) => {
+	const docs = await Promise.all(PASA_DOC_IDS.map((id) => getPasaDoc(id)!));
+	const q = (url.searchParams.get('q') ?? '').trim().slice(0, 200);
+	const results = q
+		? docs.map((d) => ({ id: d.id, short: d.short, ...searchPasaDoc(d, q, 30) }))
+		: null;
+	return {
+		docs: docs.map((d) => ({
+			id: d.id,
+			title: d.title,
+			short: d.short,
+			revision: d.revision,
+			pages: d.source.pages,
+			sections: d.sections.length,
+			url: d.source.url
+		})),
+		q,
+		terms: queryTerms(q),
+		results
+	};
+};

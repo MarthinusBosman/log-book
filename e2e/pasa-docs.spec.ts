@@ -1,0 +1,38 @@
+import { expect, test } from '@playwright/test';
+
+/** /pasa: the PASA manuals as web pages (converted by scripts/pasa-docs, committed JSON). */
+test('PASA documents: browse, search, land on the clause', async ({ page }) => {
+	await page.goto('/pasa');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('The PASA manuals, searchable');
+	await page.getByRole('link', { name: /PASA Manual of Procedures/ }).click();
+	await expect(page).toHaveURL(/\/pasa\/mop$/);
+	await expect(page.getByTestId('pasa-notice').getByRole('link', { name: 'PASA’s PDF' })).toHaveAttribute(
+		'href',
+		'https://www.para.co.za/Files/PASA%20Manual%20of%20Procedures.pdf'
+	);
+	const toc = page.getByTestId('pasa-toc');
+	await toc.getByRole('link', { name: 'Personnel', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Personnel');
+	await expect(page.getByRole('link', { name: /^Next/ })).toBeVisible();
+
+	// Search across both manuals: works as a plain GET form (no JS needed).
+	await page.goto('/pasa?q=wind+limits');
+	const results = page.locator('#pasa-results');
+	await expect(results.getByTestId('pasa-result-count').first()).toContainText('most of the words');
+	await results.getByRole('link', { name: /1\.2\.8.*Maximum wind conditions/ }).click();
+	await expect(page).toHaveURL(/\/pasa\/sop\/2\?q=wind(\+|%20)limits#1\.2\.8$/);
+	const clause = page.locator('[id="1.2.8"]');
+	await expect(clause).toBeInViewport();
+	await expect(clause.locator('mark').first()).toHaveText(/wind/i);
+
+	// Live search as you type on a document page.
+	await page.goto('/pasa/sop');
+	await page.getByRole('searchbox').fill('tandem master renewal');
+	await expect(page.locator('#pasa-results').getByTestId('pasa-result-count')).toContainText('1 match');
+	await expect(page).toHaveURL(/q=tandem\+master\+renewal/);
+
+	// Unknown documents/sections are 404s, the page never scrolls sideways.
+	expect((await page.goto('/pasa/sop/99'))?.status()).toBe(404);
+	await page.goto('/pasa/sop/21');
+	expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
