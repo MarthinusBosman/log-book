@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { PageModel, Rule, TextRun } from './model.ts';
-import { buildLines, convert, findGrids, titleCase, toInline, type DocConfig } from './structure.ts';
+import { buildLines, convert, findGrids, nestUnnumbered, titleCase, toInline, type DocConfig } from './structure.ts';
 import { describeChanges } from './update.ts';
 import type { PasaDoc } from '../../src/lib/pasa-docs/types.ts';
 
@@ -145,4 +145,21 @@ describe('describeChanges', () => {
 	test('identical text reports layout-only', () => {
 		expect(describeChanges(doc(['a']), doc(['a']))).toEqual(['layout-only changes (no text differences)']);
 	});
+});
+
+test('nestUnnumbered: steps go under "C Licence:", labels under their heading', () => {
+	const h = (text: string, level: 2 | 3 | 4 = 4, num?: string) => ({ t: 'h' as const, level, text, id: text, p: 1, ...(num ? { num } : {}) });
+	const blocks = [h('Licence Requirements', 2, '5'), h('B Licence:'), h('C Licence:'), h('Jump 1: Proximity'), h('Objectives:'), h('Jump 2: Docking'), h('D Licence:'), h('Coaches', 2, '6'), h('Jump 1')];
+	nestUnnumbered(blocks);
+	expect(blocks.map((b) => `${b.level} ${b.text}`)).toEqual([
+		'2 Licence Requirements',
+		'4 B Licence:',
+		'4 C Licence:',
+		'5 Jump 1: Proximity',
+		'6 Objectives:',
+		'5 Jump 2: Docking',
+		'4 D Licence:',
+		'2 Coaches',
+		'4 Jump 1'
+	]);
 });

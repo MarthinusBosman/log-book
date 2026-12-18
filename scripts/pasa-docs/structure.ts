@@ -761,6 +761,39 @@ function finishSection(s: Section, depthOffset: number) {
 		}
 		k = end;
 	}
+	nestUnnumbered(s.blocks);
+}
+
+/** "Objective", "Jump Sequence:" and friends: labels inside the heading above them. */
+const LABEL = /^(?:objectives?|jump sequence|sequence|notes?|presentation|equipment|revision|test and consolidation|briefing|debrief(?:ing)?|evaluation questions.*)\s*:?$/i;
+/** Numbered steps that belong under a "C Licence:"-style heading. */
+const STEP = /^(?:jump|level|exercise|period|day|dive|lesson)\s+\w/i;
+
+/**
+ * Unnumbered bold headings all come out at one level (the PDF gives no other clue), which makes
+ * breadcrumbs lie: AE's "Jump 1: Proximity" is part of "C Licence:", not a sibling. Nest:
+ * labels one level under the heading above them, and steps under a preceding "X:" heading.
+ */
+export function nestUnnumbered(blocks: Block[]) {
+	let anchor: Extract<Block, { t: 'h' }> | null = null; // last heading that isn't a label
+	let colon: Extract<Block, { t: 'h' }> | null = null; // open "C Licence:" heading
+	for (const b of blocks) {
+		if (b.t !== 'h') continue;
+		const text = inlineString(b.text).trim();
+		if (b.num) {
+			anchor = b;
+			colon = null;
+			continue;
+		}
+		if (LABEL.test(text)) {
+			if (anchor) b.level = Math.min(6, anchor.level + 1) as 2 | 3 | 4 | 5 | 6;
+			continue;
+		}
+		if (STEP.test(text) && colon && b.level <= colon.level) b.level = Math.min(6, colon.level + 1) as 2 | 3 | 4 | 5 | 6;
+		else if (/:$/.test(text)) colon = b;
+		else if (!STEP.test(text)) colon = null;
+		anchor = b;
+	}
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -89,3 +89,19 @@ test('PASA documents work offline once saved', async ({ page, context, browserNa
 	await expect(page.getByTestId('pasa-toc')).toBeVisible();
 	await context.setOffline(false);
 });
+
+test('PASA documents: "cat 2" in the MOP points to the SOPs; the bar keeps the discipline on a phone', async ({ page }) => {
+	await page.goto('/pasa/mop?q=cat+2');
+	await page.getByTestId('pasa-elsewhere').click();
+	await expect(page).toHaveURL(/\/pasa\/sop\?q=cat(\+|%20)2$/);
+	await expect(page.locator('#pasa-results').getByTestId('pasa-result-count')).toContainText('matches for “cat 2”');
+
+	// Deep in AE: Jump 1 sits under "C Licence"; on a narrow screen the front of the trail goes, not the discipline.
+	await page.setViewportSize({ width: 360, height: 740 });
+	await page.goto('/pasa/sop/7#jump-1-proximity');
+	const crumbs = page.getByTestId('pasa-crumbs');
+	await expect(crumbs).toContainText('AE');
+	await expect(crumbs).toContainText('Jump 1: Proximity');
+	await expect(crumbs).toContainText(/C Licence|…/);
+	expect(await crumbs.locator('ol').evaluate((ol) => ol.scrollWidth <= ol.clientWidth + 1)).toBe(true);
+});

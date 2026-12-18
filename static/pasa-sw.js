@@ -5,6 +5,8 @@
 // - Search needs the server; offline it shows the manual's contents with a note instead.
 // Scope is /pasa (registered by /pasa-offline.js); the rest of Log-Book is untouched.
 const PAGES = 'pasa-pages-v1';
+// Bump to make phones pick up a changed worker immediately (browsers also re-check daily).
+const WORKER = 2;
 const ASSETS = 'pasa-assets-v1';
 const META = 'pasa-meta-v1';
 const TIMEOUT = 3500;
@@ -113,14 +115,21 @@ async function page(request) {
 	const url = new URL(request.url);
 	const key = url.pathname + url.search;
 	const pages = await caches.open(PAGES);
-	try {
-		const res = await Promise.race([fetch(request), timeout(TIMEOUT)]);
+	const navigate = request.mode === 'navigate';
+	const network = fetch(request).then((res) => {
 		if (res.ok && !url.search) pages.put(key, res.clone());
 		return res;
+	});
+	try {
+		// Searches always wait for the server (a saved copy can't answer them). Pages wait
+		// 3.5 s, then show the saved copy while the download carries on and refreshes it.
+		if (url.searchParams.has('q')) return await network;
+		const saved = await pages.match(key);
+		if (!saved) return await network;
+		return await Promise.race([network, timeout(TIMEOUT).catch(() => saved)]);
 	} catch {
 		const saved = await pages.match(key);
 		if (saved) return saved;
-		const navigate = request.mode === 'navigate';
 		if (url.searchParams.has('q')) {
 			const base = await pages.match(url.pathname);
 			if (base && navigate)

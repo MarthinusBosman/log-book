@@ -36,6 +36,9 @@ const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'sev
 /** "Category II Jump Programme" → "Cat II", "Level Seven Skydive – Solo Skydive" → "Level 7". */
 export function headingShort(text: string): string {
 	let s = text.replace(/\s+/g, ' ').trim().replace(/:$/, '');
+	// "Formation Skydiving (FS)" → "FS": the acronym is what people say.
+	const acronym = /\(([A-Z][A-Za-z&]{1,5})\)$/.exec(s);
+	if (acronym && s.length > acronym[0].length + 2) return acronym[1];
 	s = s.replace(/\bCategory\b/g, 'Cat').replace(/\bcategory\b/g, 'cat');
 	s = s.replace(/^(Cat [IVX]+) (?:Jump )?Programme$/i, '$1');
 	s = s.replace(/^Level (\w+) Skydive\b.*$/i, (m, w: string) => {

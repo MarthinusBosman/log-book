@@ -27,6 +27,14 @@
 
 	<div id="pasa-results" class="mt-8">
 		{#if data.result}
+			{#each data.elsewhere as o (o.id)}
+				<a
+					href="/pasa/{o.id}?q={encodeURIComponent(data.q)}"
+					data-testid="pasa-elsewhere"
+					class="mb-4 block rounded-xl border-2 border-primary/50 bg-primary/5 px-4 py-3.5 font-medium transition-colors hover:bg-primary/10"
+					>Found in the {o.short}: {o.total} {o.total === 1 ? 'match' : 'matches'} for “{data.q}” →</a
+				>
+			{/each}
 			<SearchResults hits={data.result.hits} partial={data.result.partial}
 						best={data.result.best}
 						total={data.result.total} q={data.q} terms={data.terms} {hrefFor} />

@@ -124,6 +124,12 @@
 		margin-top: 1.5rem !important;
 		font-size: 1rem;
 	}
+	.pasa-h5,
+	.pasa-h6 {
+		margin-top: 1.25rem !important;
+		font-size: 0.9375rem;
+		color: var(--color-muted);
+	}
 	.pasa-hnum {
 		margin-right: 0.5rem;
 		color: var(--color-muted);

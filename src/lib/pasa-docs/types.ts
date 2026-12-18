@@ -9,7 +9,7 @@ export type Run = { s: string; b?: 1; i?: 1 };
 
 export type Block =
 	/** Heading inside a section. `num` = the manual's own numbering ("1.2"), `id` = anchor. */
-	| { t: 'h'; level: 2 | 3 | 4; num?: string; text: Inline; id: string; p: number }
+	| { t: 'h'; level: 2 | 3 | 4 | 5 | 6; num?: string; text: Inline; id: string; p: number }
 	/** Paragraph. Numbered clauses ("1.2.8 …") carry `num` + `id` so they can be linked. */
 	| { t: 'p'; text: Inline; num?: string; id?: string; indent: number; p: number }
 	/** List item: bullet ("•") or letter/number marker ("a.", "(ii)"). */

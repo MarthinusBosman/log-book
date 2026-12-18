@@ -16,4 +16,6 @@ test('headingShort', () => {
 	expect(headingShort('Level Nine Skydive – Solo Skydive – Spin Test')).toBe('Level 9');
 	expect(headingShort('Jump 3 - Sashay Wing Rotations - No Grip')).toBe('Jump 3');
 	expect(headingShort('Objectives:')).toBe('Objectives');
+	expect(headingShort('Formation Skydiving (FS)')).toBe('FS');
+	expect(headingShort('Freefall Style & Accuracy Landing and Para-Ski (SAP)')).toBe('SAP');
 });

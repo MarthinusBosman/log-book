@@ -34,21 +34,55 @@
 		if (at === shown) return;
 		shown = at;
 		const items = at < 0 ? [] : trails[at];
-		slot.replaceChildren(
-			...items.map((h, i) => {
-				const li = /** @type {HTMLElement} */ (tpl.content.firstElementChild?.cloneNode(true));
-				const a = /** @type {HTMLAnchorElement} */ (li.querySelector('a'));
-				a.href = `#${encodeURIComponent(h.id)}`;
-				a.textContent = h.dataset.short || h.id;
-				a.title = (h.textContent || '').replace(/#\s*$/, '').replace(/\s+/g, ' ').trim();
-				if (i === items.length - 1) a.setAttribute('aria-current', 'location');
-				return li;
-			})
-		);
-		// Keep the deepest crumb visible on narrow screens.
-		const ol = slot.closest('ol');
-		if (ol) ol.scrollLeft = ol.scrollWidth;
+		const make = (/** @type {HTMLElement} */ h, /** @type {boolean} */ last) => {
+			const li = /** @type {HTMLElement} */ (tpl.content.firstElementChild?.cloneNode(true));
+			const a = /** @type {HTMLAnchorElement} */ (li.querySelector('a'));
+			a.href = `#${encodeURIComponent(h.id)}`;
+			a.textContent = h.dataset.short || h.id;
+			a.title = (h.textContent || '').replace(/#\s*$/, '').replace(/\s+/g, ' ').trim();
+			if (last) a.setAttribute('aria-current', 'location');
+			return li;
+		};
+		for (const el of fixed) el.hidden = false;
+		if (sep) sep.hidden = false;
+		slot.replaceChildren(...items.map((h, i) => make(h, i === items.length - 1)));
+		fit(items, make);
 	};
+
+	// The front of the trail (PASA › SOPs) matters least; the section ("FS") and where you are
+	// ("Cat II › Jump 4") matter most. On a narrow screen drop the front, then fold the middle.
+	const ol = /** @type {HTMLElement} */ (slot.closest('ol'));
+	const fixed = /** @type {HTMLElement[]} */ ([...bar.querySelectorAll('[data-crumb-optional]')]);
+	/** @type {HTMLElement | null} */
+	const sep = bar.querySelector('[data-crumb-sep]');
+	const over = () => ol.scrollWidth > ol.clientWidth + 1;
+	/**
+	 * @param {HTMLElement[]} items
+	 * @param {(h: HTMLElement, last: boolean) => HTMLElement} make
+	 */
+	const fit = (items, make) => {
+		for (const el of fixed) {
+			if (!over()) return;
+			el.hidden = true;
+		}
+		if (sep) sep.hidden = true; // the section is first now
+
+		// Keep the last two headings, then the last one, folding the rest into "…".
+		for (const keep of [2, 1]) {
+			if (!over() || items.length <= keep) continue;
+			const folded = items.slice(0, items.length - keep);
+			const more = make(folded[folded.length - 1], false);
+			const a = /** @type {HTMLAnchorElement} */ (more.querySelector('a'));
+			a.textContent = '…';
+			a.title = folded.map((h) => h.dataset.short || h.id).join(' › ');
+			a.setAttribute('aria-label', `Up: ${a.title}`);
+			slot.replaceChildren(more, ...items.slice(-keep).map((h, i, arr) => make(h, i === arr.length - 1)));
+		}
+	};
+	addEventListener('resize', () => {
+		shown = -2;
+		update();
+	});
 	let queued = false;
 	addEventListener(
 		'scroll',

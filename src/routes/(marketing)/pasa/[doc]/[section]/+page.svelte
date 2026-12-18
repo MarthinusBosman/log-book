@@ -21,10 +21,10 @@
 <!-- Always visible "you are here": /pasa-crumbs.js adds the headings you have scrolled into. -->
 <nav aria-label="You are here" data-pasa-crumbs data-testid="pasa-crumbs" class="sticky top-16 z-40 border-b border-border bg-bg">
 	<ol class="crumbs mx-auto flex max-w-6xl items-center gap-1.5 overflow-x-auto px-5 py-2.5 text-sm whitespace-nowrap sm:px-8">
-		<li><a href="/pasa" class="text-muted hover:text-fg">PASA</a></li>
-		<li class="flex items-center gap-1.5"><span aria-hidden="true" class="text-subtle">›</span><a href={base} class="text-muted hover:text-fg">{data.doc.short}</a></li>
+		<li data-crumb-optional><a href="/pasa" class="text-muted hover:text-fg">PASA</a></li>
+		<li data-crumb-optional class="flex items-center gap-1.5"><span aria-hidden="true" class="text-subtle">›</span><a href={base} class="text-muted hover:text-fg">{data.doc.short}</a></li>
 		<li class="flex items-center gap-1.5">
-			<span aria-hidden="true" class="text-subtle">›</span><a href="{base}/{s.id}" title={label({ num: s.num ?? null, title: s.title })} class="text-muted hover:text-fg"
+			<span aria-hidden="true" class="text-subtle" data-crumb-sep>›</span><a href="{base}/{s.id}" title={label({ num: s.num ?? null, title: s.title })} class="text-muted hover:text-fg"
 				>{sectionShort(s.title)}</a
 			>
 		</li>
@@ -32,7 +32,7 @@
 	</ol>
 	<template>
 		<li class="flex items-center gap-1.5">
-			<span aria-hidden="true" class="text-subtle">›</span><a href="#top" class="text-muted hover:text-fg aria-[current=location]:font-medium aria-[current=location]:text-fg">…</a>
+			<span aria-hidden="true" class="text-subtle">›</span><a href="#top" class="inline-block max-w-[55vw] truncate align-bottom text-muted hover:text-fg aria-[current=location]:font-medium aria-[current=location]:text-fg">…</a>
 		</li>
 	</template>
 </nav>
