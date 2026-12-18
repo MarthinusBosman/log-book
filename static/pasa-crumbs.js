@@ -1,4 +1,5 @@
-// Sticky "you are here" bar on /pasa section pages: "SOPs › FS › Cat II › Jump 4". The page
+// Section page navigation on /pasa: sticky "you are here" bar, step buttons, pull-out menu and
+// scrubber. The bar: "SOPs › FS › Cat II › Jump 4". The page
 // renders the document and section; this adds the headings you have scrolled into. No JS = the
 // bar still shows document › section.
 (function () {
@@ -22,7 +23,58 @@
 		trails.push([...stack]);
 	}
 
+	// ---- step buttons: previous / next heading (labels like "Objective" skipped) -------------
+	const steps = document.querySelector('[data-pasa-steps]');
+	const places = heads.map((h, i) => i).filter((i) => !('label' in heads[i].dataset));
+	/** Heading the reader jumped to with a step button: counts as "here" while it is on screen. */
+	let pinned = -1;
+	const setStep = (/** @type {'prev' | 'next'} */ dir, /** @type {number} */ at) => {
+		const a = /** @type {HTMLAnchorElement | null} */ (steps?.querySelector(`[data-step="${dir}"]`));
+		if (!a || !steps) return;
+		const ds = /** @type {HTMLElement} */ (steps).dataset;
+		// The place to go: the heading before/after where you are, else the section before/after.
+		const target =
+			dir === 'next' ? places.find((i) => i > at) : [...places].reverse().find((i) => i < at);
+		const word = dir === 'next' ? 'Next' : 'Previous';
+		let href = null;
+		let name = null;
+		if (target !== undefined) {
+			href = `#${encodeURIComponent(heads[target].id)}`;
+			name = trails[target].map((h) => h.dataset.short || h.id).join(' › ');
+			a.dataset.index = String(target);
+		} else if (dir === 'prev' && at >= 0) {
+			href = '#top';
+			name = 'top of this section';
+			a.dataset.index = '-1';
+		} else {
+			href = dir === 'next' ? ds.sectionNext || null : ds.sectionPrev || null;
+			name = dir === 'next' ? ds.nextLabel || null : ds.prevLabel || null;
+			delete a.dataset.index;
+		}
+		a.hidden = !href;
+		if (href) {
+			a.href = href;
+			a.setAttribute('aria-label', `${word}: ${name}`);
+			a.title = `${word}: ${name}`;
+		}
+	};
+	steps?.addEventListener('click', (e) => {
+		const a = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('[data-step]'));
+		if (!a || a.dataset.index === undefined) return;
+		pinned = Number(a.dataset.index);
+		if (pinned === -1) {
+			e.preventDefault();
+			scrollTo({ top: 0 });
+			history.replaceState(history.state, '', location.pathname + location.search);
+		}
+		setTimeout(() => {
+			shown = -2;
+			update();
+		}, 60);
+	});
+
 	let shown = -2;
+	let current = -1;
 	const update = () => {
 		// The reading line: a heading counts once it is in the top ~30% of the screen.
 		const line = Math.max(bar.getBoundingClientRect().bottom + 56, innerHeight * 0.3);
@@ -31,6 +83,15 @@
 			if (heads[i].getBoundingClientRect().top > line) break;
 			at = i;
 		}
+		// After a step jump near the end of the page the heading can't reach the reading line.
+		if (pinned >= 0) {
+			const r = heads[pinned].getBoundingClientRect();
+			if (r.top >= 0 && r.top < innerHeight) at = Math.max(at, pinned);
+			else pinned = -1;
+		}
+		setStep('prev', at);
+		setStep('next', at);
+		current = at;
 		if (at === shown) return;
 		shown = at;
 		const items = at < 0 ? [] : trails[at];
@@ -99,4 +160,115 @@
 	addEventListener('hashchange', () => setTimeout(update, 50));
 	update();
 	setTimeout(update, 300); // after the browser's jump to a #clause link
+
+	// ---- pull-out "In this section" menu ---------------------------------------------------------
+	/** @type {HTMLDialogElement | null} */
+	const menu = document.querySelector('dialog[data-pasa-menu]');
+	const opener = /** @type {HTMLElement | null} */ (document.querySelector('[data-pasa-menu-open]'));
+	if (menu && opener && typeof menu.showModal === 'function') {
+		opener.hidden = false;
+		opener.addEventListener('click', () => {
+			// Mark the place you are at (or the heading it sits under, when that is a label).
+			let mark = null;
+			for (let i = current; i >= 0 && !mark; i--) {
+				if ('label' in heads[i].dataset) continue;
+				mark = menu.querySelector(`a[href="#${CSS.escape(heads[i].id)}"]`);
+			}
+			for (const a of menu.querySelectorAll('a[aria-current]')) a.removeAttribute('aria-current');
+			mark?.setAttribute('aria-current', 'location');
+			menu.showModal();
+			(mark || menu.querySelector('a'))?.scrollIntoView({ block: 'center' });
+			/** @type {HTMLElement | null} */ (mark || menu.querySelector('a'))?.focus({ preventScroll: true });
+		});
+		menu.addEventListener('click', (e) => {
+			if (e.target === menu) return menu.close(); // backdrop
+			const a = /** @type {HTMLAnchorElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('a[href^="#"]'));
+			if (!a) return;
+			menu.close();
+			if (a.hasAttribute('data-menu-top')) {
+				e.preventDefault();
+				scrollTo({ top: 0 });
+				history.replaceState(history.state, '', location.pathname + location.search);
+			}
+		});
+	}
+
+	// ---- scrubber on the right edge ----------------------------------------------------------------
+	const rail = /** @type {HTMLElement | null} */ (document.querySelector('[data-pasa-rail]'));
+	const thumb = /** @type {HTMLElement | null} */ (rail?.querySelector('[data-thumb]'));
+	const bubble = /** @type {HTMLElement | null} */ (rail?.querySelector('[data-bubble]'));
+	const ticks = /** @type {HTMLElement | null} */ (rail?.querySelector('[data-ticks]'));
+	/** @type {HTMLTemplateElement | null | undefined} */
+	const tick = rail?.querySelector('template');
+	if (rail && thumb && bubble && ticks && tick && heads.length > 2) {
+		rail.hidden = false;
+		const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
+		const absTop = (/** @type {HTMLElement} */ h) => h.getBoundingClientRect().top + scrollY;
+		const line = () => Math.max(bar.getBoundingClientRect().bottom + 56, innerHeight * 0.3);
+		/** Scroll position where heading i sits at the reading line. */
+		const posOf = (/** @type {number} */ i) => Math.min(maxScroll(), Math.max(0, absTop(heads[i]) - line() + 8));
+		const drawTicks = () => {
+			const top = Math.min(...heads.map((h) => Number(h.dataset.level)));
+			ticks.replaceChildren(
+				...heads
+					.filter((h) => Number(h.dataset.level) === top)
+					.map((h) => {
+						const t = /** @type {HTMLElement} */ (tick.content.firstElementChild?.cloneNode(true));
+						t.style.top = `${(posOf(heads.indexOf(h)) / maxScroll()) * 100}%`;
+						return t;
+					})
+			);
+		};
+		const placeThumb = () => {
+			const range = rail.clientHeight - thumb.offsetHeight;
+			thumb.style.top = `${(scrollY / maxScroll()) * range}px`;
+		};
+		let dragging = false;
+		/** @type {ReturnType<typeof setTimeout> | undefined} */
+		let hideTimer;
+		const at = (/** @type {number} */ y) => {
+			// Which heading would be "here" after scrolling to y?
+			let found = -1;
+			for (let i = 0; i < heads.length; i++) {
+				if (posOf(i) > y + 1) break;
+				found = i;
+			}
+			return found;
+		};
+		const scrub = (/** @type {PointerEvent} */ e) => {
+			const r = rail.getBoundingClientRect();
+			const f = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+			const y = f * maxScroll();
+			scrollTo({ top: y });
+			const i = at(y);
+			bubble.textContent = i < 0 ? 'Top of the section' : trails[i].map((h) => h.dataset.short || h.id).join(' › ');
+			bubble.style.top = `${e.clientY - r.top}px`;
+			bubble.hidden = false;
+		};
+		rail.addEventListener('pointerdown', (e) => {
+			dragging = true;
+			rail.setPointerCapture(e.pointerId);
+			thumb.dataset.active = '';
+			clearTimeout(hideTimer);
+			scrub(e);
+		});
+		rail.addEventListener('pointermove', (e) => dragging && scrub(e));
+		const end = () => {
+			if (!dragging) return;
+			dragging = false;
+			delete thumb.dataset.active;
+			hideTimer = setTimeout(() => (bubble.hidden = true), 700);
+		};
+		rail.addEventListener('pointerup', end);
+		rail.addEventListener('pointercancel', end);
+		addEventListener('scroll', placeThumb, { passive: true });
+		addEventListener('resize', () => {
+			drawTicks();
+			placeThumb();
+		});
+		// Figures load lazily and change the page height: redraw once they're in.
+		addEventListener('load', drawTicks);
+		drawTicks();
+		placeThumb();
+	}
 })();

@@ -13,7 +13,7 @@ test('PASA documents: browse, search, land on the clause', async ({ page }) => {
 	const toc = page.getByTestId('pasa-toc');
 	await toc.getByRole('link', { name: 'Personnel', exact: true }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Personnel');
-	await expect(page.getByRole('link', { name: /^Next/ })).toBeVisible();
+	await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: /^Next/ })).toBeVisible();
 
 	// Search across both manuals: works as a plain GET form (no JS needed).
 	await page.goto('/pasa?q=wind+limits');
@@ -111,4 +111,38 @@ test('PASA documents: "cat 2" in the MOP points to the SOPs; the bar keeps the d
 	await expect(crumbs).toContainText('Jump 1: Proximity');
 	await expect(crumbs).toContainText(/C Licence|…/);
 	expect(await crumbs.locator('ol').evaluate((ol) => ol.scrollWidth <= ol.clientWidth + 1)).toBe(true);
+});
+
+test('PASA documents: step buttons, pull-out menu and scrubber on a section page', async ({ page }) => {
+	await page.goto('/pasa/sop/6#jump-3');
+	const crumbs = page.getByTestId('pasa-crumbs');
+	await expect(crumbs).toHaveText(/Jump 3\s*$/);
+
+	// Step buttons go heading by heading, skipping "Objective"-style labels.
+	await expect(page.getByRole('link', { name: 'Next: Cat II › Jump 4' })).toBeVisible();
+	await page.getByRole('link', { name: 'Next: Cat II › Jump 4' }).click();
+	await expect(crumbs).toHaveText(/Jump 4\s*$/);
+	await page.getByRole('link', { name: 'Previous: Cat II › Jump 3' }).click();
+	await expect(crumbs).toHaveText(/Jump 3\s*$/);
+
+	// Pull-out menu: opens on the heading you are at; picking one goes there.
+	await page.getByRole('button', { name: 'In this section' }).click();
+	const menu = page.getByRole('dialog', { name: 'Section 6: Formation Skydiving' });
+	await expect(menu).toBeVisible();
+	await expect(menu.locator('a[aria-current="location"]')).toHaveText('Jump 3');
+	await menu.getByRole('link', { name: '5 Category Tests' }).click();
+	await expect(menu).toBeHidden();
+	await expect(crumbs).toHaveText(/Cat Tests\s*$/);
+
+	// Scrubber: dragging shows where you will land and scrolls there.
+	const rail = page.locator('[data-pasa-rail]');
+	const box = (await rail.boundingBox())!;
+	await page.mouse.move(box.x + box.width / 2, box.y + 4);
+	await page.mouse.down();
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.5, { steps: 6 });
+	const bubble = rail.locator('[data-bubble]');
+	await expect(bubble).toBeVisible();
+	const landing = (await bubble.textContent())!.split(' › ').at(-1)!;
+	await page.mouse.up();
+	await expect(crumbs).toContainText(landing);
 });

@@ -52,3 +52,6 @@ export function headingShort(text: string): string {
 	}
 	return s;
 }
+
+/** "Objective", "Jump Sequence:" and friends: labels inside a heading, not places to go to. */
+export const LABEL_HEADING = /^(?:objectives?|jump sequence|sequence|notes?|presentation|equipment|revision|test and consolidation|briefing|debrief(?:ing)?|immediately|evaluation questions.*)\s*:?$/i;

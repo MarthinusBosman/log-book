@@ -3,6 +3,7 @@
 	import DocHeader from '#lib/components/pasa/DocHeader.svelte';
 	import PasaBlocks from '#lib/components/pasa/PasaBlocks.svelte';
 	import SearchForm from '#lib/components/pasa/SearchForm.svelte';
+	import SectionNav from '#lib/components/pasa/SectionNav.svelte';
 	import { sectionShort } from '#lib/pasa-docs/short.ts';
 	import type { PageProps } from './$types';
 
@@ -111,6 +112,13 @@
 		</nav>
 	</article>
 </div>
+
+<SectionNav
+	blocks={s.blocks}
+	sectionTitle={label({ num: s.num ?? null, title: s.title })}
+	prev={data.prev ? { href: `${base}/${data.prev.id}`, label: label(data.prev) } : null}
+	next={data.next ? { href: `${base}/${data.next.id}`, label: label(data.next) } : null}
+/>
 
 <style>
 	.crumbs {

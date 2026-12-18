@@ -7,6 +7,7 @@
  * images top to bottom into sections, headings, numbered clauses, list items and paragraphs.
  */
 import type { Block, Inline, PasaDoc, Run, Section } from '../../src/lib/pasa-docs/types.ts';
+import { LABEL_HEADING } from '../../src/lib/pasa-docs/short.ts';
 import type { PageImage, PageModel, Rule, TextRun } from './model.ts';
 
 export type DocConfig = {
@@ -764,8 +765,6 @@ function finishSection(s: Section, depthOffset: number) {
 	nestUnnumbered(s.blocks);
 }
 
-/** "Objective", "Jump Sequence:" and friends: labels inside the heading above them. */
-const LABEL = /^(?:objectives?|jump sequence|sequence|notes?|presentation|equipment|revision|test and consolidation|briefing|debrief(?:ing)?|evaluation questions.*)\s*:?$/i;
 /** Numbered steps that belong under a "C Licence:"-style heading. */
 const STEP = /^(?:jump|level|exercise|period|day|dive|lesson)\s+\w/i;
 
@@ -785,7 +784,7 @@ export function nestUnnumbered(blocks: Block[]) {
 			colon = null;
 			continue;
 		}
-		if (LABEL.test(text)) {
+		if (LABEL_HEADING.test(text)) {
 			if (anchor) b.level = Math.min(6, anchor.level + 1) as 2 | 3 | 4 | 5 | 6;
 			continue;
 		}
