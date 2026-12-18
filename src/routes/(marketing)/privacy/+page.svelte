@@ -148,6 +148,10 @@
 				<tr><td><code>fed_link</code></td><td>Protects the account-linking step with a self-hosted dropzone</td><td>10 minutes</td></tr>
 			</tbody>
 		</table>
+		<p>
+			The PASA manual pages (/pasa) also remember the sections you recently read, in your browser’s local storage. That list
+			stays on your device and is never sent to us; the Clear button on /pasa removes it.
+		</p>
 	</section>
 
 	<section id="share">

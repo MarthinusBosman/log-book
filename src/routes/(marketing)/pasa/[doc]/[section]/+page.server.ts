@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { getPasaDoc, outline } from '#lib/server/pasa-docs/index.ts';
-import { queryTerms } from '#lib/pasa-docs/inline.ts';
+import { highlightTerms } from '#lib/pasa-docs/query.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, url }) => {
@@ -22,7 +22,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		prev: nav(index - 1),
 		next: nav(index + 1),
 		q,
-		terms: queryTerms(q),
+		terms: highlightTerms(q),
 		sectionIds: doc.sections.map((s) => s.id)
 	};
 };

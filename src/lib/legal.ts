@@ -4,8 +4,8 @@
  */
 export const LEGAL = {
 	/** YYYY-MM-DD the current versions took effect. */
-	effective: '2026-11-13',
-	effectiveLabel: '13 November 2026',
+	effective: '2026-12-18',
+	effectiveLabel: '18 December 2026',
 	regulator: {
 		name: 'Information Regulator (South Africa)',
 		url: 'https://inforegulator.org.za',

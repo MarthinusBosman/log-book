@@ -720,7 +720,8 @@ function finishSection(s: Section, depthOffset: number) {
 	// Stacked short bold lines ("PULL" / "PULL AT THE CORRECT ALTITUDE" / …) are emphasis, not headings.
 	for (let k = 0; k < s.blocks.length; k++) {
 		let end = k;
-		const isLoose = (b: Block | undefined) => b?.t === 'h' && !b.num;
+		// "Objectives:"-style labels under a heading don't make it part of a stack.
+		const isLoose = (b: Block | undefined) => b?.t === 'h' && !b.num && !/:$/.test(inlineString(b.text).trim());
 		while (isLoose(s.blocks[end]) && isLoose(s.blocks[end + 1]) && s.blocks[end + 1].p === s.blocks[end].p) end++;
 		const tiny = isLoose(s.blocks[k]) && inlineString((s.blocks[k] as { text: Inline }).text).length <= 3; // "OR"
 		if (end === k && !tiny) continue;

@@ -3,7 +3,8 @@
  * src/lib/pasa-docs/data/*.json, written by `bun run pasa:update` (scripts/pasa-docs/).
  */
 import { inlineText, type Block, type PasaDoc, type Section } from '#lib/pasa-docs/types.ts';
-import { normalise, queryTerms } from '#lib/pasa-docs/inline.ts';
+import { normalise } from '#lib/pasa-docs/inline.ts';
+import { highlightTerms, parseQuery, type Unit } from '#lib/pasa-docs/query.ts';
 
 /** URL id → loader. Lazy so the 1 MB of SOP text is only parsed when someone opens it. */
 const LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
@@ -48,6 +49,8 @@ export function outline(doc: PasaDoc) {
  */
 type Passage = {
 	section: Section;
+	/** Starts at a heading (vs. a numbered clause or loose text). */
+	isHeading: boolean;
 	/** Anchor on the section page. */
 	anchor: string | null;
 	num: string | null;
@@ -70,9 +73,10 @@ function passages(doc: PasaDoc): Passage[] {
 		const trail: { level: number; text: string }[] = [];
 		let cur: Passage | null = null;
 		let lastAnchor: string | null = null;
-		const start = (anchor: string | null, num: string | null, lead: string, page: number) => {
+		const start = (anchor: string | null, num: string | null, lead: string, page: number, isHeading = false) => {
 			cur = {
 				section,
+				isHeading,
 				anchor,
 				num,
 				trail: trail.map((t) => t.text).join(' › '),
@@ -89,7 +93,7 @@ function passages(doc: PasaDoc): Passage[] {
 				const text = inlineText(b.text);
 				trail.push({ level: b.level, text: b.num ? `${b.num} ${text}` : text });
 				lastAnchor = b.id;
-				start(b.id, b.num ?? null, text, b.p);
+				start(b.id, b.num ?? null, text, b.p, true);
 				continue;
 			}
 			if (b.t === 'p' && b.num) {
@@ -123,8 +127,16 @@ export type SearchHit = {
 
 const SNIPPET = 220;
 
-/** Find passages containing every query word (prefixes count: "licen" finds "licence"). */
-export function searchPasaDoc(doc: PasaDoc, q: string, limit = 60): { hits: SearchHit[]; total: number; partial?: boolean } {
+/**
+ * Find passages matching every query unit (see #lib/pasa-docs/query.ts: "cat 2 jump 4",
+ * abbreviations, prefixes). `best` = a passage whose headings alone match the whole query:
+ * the page shows it as "Go to" above the list.
+ */
+export function searchPasaDoc(
+	doc: PasaDoc,
+	q: string,
+	limit = 60
+): { hits: SearchHit[]; total: number; partial?: boolean; best?: SearchHit } {
 	const query = q.trim();
 	if (!query) return { hits: [], total: 0 };
 	const all = passages(doc);
@@ -132,54 +144,62 @@ export function searchPasaDoc(doc: PasaDoc, q: string, limit = 60): { hits: Sear
 	if (/^\d{1,2}(\.\d{1,2}){1,4}\.?$/.test(query)) {
 		const num = query.replace(/\.$/, '');
 		const exact = all.filter((p) => p.num === num);
-		return { hits: exact.slice(0, limit).map((p) => toHit(p, [], 100)), total: exact.length };
+		const hits = exact.slice(0, limit).map((p) => toHit(p, [], 100));
+		return { hits, total: exact.length, ...(exact.length === 1 ? { best: hits[0] } : {}) };
 	}
-	const terms = queryTerms(query);
-	if (!terms.length) return { hits: [], total: 0 };
+	const units = parseQuery(query);
+	if (!units.length) return { hits: [], total: 0 };
+	const marks = highlightTerms(query);
 	const phrase = normalise(query.replace(/^"|"$/g, ''));
-	const strict = rank(all, terms, phrase, terms.length);
-	if (strict.length || terms.length < 2) return { hits: strict.slice(0, limit).map(({ p, score }) => toHit(p, terms, score)), total: strict.length };
+	const finish = (ranked: Ranked[], partial: boolean) => {
+		const hits = ranked.slice(0, limit).map(({ p, score }) => toHit(p, marks, score));
+		// "Go to": exactly one heading whose own trail names everything that was typed.
+		const named = partial ? [] : ranked.filter((r) => r.p.isHeading && r.heading === units.length);
+		let best = named.length === 1 ? toHit(named[0].p, marks, named[0].score) : undefined;
+		// "section 15" / "sec 15": the section itself.
+		const sec = /^(?:section|sec|s)\s*(\d{1,2})$/i.exec(query);
+		const target = sec && doc.sections.find((x) => x.num === sec[1]);
+		if (target) best = { sectionId: target.id, sectionTitle: target.title, sectionNum: target.num ?? null, anchor: null, num: null, trail: '', snippet: '', page: target.pages[0], score: 100 };
+		return { hits, total: ranked.length, ...(partial ? { partial } : {}), ...(best ? { best } : {}) };
+	};
+	const strict = rank(all, units, phrase, units.length);
+	if (strict.length || units.length < 2) return finish(strict, false);
 	// No passage has every word: show the ones with the most of them ("wind limits" → "wind").
-	for (let need = terms.length - 1; need >= Math.ceil(terms.length / 2); need--) {
-		const loose = rank(all, terms, phrase, need);
-		if (loose.length) return { hits: loose.slice(0, limit).map(({ p, score }) => toHit(p, terms, score)), total: loose.length, partial: true };
+	for (let need = units.length - 1; need >= Math.ceil(units.length / 2); need--) {
+		const loose = rank(all, units, phrase, need);
+		if (loose.length) return finish(loose, true);
 	}
 	return { hits: [], total: 0 };
 }
 
-function rank(all: Passage[], terms: string[], phrase: string, need: number): { p: Passage; score: number }[] {
-	const scored: { p: Passage; score: number }[] = [];
+type Ranked = { p: Passage; score: number; heading: number };
+
+function rank(all: Passage[], units: Unit[], phrase: string, need: number): Ranked[] {
+	const scored: Ranked[] = [];
 	for (const p of all) {
-		const context = normalise(`${p.trail} ${p.section.title}`);
-		const matched = terms.filter((t) => p.norm.includes(t) || context.includes(t)).length;
+		const context = normalise(`${p.trail} › section ${p.section.num ?? ''} ${p.section.title}`);
+		const lead = normalise(p.lead);
+		const matched = units.filter((u) => u.test(p.norm) || u.test(context)).length;
 		if (matched < need) continue;
 		let score = 0;
-		const lead = normalise(p.lead);
-		for (const t of terms) {
-			const n = count(p.norm, t);
+		// Units found in the headings above this passage (incl. its own): naming the place.
+		const heading = units.filter((u) => u.test(context) || u.test(lead)).length;
+		for (const u of units) {
+			const n = u.count(p.norm);
 			// Saturating: mentioning "wind" ten times doesn't make a passage ten times better.
 			score += n ? 2 + Math.min(n - 1, 3) * 0.5 : 0.5; // 0.5 = only in the heading trail
-			if (lead.includes(t)) score += 3;
-			if (wordStart(p.norm, t)) score += 1;
+			if (u.test(lead)) score += u.pair ? 6 : 3;
+			else if (u.pair && u.test(context)) score += 4;
 		}
-		if (terms.length > 1 && p.norm.includes(phrase)) score += 6;
+		if (heading === units.length) score += 8;
+		if (units.length > 1 && p.norm.includes(phrase)) score += 6;
 		// Numbered clauses are the rules people look for.
 		if (p.num && !p.section.blocks.some((b) => b.t === 'h' && b.id === p.anchor)) score += 1.5;
 		// Short, focused passages beat long ones that mention the words in passing.
 		score -= Math.min(4, p.text.length / 600);
-		scored.push({ p, score: score + matched * 10 });
+		scored.push({ p, score: score + matched * 10, heading });
 	}
 	return scored.sort((a, b) => b.score - a.score);
-}
-
-function count(hay: string, t: string): number {
-	let n = 0;
-	for (let at = hay.indexOf(t); at >= 0; at = hay.indexOf(t, at + t.length)) n++;
-	return n;
-}
-
-function wordStart(hay: string, t: string): boolean {
-	return new RegExp(`(^|[^a-z0-9])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(hay);
 }
 
 function toHit(p: Passage, terms: string[], score: number): SearchHit {

@@ -2,6 +2,7 @@
 	import Seo from '#lib/components/marketing/Seo.svelte';
 	import SearchForm from '#lib/components/pasa/SearchForm.svelte';
 	import SearchResults from '#lib/components/pasa/SearchResults.svelte';
+	import RecentlyViewed from '#lib/components/pasa/RecentlyViewed.svelte';
 	import type { SearchHit } from '#lib/server/pasa-docs/index.ts';
 	import type { PageProps } from './$types';
 
@@ -17,7 +18,7 @@
 	title="PASA SOPs and MOP, searchable"
 	description="The PASA Standard Operating Procedures and Manual of Procedures as fast, searchable web pages, with a link to every clause."
 />
-<svelte:head><script src="/pasa-search.js" defer></script></svelte:head>
+<svelte:head><script src="/pasa-search.js" defer></script><script src="/pasa-recent.js" defer></script></svelte:head>
 
 <section class="mx-auto max-w-3xl px-5 pt-14 pb-8 sm:px-8 sm:pt-20">
 	<p class="font-mono text-[13px] text-muted">PASA documents</p>
@@ -30,6 +31,7 @@
 </section>
 
 <div class="mx-auto max-w-3xl px-5 pb-20 sm:px-8">
+	<RecentlyViewed />
 	<SearchForm action="/pasa" q={data.q} label="Search the PASA manuals" />
 	<div id="pasa-results" class="mt-8">
 		{#if data.results}
@@ -39,6 +41,7 @@
 					<SearchResults
 						hits={r.hits}
 						partial={r.partial}
+						best={r.best}
 						total={r.total}
 						q={data.q}
 						terms={data.terms}

@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { getPasaDoc, outline, searchPasaDoc } from '#lib/server/pasa-docs/index.ts';
-import { queryTerms } from '#lib/pasa-docs/inline.ts';
+import { highlightTerms } from '#lib/pasa-docs/query.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, url }) => {
@@ -13,7 +13,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		doc: { id: doc.id, title: doc.title, short: doc.short, revision: doc.revision, source: doc.source },
 		outline: outline(doc),
 		q,
-		terms: queryTerms(q),
+		terms: highlightTerms(q),
 		result
 	};
 };

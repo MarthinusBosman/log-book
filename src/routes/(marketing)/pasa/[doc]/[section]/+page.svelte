@@ -15,6 +15,8 @@
 
 <Seo title="{label({ num: s.num ?? null, title: s.title })} · {data.doc.short}" description="{data.doc.title}: {s.title}. Searchable web version with links to every clause." />
 
+<svelte:head><script src="/pasa-recent.js" defer></script></svelte:head>
+
 <DocHeader
 	doc={data.doc}
 	crumbs={[
@@ -68,7 +70,12 @@
 		</details>
 	</aside>
 
-	<article class="min-w-0 max-w-3xl" data-testid="pasa-section">
+	<article
+		class="min-w-0 max-w-3xl"
+		data-testid="pasa-section"
+		data-pasa-doc={data.doc.short}
+		data-pasa-recent-section={label({ num: s.num ?? null, title: s.title })}
+	>
 		<PasaBlocks blocks={s.blocks} terms={data.terms} pdfUrl={data.doc.source.url} {sectionHref} />
 
 		<nav aria-label="Sections" class="mt-16 grid grid-cols-1 gap-3 border-t border-border pt-6 sm:grid-cols-2">

@@ -1,5 +1,5 @@
 import { getPasaDoc, PASA_DOC_IDS, searchPasaDoc } from '#lib/server/pasa-docs/index.ts';
-import { queryTerms } from '#lib/pasa-docs/inline.ts';
+import { highlightTerms } from '#lib/pasa-docs/query.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {
@@ -19,7 +19,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			url: d.source.url
 		})),
 		q,
-		terms: queryTerms(q),
+		terms: highlightTerms(q),
 		results
 	};
 };

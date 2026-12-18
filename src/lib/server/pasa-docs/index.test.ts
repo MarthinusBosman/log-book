@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { PasaDoc } from '#lib/pasa-docs/types.ts';
-import { pieces, queryTerms } from '#lib/pasa-docs/inline.ts';
+import { pieces } from '#lib/pasa-docs/inline.ts';
+import { highlightTerms } from '#lib/pasa-docs/query.ts';
 import { groupBlocks } from '#lib/pasa-docs/render.ts';
 import { getPasaDoc, outline, searchPasaDoc, snippet } from './index.ts';
 
@@ -77,7 +78,7 @@ test('snippet centres on the first match', () => {
 describe('pieces', () => {
 	test('links URLs, emails and existing sections; highlights terms', () => {
 		const out = pieces('Mail safety@para.co.za, see Section 15 or Section 99 at www.para.co.za.', {
-			terms: queryTerms('safety'),
+			terms: highlightTerms('safety'),
 			sectionHref: (n) => (n === '15' ? '/pasa/sop/15' : null)
 		});
 		expect(out.filter((p) => p.href).map((p) => [p.s, p.href])).toEqual([
@@ -113,4 +114,14 @@ test('the committed documents load and are searchable', async () => {
 	const sop = await getPasaDoc('sop')!;
 	expect(searchPasaDoc(sop, 'wind limits').hits[0].num).toBe('1.2.8');
 	expect(getPasaDoc('nope')).toBeNull();
+});
+
+test('"cat 2 jump 4" goes to that jump; ambiguous queries get no "Go to"', async () => {
+	const sop = await getPasaDoc('sop')!;
+	const r = searchPasaDoc(sop, 'cat 2 jump 4');
+	expect(r.best).toMatchObject({ sectionNum: '6', anchor: 'jump-4' });
+	expect(r.best?.trail).toEndWith('Category II Jump Programme › Jump 4');
+	expect(searchPasaDoc(sop, 'aff level 7').best).toMatchObject({ sectionNum: '4', anchor: 'level-seven-skydive' });
+	expect(searchPasaDoc(sop, 'section 15').best).toMatchObject({ sectionId: '15', anchor: null });
+	expect(searchPasaDoc(sop, 'jump 4').best).toBeUndefined();
 });

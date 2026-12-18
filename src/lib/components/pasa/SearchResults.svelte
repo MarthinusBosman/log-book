@@ -6,6 +6,7 @@
 		hits,
 		total,
 		partial = false,
+		best,
 		q,
 		terms,
 		hrefFor,
@@ -14,6 +15,8 @@
 		hits: SearchHit[];
 		total: number;
 		partial?: boolean;
+		/** The one place the query names ("cat 2 jump 4"): shown as "Go to". */
+		best?: SearchHit;
 		q: string;
 		terms: string[];
 		hrefFor: (h: SearchHit) => string;
@@ -26,6 +29,17 @@
 			.join(' · ');
 </script>
 
+{#if best}
+	<a
+		href={hrefFor(best)}
+		data-testid="pasa-best"
+		class="mb-4 block rounded-xl border-2 border-primary/50 bg-primary/5 px-4 py-3.5 transition-colors hover:bg-primary/10"
+	>
+		<span class="block text-xs font-medium text-primary">Go to</span>
+		<span class="mt-0.5 block font-medium">{best.trail ? best.trail.split(' › ').at(-1) : `${best.sectionNum ? `Section ${best.sectionNum}: ` : ''}${best.sectionTitle}`}</span>
+		<span class="mt-0.5 block text-xs text-muted">{where(best)}</span>
+	</a>
+{/if}
 <p class="text-sm text-muted" aria-live="polite" data-testid="pasa-result-count">
 	{#if total === 0}
 		Nothing found for <strong class="font-medium text-fg">“{q}”</strong>. Try fewer or shorter words.

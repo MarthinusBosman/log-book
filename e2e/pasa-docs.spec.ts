@@ -36,3 +36,30 @@ test('PASA documents: browse, search, land on the clause', async ({ page }) => {
 	await page.goto('/pasa/sop/21');
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+test('PASA documents: "cat 2 jump 4" offers the jump; recently viewed sections come back', async ({ page }) => {
+	await page.goto('/pasa/sop?q=cat+2+jump+4');
+	const best = page.getByTestId('pasa-best');
+	await expect(best).toContainText('Jump 4');
+	await expect(best).toContainText('Category II Jump Programme');
+	await best.click();
+	await expect(page).toHaveURL(/\/pasa\/sop\/6\?q=cat%202%20jump%204#jump-4$/);
+
+	// Arriving on a clause link remembers that clause (this browser only).
+	await page.goto('/pasa/sop/2#1.2.8');
+	await expect(page.locator('[id="1.2.8"]')).toBeInViewport();
+	await page.goto('/pasa');
+	const recent = page.getByTestId('pasa-recent');
+	await expect(recent).toBeVisible();
+	const first = recent.getByRole('link').first();
+	await expect(first).toContainText('Section 2: Basic Safety Requirements');
+	await expect(first).toContainText('1.2.8');
+	await expect(recent.getByRole('link').nth(1)).toContainText('Section 6: Formation Skydiving');
+	await first.click();
+	await expect(page).toHaveURL(/\/pasa\/sop\/2#1\.2\.8$/);
+	await expect(page.locator('[id="1.2.8"]')).toBeInViewport();
+
+	await page.goto('/pasa');
+	await recent.getByRole('button', { name: 'Clear' }).click();
+	await expect(recent).toBeHidden();
+});

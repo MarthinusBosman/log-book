@@ -3,6 +3,7 @@
 	import DocHeader from '#lib/components/pasa/DocHeader.svelte';
 	import SearchForm from '#lib/components/pasa/SearchForm.svelte';
 	import SearchResults from '#lib/components/pasa/SearchResults.svelte';
+	import RecentlyViewed from '#lib/components/pasa/RecentlyViewed.svelte';
 	import type { SearchHit } from '#lib/server/pasa-docs/index.ts';
 	import type { PageProps } from './$types';
 
@@ -16,16 +17,18 @@
 	title={data.q ? `“${data.q}” in the ${data.doc.short}` : data.doc.title}
 	description="The {data.doc.title} as a searchable web page: every section, clause and table, with links to the official PDF."
 />
-<svelte:head><script src="/pasa-search.js" defer></script></svelte:head>
+<svelte:head><script src="/pasa-search.js" defer></script><script src="/pasa-recent.js" defer></script></svelte:head>
 
 <DocHeader doc={data.doc} crumbs={[{ href: '/pasa', label: 'PASA documents' }]} title={data.doc.title} />
 
 <div class="mx-auto max-w-3xl px-5 pb-20 sm:px-8">
+	<RecentlyViewed doc={data.doc.id} />
 	<SearchForm action={base} q={data.q} label="Search the {data.doc.short}" />
 
 	<div id="pasa-results" class="mt-8">
 		{#if data.result}
 			<SearchResults hits={data.result.hits} partial={data.result.partial}
+						best={data.result.best}
 						total={data.result.total} q={data.q} terms={data.terms} {hrefFor} />
 		{:else}
 			<h2 class="text-sm font-medium text-muted">Sections</h2>

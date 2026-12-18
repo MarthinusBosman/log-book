@@ -9,18 +9,6 @@ export type Piece = { s: string; b?: boolean; i?: boolean; href?: string; mark?:
 
 const LINK = /\b(https?:\/\/[^\s)]+[^\s).,;:]|www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s)]*[^\s).,;:])?|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)|\bSection (\d{1,2})\b/g;
 
-/** Words to highlight: lower-cased query terms, longest first. */
-export function queryTerms(q: string): string[] {
-	return [
-		...new Set(
-			normalise(q)
-				.split(/\s+/)
-				.map((t) => t.replace(/^["'(]+|["'),.:;]+$/g, ''))
-				.filter((t) => t.length >= 2)
-		)
-	].sort((a, b) => b.length - a.length);
-}
-
 /** Lower case, accents off, curly quotes straight: what search and highlighting compare. */
 export function normalise(s: string): string {
 	return s
