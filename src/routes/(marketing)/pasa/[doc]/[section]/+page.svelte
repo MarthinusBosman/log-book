@@ -16,7 +16,7 @@
 
 <Seo title="{label({ num: s.num ?? null, title: s.title })} · {data.doc.short}" description="{data.doc.title}: {s.title}. Searchable web version with links to every clause." />
 
-<svelte:head><script src="/pasa-recent.js" defer></script><script src="/pasa-crumbs.js" defer></script></svelte:head>
+<svelte:head><script src="/pasa-recent.js" defer></script><script src="/pasa-offline.js" defer></script><script src="/pasa-crumbs.js" defer></script></svelte:head>
 
 <!-- Always visible "you are here": /pasa-crumbs.js adds the headings you have scrolled into. -->
 <nav aria-label="You are here" data-pasa-crumbs data-testid="pasa-crumbs" class="sticky top-16 z-40 border-b border-border bg-bg">

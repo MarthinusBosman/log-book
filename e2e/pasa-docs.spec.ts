@@ -70,3 +70,22 @@ test('PASA documents: "cat 2 jump 4" offers the jump; recently viewed sections c
 	await recent.getByRole('button', { name: 'Clear' }).click();
 	await expect(recent).toBeHidden();
 });
+
+test('PASA documents work offline once saved', async ({ page, context, browserName }) => {
+	test.skip(browserName !== 'chromium', 'service worker test runs in Chromium');
+	await page.goto('/pasa');
+	const status = page.locator('[data-pasa-offline]');
+	await expect(status).toHaveAttribute('data-state', 'ready', { timeout: 30_000 });
+	await expect(status).toHaveText('Saved on this device: works without internet.');
+
+	await context.setOffline(true);
+	await page.goto('/pasa/sop/6#jump-4');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Formation Skydiving');
+	await expect(page.getByTestId('pasa-crumbs')).toHaveText(/Cat II\s*›\s*Jump 4/);
+	await expect(page.locator('[data-pasa-offline]')).toHaveAttribute('data-state', 'offline');
+	// Search needs the server: offline it says so and shows the saved contents.
+	await page.goto('/pasa/mop?q=quality');
+	await expect(page.getByRole('status').first()).toContainText('search needs internet');
+	await expect(page.getByTestId('pasa-toc')).toBeVisible();
+	await context.setOffline(false);
+});

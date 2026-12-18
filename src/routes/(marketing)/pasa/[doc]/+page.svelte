@@ -17,7 +17,7 @@
 	title={data.q ? `“${data.q}” in the ${data.doc.short}` : data.doc.title}
 	description="The {data.doc.title} as a searchable web page: every section, clause and table, with links to the official PDF."
 />
-<svelte:head><script src="/pasa-search.js" defer></script><script src="/pasa-recent.js" defer></script></svelte:head>
+<svelte:head><script src="/pasa-search.js" defer></script><script src="/pasa-recent.js" defer></script><script src="/pasa-offline.js" defer></script></svelte:head>
 
 <DocHeader doc={data.doc} crumbs={[{ href: '/pasa', label: 'PASA documents' }]} title={data.doc.title} />
 

@@ -41,4 +41,5 @@
 		>{checked ? `, published ${checked}` : ''}. We check for a new version every week. The PDF on para.co.za is the official
 		version.
 	</p>
+	<p data-pasa-offline hidden class="mt-3 text-xs text-muted data-[state=offline]:font-medium data-[state=offline]:text-fg data-[state=ready]:text-success" aria-live="polite"></p>
 </section>

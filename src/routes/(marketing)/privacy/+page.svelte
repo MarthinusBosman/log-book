@@ -149,8 +149,9 @@
 			</tbody>
 		</table>
 		<p>
-			The PASA manual pages (/pasa) also remember the sections you recently read, in your browser’s local storage. That list
-			stays on your device and is never sent to us; the Clear button on /pasa removes it.
+			The PASA manual pages (/pasa) also remember the sections you recently read, in your browser’s local storage, and keep
+			a copy of the manuals in your browser so they open without internet. Both stay on your device and are never sent to
+			us; the Clear button on /pasa removes the reading list, and clearing your browser’s site data removes both.
 		</p>
 	</section>
 

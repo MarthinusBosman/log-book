@@ -18,7 +18,7 @@
 	title="PASA SOPs and MOP, searchable"
 	description="The PASA Standard Operating Procedures and Manual of Procedures as fast, searchable web pages, with a link to every clause."
 />
-<svelte:head><script src="/pasa-search.js" defer></script><script src="/pasa-recent.js" defer></script></svelte:head>
+<svelte:head><script src="/pasa-search.js" defer></script><script src="/pasa-recent.js" defer></script><script src="/pasa-offline.js" defer></script></svelte:head>
 
 <section class="mx-auto max-w-3xl px-5 pt-14 pb-8 sm:px-8 sm:pt-20">
 	<p class="font-mono text-[13px] text-muted">PASA documents</p>
@@ -28,6 +28,7 @@
 		jump to any section, and link straight to a clause. Converted automatically from PASA’s PDFs and checked for new
 		versions every week. The PDFs on para.co.za stay the official versions.
 	</p>
+	<p data-pasa-offline hidden class="mt-4 text-xs text-muted data-[state=offline]:font-medium data-[state=offline]:text-fg data-[state=ready]:text-success" aria-live="polite"></p>
 </section>
 
 <div class="mx-auto max-w-3xl px-5 pb-20 sm:px-8">
