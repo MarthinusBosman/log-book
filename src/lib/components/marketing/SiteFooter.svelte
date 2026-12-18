@@ -36,8 +36,8 @@
 </script>
 
 <footer class="border-t border-border">
-	<div class="mx-auto grid grid-cols-1 max-w-6xl gap-12 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-		<div>
+	<div class="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_repeat(3,1fr)] md:gap-12">
+		<div class="col-span-2 md:col-span-1">
 			<Logo />
 			<p class="mt-4 max-w-xs text-sm leading-relaxed text-muted">{brand.tagline}</p>
 			<p class="mt-2 max-w-xs text-sm leading-relaxed text-muted">
@@ -47,9 +47,9 @@
 		{#each columns as col (col.title)}
 			<div>
 				<h2 class="text-sm font-medium">{col.title}</h2>
-				<ul class="mt-4 space-y-3 text-sm">
+				<ul class="mt-3 space-y-1 text-sm">
 					{#each col.links as l (l.href)}
-						<li><a href={l.href} class="text-muted transition-colors hover:text-fg">{l.label}</a></li>
+						<li><a href={l.href} class="inline-block py-1 text-muted transition-colors hover:text-fg">{l.label}</a></li>
 					{/each}
 				</ul>
 			</div>

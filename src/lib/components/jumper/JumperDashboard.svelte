@@ -125,6 +125,8 @@
 
 		<!-- Check-in status -->
 		<div class="flex flex-col gap-4 lg:col-span-2">
+			<!-- Not checked in and no load: the next-load card above already says "Check in now". -->
+			{#if next || data.checkin}
 			<a
 				href="/app/check-in"
 				class={cn(
@@ -157,6 +159,7 @@
 				{#if data.checkin?.verified}<Badge tone="success">Verified</Badge>{/if}
 				<JIcon name="chevronRight" class="size-4 text-subtle" />
 			</a>
+			{/if}
 
 			<div class="grid grid-cols-2 gap-3">
 				<StatTile label="Total jumps" value={fmtNumber(data.totals.totalJumps)} hint="{data.totals.last30Days} in 30 days" href="/app/logbook">
@@ -234,9 +237,9 @@
 	</div>
 
 	{#if data.membership.status === 'valid'}
-		<p class="flex items-center gap-2 text-xs text-muted">
-			<JIcon name="badgeCheck" class="size-4 text-success" /> Membership valid until {fmtDate(data.membership.expiry)} ·
-			<Badge tone={DUE_TONES.ok} class="!py-0">{data.membership.daysLeft} days</Badge>
+		<p class="flex flex-wrap items-center gap-2 text-xs text-muted">
+			<JIcon name="badgeCheck" class="size-4 shrink-0 text-success" /> Membership valid until {fmtDate(data.membership.expiry)}
+			<Badge tone={DUE_TONES.ok} class="!py-0">{data.membership.daysLeft} days left</Badge>
 		</p>
 	{/if}
 </section>

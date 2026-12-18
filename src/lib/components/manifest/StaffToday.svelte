@@ -32,7 +32,7 @@
 		<Stat label="Loads flown" value={today.loadsFlown} hint={today.loadsPlanned ? `of ${today.loadsPlanned} manifested` : 'No loads yet'}>
 			{#snippet icon()}<Icon name="plane" class="size-4" />{/snippet}
 		</Stat>
-		<Stat label="Jumpers checked in" value={today.checkedIn} hint="On site now">
+		<Stat label="Checked in" value={today.checkedIn} hint="Jumpers on site now">
 			{#snippet icon()}<Icon name="users" class="size-4" />{/snippet}
 		</Stat>
 		<Stat label="Slots sold" value={today.slotsSold} hint="Excludes working staff">

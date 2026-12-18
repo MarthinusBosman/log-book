@@ -59,8 +59,8 @@ test('privacy policy + terms: linked from footer and signup, no JS', async ({ pa
 	await expect(page.getByRole('heading', { name: 'Skydiving safety' })).toBeVisible();
 	await page.goto('/signup');
 	const legal = page.getByTestId('signup-legal');
-	await expect(legal.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
-	await expect(legal.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
+	await expect(legal.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/terms');
+	await expect(legal.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy');
 });
 
 test('a used or expired set-password link says so before asking for a password', async ({ page }) => {

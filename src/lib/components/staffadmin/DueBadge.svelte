@@ -12,5 +12,5 @@
 
 <span class="inline-flex flex-col items-start gap-0.5">
 	<Badge {tone} dot={status === 'overdue' || status === 'due_soon'}>{label.text}</Badge>
-	{#if label.sub}<span class="pl-1 text-[11px] text-subtle tabular-nums">{label.sub}</span>{/if}
+	{#if label.sub}<span class="text-xs text-subtle tabular-nums">{label.sub}</span>{/if}
 </span>

@@ -16,9 +16,9 @@
 	const trendClass = { up: 'text-success', down: 'text-danger', flat: 'text-muted' };
 </script>
 
-<div class={cn('rounded-2xl border border-border bg-surface p-5', className)}>
+<div class={cn('rounded-2xl border border-border bg-surface p-4 sm:p-5', className)}>
 	<p class="text-sm text-muted">{label}</p>
-	<p class="mt-2 text-3xl font-medium tracking-tight text-fg tabular-nums">{value}</p>
+	<p class="mt-1.5 text-2xl font-medium tracking-tight text-fg tabular-nums sm:mt-2 sm:text-3xl">{value}</p>
 	{#if delta || hint}
 		<p class="mt-1 text-sm">
 			{#if delta}<span class={cn('font-medium', trendClass[trend])}>{delta}</span>{/if}

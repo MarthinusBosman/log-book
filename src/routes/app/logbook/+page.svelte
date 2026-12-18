@@ -54,11 +54,15 @@
 
 <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
 	<StatTile label="Total jumps" value={fmtNumber(data.totals.totalJumps)} hint={data.totals.logged !== data.totals.totalJumps ? `${data.totals.logged} logged here` : undefined} />
-	<StatTile label="Freefall" value={fmtFreefall(data.totals.totalFreefallSeconds)} hint={scope?.short ?? 'total time'} />
+	<StatTile
+		label="Freefall"
+		value={data.totals.logged ? fmtFreefall(data.totals.totalFreefallSeconds) : '—'}
+		hint={data.totals.logged ? (scope?.short ?? 'total time') : 'No jumps logged yet'}
+	/>
 	<StatTile label="Last 30 days" value={data.totals.last30Days} hint="{data.totals.last12Months} in 12 months" />
 	<StatTile
 		label="Signed off"
-		value={data.totals.logged ? `${data.totals.signedOff} of ${data.totals.logged}` : 0}
+		value={data.totals.logged ? `${data.totals.signedOff} of ${data.totals.logged}` : '—'}
 		hint={data.totals.logged ? `${data.totals.signed} signed · ${data.totals.verified} verified` : 'No jumps yet'}
 	/>
 </div>

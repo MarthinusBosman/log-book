@@ -4,9 +4,9 @@
 	let { class: className, showName = true }: { class?: string; showName?: boolean } = $props();
 </script>
 
-<span class={cn('inline-flex items-center gap-2.5 font-medium', className)}>
+<span class={cn('inline-flex shrink-0 items-center gap-2.5 font-medium whitespace-nowrap', className)}>
 	<span
-		class="grid size-8 place-items-center rounded-lg bg-brand-500"
+		class="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-500"
 	>
 		<svg viewBox="0 0 32 32" class="size-5" aria-hidden="true">
 			<path d="M5 15a11 11 0 0 1 22 0" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" />

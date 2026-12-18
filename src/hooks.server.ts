@@ -12,6 +12,7 @@ import { canonicalRedirect, pathAliasRedirect } from '#lib/server/canonical.ts';
 import { CANONICAL_HOST } from '$app/env/private';
 import { isCsrfForbidden } from '#lib/server/csrf.ts';
 import { cacheableMethod } from '#lib/server/request-cache.ts';
+import { noBreakNames } from '#lib/server/no-break.ts';
 
 /** Cross-site form posts are rejected (Kit's built-in check, minus signed payment webhooks). */
 const csrf: Handle = async ({ event, resolve }) => {
@@ -86,10 +87,13 @@ const theme: Handle = async ({ event, resolve }) => {
 	return resolve(event, {
 		// Preload the Latin Inter subset (the only one most pages need) so text doesn't swap late.
 		preload: ({ type, path }) => type === 'js' || type === 'css' || (type === 'font' && path.includes('inter-latin-wght')),
-		transformPageChunk: ({ html }) =>
-			html
+		transformPageChunk: ({ html }) => {
+			const out = html
 				.replace('%dz.theme%', themeClass(t))
-				.replace('%dz.themeColor%', THEME_COLORS[t === 'system' ? 'dark' : t])
+				.replace('%dz.themeColor%', THEME_COLORS[t === 'system' ? 'dark' : t]);
+			// Marketing pages never hydrate, so their HTML can be touched up after rendering.
+			return event.route.id?.startsWith('/(marketing)') ? noBreakNames(out) : out;
+		}
 	});
 };
 

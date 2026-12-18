@@ -112,7 +112,11 @@ LOG_BOOK_VERSION=0.1`;
 	</figure>
 {/snippet}
 
-{#snippet c(text: string)}<code class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[14px] break-words text-fg">{text}</code>{/snippet}
+<!-- Short commands stay on one line (no "up" / "-d" split); long ones may wrap. -->
+{#snippet c(text: string)}<code
+		class="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[13px] text-fg sm:text-[14px] {text.length <= 40 ? 'whitespace-nowrap' : 'break-words'}"
+		>{text}</code
+	>{/snippet}
 
 {#snippet ol(items: string[])}
 	<ol class="mt-5 space-y-4">

@@ -203,11 +203,11 @@
 							</td>
 							<td class="px-3 py-3" data-label="Repack due">
 								<DueBadge status={r.repack.status} dueOn={r.repack.dueOn} daysLeft={r.repack.daysLeft} />
-								<p class="mt-0.5 pl-1 text-[11px] whitespace-nowrap text-subtle tabular-nums">Packed {fmtDate(r.rig.reserveRepackedOn)}</p>
+								<p class="mt-1 text-xs whitespace-nowrap text-subtle tabular-nums">Packed {fmtDate(r.rig.reserveRepackedOn)}</p>
 							</td>
 							<td class="px-3 py-3" data-label="AAD">
 								<DueBadge status={r.aad.status} dueOn={r.aad.dueOn} daysLeft={r.aad.daysLeft} cause={r.aad.cause} empty="No date" />
-								{#if r.rig.aad}<p class="mt-0.5 pl-1 text-xs text-subtle">{r.rig.aad}{r.rig.aadSerial ? ` · ${r.rig.aadSerial}` : ''}</p>{/if}
+								{#if r.rig.aad}<p class="mt-1 text-xs text-subtle">{r.rig.aad}{r.rig.aadSerial ? ` · ${r.rig.aadSerial}` : ''}</p>{/if}
 							</td>
 							<td class="stack-full px-3 py-3" data-label="Status">
 								<Badge tone={availTone[r.availability]} dot>{availLabel[r.availability]}</Badge>

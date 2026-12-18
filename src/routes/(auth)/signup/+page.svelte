@@ -71,9 +71,9 @@
 	<Button type="submit" size="lg" loading={submitting} class="mt-2 w-full">{forDropzone ? 'Create account and continue' : 'Create account'}</Button>
 	<p class="text-center text-xs text-muted" data-testid="signup-legal">
 		By creating an account you agree to the
-		<a href="/terms" class="font-medium text-fg underline underline-offset-2 hover:text-primary">Terms</a>
-		and
-		<a href="/privacy" class="font-medium text-fg underline underline-offset-2 hover:text-primary">Privacy Policy</a>.
+		<a href="/terms" class="font-medium text-fg underline underline-offset-2 hover:text-primary whitespace-nowrap">Terms of use</a>
+		and the
+		<a href="/privacy" class="font-medium text-fg underline underline-offset-2 hover:text-primary whitespace-nowrap">Privacy policy</a>.
 	</p>
 </form>
 

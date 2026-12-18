@@ -18,8 +18,8 @@
 <header
 	class="sticky top-0 z-50 border-b border-transparent bg-bg/75 backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-bg/60 [&:has(details[open])]:border-border"
 >
-	<div class="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 sm:px-8">
-		<a href="/" class="mr-2 rounded-lg" aria-label="{brand.name} home"><Logo /></a>
+	<div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 min-[400px]:px-5 sm:gap-6 sm:px-8">
+		<a href="/" class="shrink-0 rounded-lg sm:mr-2" aria-label="{brand.name} home"><Logo /></a>
 		<nav class="hidden items-center gap-1 text-sm md:flex" aria-label="Main">
 			{#each links as l (l.href)}
 				<a
@@ -30,23 +30,23 @@
 				>
 			{/each}
 		</nav>
-		<div class="ml-auto flex items-center gap-1.5">
-			<ThemeSwitch />
+		<div class="ml-auto flex shrink-0 items-center gap-1 min-[400px]:gap-1.5">
+			<ThemeSwitch class="hidden sm:block" />
 			{#if signedIn}
 				<a
 					href="/app"
-					class="inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-fg transition-colors hover:bg-brand-600"
+					class="inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm whitespace-nowrap font-medium text-primary-fg transition-colors hover:bg-brand-600"
 					>Open app</a
 				>
 			{:else}
 				<a
 					href="/login"
-					class="hidden h-9 items-center rounded-lg px-3 text-sm font-medium text-muted transition-colors hover:text-fg sm:inline-flex"
+					class="hidden h-9 items-center rounded-lg px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-fg sm:inline-flex"
 					>Log in</a
 				>
 				<a
 					href="/signup"
-					class="inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-fg transition-colors hover:bg-brand-600"
+					class="inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm whitespace-nowrap font-medium text-primary-fg transition-colors hover:bg-brand-600"
 					>Sign up</a
 				>
 			{/if}
@@ -71,6 +71,7 @@
 						{#if !signedIn}
 							<li><a href="/login" class="block py-3.5 text-base text-muted">Log in</a></li>
 						{/if}
+						<li class="sm:hidden"><ThemeSwitch row /></li>
 					</ul>
 				</nav>
 			</details>

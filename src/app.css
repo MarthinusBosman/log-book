@@ -232,6 +232,22 @@
 		min-width: 0;
 	}
 
+	/* No one-word last lines in running text, no ragged two-line headings. */
+	h1,
+	h2,
+	h3,
+	h4,
+	summary {
+		text-wrap: balance;
+	}
+	p,
+	li,
+	dd,
+	figcaption,
+	blockquote {
+		text-wrap: pretty;
+	}
+
 	::selection {
 		background: rgb(30 107 255 / 0.35);
 	}

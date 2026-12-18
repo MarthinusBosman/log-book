@@ -4,7 +4,8 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { Badge, Button, Dialog, EmptyState, Icon, toast, cn, compactGet } from '#lib/ui/index.ts';
+	import { Badge, Button, Dialog, EmptyState, Icon, toast, cn, compactGet, copyText } from '#lib/ui/index.ts';
+	import MIcon from '#lib/components/manifest/MIcon.svelte';
 	import { SLOT_EXTRA_LABELS, formatMoney } from '#lib/domain/constants.ts';
 	import PassengerDetail from '#lib/components/tandems/PassengerDetail.svelte';
 	import PassengerFields from '#lib/components/tandems/PassengerFields.svelte';
@@ -106,19 +107,24 @@
 		/>
 	</form>
 	<div class="flex items-center gap-1.5">
-		<Button size="icon" variant="ghost" href={dayHref(addDaysIso(data.day, -1))} aria-label="Previous day"><span aria-hidden="true">‹</span></Button>
-		<form method="GET" class="flex">
+		<!-- Same day picker as the manifest: arrows and date in one box. -->
+		<form method="GET" class="flex items-center rounded-xl border border-border bg-surface p-1">
+			<a href={dayHref(addDaysIso(data.day, -1))} class="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg" aria-label="Previous day">
+				<MIcon name="chevronLeft" />
+			</a>
 			<input
 				type="date"
 				name="day"
 				value={data.day}
 				aria-label="Choose day"
 				onchange={(e) => goto(dayHref(e.currentTarget.value))}
-				class="h-10 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+				class="h-8 rounded-lg bg-transparent px-2 text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring [color-scheme:inherit]"
 			/>
-			<noscript><Button size="sm" type="submit" variant="secondary" class="ml-1">Go</Button></noscript>
+			<noscript><button class="h-8 rounded-lg px-2 text-sm">Go</button></noscript>
+			<a href={dayHref(addDaysIso(data.day, 1))} class="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg" aria-label="Next day">
+				<MIcon name="chevronRight" />
+			</a>
 		</form>
-		<Button size="icon" variant="ghost" href={dayHref(addDaysIso(data.day, 1))} aria-label="Next day"><span aria-hidden="true">›</span></Button>
 		{#if data.day !== data.today}<Button size="sm" variant="secondary" href={dayHref(data.today)}>Today</Button>{/if}
 	</div>
 </div>
@@ -252,10 +258,15 @@
 	{/each}
 </div>
 
-<p class="mt-6 text-sm text-muted">
-	Public booking link:
-	<a class="font-medium text-primary hover:underline" href="/dz/{data.dz.slug}/book" target="_blank">{page.url.origin}/dz/{data.dz.slug}/book</a>
-</p>
+<div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted">
+	<span>Public booking link</span>
+	<span class="flex min-w-0 max-w-full items-center gap-1 rounded-lg border border-border bg-surface py-1 pr-1 pl-3">
+		<a class="min-w-0 truncate font-medium text-primary hover:underline" href="/dz/{data.dz.slug}/book" target="_blank"
+			>{page.url.host}/dz/{data.dz.slug}/book</a
+		>
+		<Button size="sm" variant="ghost" class="h-7 shrink-0 px-2" onclick={() => copyText(`${page.url.origin}/dz/${data.dz.slug}/book`, 'Copy the booking link').then((r) => r === 'copied' && toast.success('Link copied'))}>Copy</Button>
+	</span>
+</div>
 
 <!-- drawer -->
 <Dialog bind:open={drawer} variant="right" class="!w-[min(40rem,100vw)]" title="Tandem booking" onclose={closeDrawer}>

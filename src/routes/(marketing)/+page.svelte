@@ -39,7 +39,7 @@
 	];
 	const bars = [38, 52, 44, 61, 30, 72, 88, 41, 47, 55, 63, 35, 79, 96];
 	const display = [
-		{ n: 7, t: '12:00', s: 'Boarding at 5', hot: true },
+		{ n: 7, t: '12:00', s: 'Boarding', hot: true },
 		{ n: 8, t: '47:00', s: '9 of 16' },
 		{ n: 9, t: '65:00', s: '4 of 14' }
 	];
@@ -173,7 +173,7 @@
 					Import your Jump Master logbook
 					{@render arrow()}
 				</a>
-				<h1 class="mt-6 text-[2.75rem] leading-[1.04] font-medium tracking-[-0.03em] text-balance sm:text-6xl lg:text-[4.5rem]">
+				<h1 class="mt-6 text-[clamp(2.25rem,10.4vw,2.75rem)] leading-[1.04] font-medium tracking-[-0.03em] text-balance sm:text-6xl lg:text-[4.5rem]">
 					Run the dropzone<br /><span class="text-muted">Log every jump</span>
 				</h1>
 				<p class="mt-7 max-w-2xl text-lg leading-relaxed text-pretty text-muted sm:text-xl">
@@ -439,7 +439,7 @@
 			</ul>
 			<div class="mt-6 grid flex-1 place-items-center rounded-xl border border-dashed border-border-strong p-6 text-center" aria-hidden="true">
 				<div>
-					<p class="font-mono text-[13px] text-muted">https://{brand.domain}/dz/<span class="text-fg">your-dropzone</span></p>
+					<p class="font-mono text-[13px] text-muted">https://{brand.domain}<wbr /><span class="whitespace-nowrap">/dz/<span class="text-fg">your-dropzone</span></span></p>
 					<p class="mt-2 text-[12px] text-subtle">Your public page, booking link and hangar display</p>
 				</div>
 			</div>
@@ -459,7 +459,7 @@
 			<div class="mt-6 flex-1 rounded-xl border border-[#232936] bg-[#0a0d14] p-4 font-mono text-[13px] leading-relaxed text-white/85">
 				<p><span class="text-[#598cff]" aria-hidden="true">$</span> docker compose up -d</p>
 				<p class="text-emerald-300">✓ migrations applied</p>
-				<p class="text-emerald-300">✓ listening on http://0.0.0.0:3000</p>
+				<p class="text-emerald-300">✓ listening on :3000</p>
 			</div>
 			<div class="pt-8">
 				<a href="/self-host" class="inline-flex h-11 items-center gap-2 rounded-xl border border-border-strong px-5 text-sm font-medium transition-colors hover:bg-surface-2">Read the self-host guide</a>

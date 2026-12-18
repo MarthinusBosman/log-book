@@ -206,7 +206,7 @@
 				</Card>
 			{/if}
 
-			<div class="flex items-end justify-between">
+			<div class="flex items-baseline justify-between">
 				<h2 class="text-lg font-medium tracking-tight">Today’s loads</h2>
 				{#if data.loads.length}
 					{@const joinable = joinableCount(data.loads, SELF_SERVICE_LOAD_STATUSES)}

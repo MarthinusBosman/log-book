@@ -51,12 +51,15 @@
 								{#if s.headings.some((h) => h.level === 2)}
 									<svg
 										viewBox="0 0 24 24"
-										class="size-4 shrink-0 self-center text-subtle transition-transform group-open:rotate-180"
+										class="mt-1 size-4 shrink-0 self-start text-subtle transition-transform group-open:rotate-180"
 										fill="none"
 										stroke="currentColor"
 										stroke-width="2"
 										aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg
 									>
+								{:else}
+									<!-- keeps the page numbers in one column -->
+									<span class="size-4 shrink-0" aria-hidden="true"></span>
 								{/if}
 							</summary>
 							{#if s.headings.some((h) => h.level === 2)}

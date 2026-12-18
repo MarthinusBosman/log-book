@@ -141,8 +141,8 @@
 					<div>
 						<h2 id="{g.id}-h" class="text-2xl font-medium tracking-[-0.02em] sm:text-3xl">{g.title}</h2>
 						<p class="mt-2 text-muted">
-							{g.intro}
-							<span class="ml-1 rounded-full border border-border px-2 py-0.5 align-middle text-[11px] font-medium text-muted"
+							{g.intro}{' '}<span
+								class="inline-block rounded-full border border-border px-2 py-0.5 align-middle text-[11px] leading-4 font-medium whitespace-nowrap text-muted"
 								>{g.who === 'Both' ? 'Dropzones + jumpers' : g.who === 'Jumper' ? 'Jumpers' : 'Dropzones'}</span
 							>
 						</p>

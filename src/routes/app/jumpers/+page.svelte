@@ -105,7 +105,7 @@
 <!-- Without JS, Enter submits the search natively (the server renders the filtered list); the
      hidden field keeps the active chip. -->
 <form method="GET" class="mt-6" onsubmit={(e) => e.preventDefault()}>
-	<SearchBox bind:value={q} name="q" placeholder="Search name, email, licence or association no." />
+	<SearchBox bind:value={q} name="q" placeholder="Search name, email or licence" />
 	{#if filter}<input type="hidden" name="show" value={filter} />{/if}
 </form>
 <!-- Chips are ?show= links so they work before hydration and without JS; once hydrated they
@@ -175,7 +175,7 @@
 					{/if}
 					<td class="py-2.5 pr-4 pl-3 text-right font-medium tabular-nums {r.availableMinor < 0 ? 'text-danger' : r.availableMinor === 0 ? 'text-subtle' : ''}">
 						{money(r.availableMinor)}
-						{#if r.pendingMinor}<span class="block text-xs font-normal text-muted">{money(r.pendingMinor)} held</span>{/if}
+						{#if r.pendingMinor}<span class="block text-xs font-normal whitespace-nowrap text-muted">{money(r.pendingMinor)} held</span>{/if}
 						{#if data.topUps[r.userId]}
 							<span class="mt-0.5 block text-xs font-medium text-warning" data-testid="topup-to-collect">{money(data.topUps[r.userId])} to collect</span>
 						{/if}

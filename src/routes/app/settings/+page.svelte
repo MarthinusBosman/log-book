@@ -120,6 +120,8 @@
 		<Card id="location" class="scroll-mt-18 lg:scroll-mt-4" title="Location" description="Used for distance in the dropzone list and for local dates.">
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<Input label="Address" name="address" value={data.dz.address ?? ''} class="sm:col-span-2" autocomplete="street-address" />
+				<!-- phones: the two numbers side by side (sm+: they're already two grid columns) -->
+				<div class="grid grid-cols-2 gap-3 sm:contents">
 				<Input
 					label="Latitude"
 					name="lat"
@@ -140,6 +142,7 @@
 					placeholder="18.1667"
 					aria-describedby="coords-hint"
 				/>
+				</div>
 				<div class="flex flex-col gap-2 sm:col-span-2">
 					<p id="coords-hint" class="text-sm text-muted" data-testid="coords-hint">
 						Paste both numbers from Google Maps (right-click or long-press the landing area) or a map link into either field:
@@ -198,20 +201,22 @@
 				<Input label="Website" name="website" type="url" value={data.dz.website ?? ''} placeholder="https://" class="sm:col-span-2" />
 				<fieldset class="sm:col-span-2">
 					<legend class="text-sm font-medium">Open days</legend>
-					<div class="mt-2 flex flex-wrap gap-2">
+					<div class="mt-2 grid grid-cols-7 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
 						{#each DAYS as [value, label] (value)}
-							<label class="cursor-pointer">
+							<label class="grid cursor-pointer">
 								<input type="checkbox" name="openDays" {value} checked={data.dz.openDays.includes(value)} class="peer sr-only" />
 								<span
-									class="inline-flex h-9 min-w-12 items-center justify-center rounded-lg border border-border bg-surface px-3 text-sm font-medium text-muted transition-colors peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:ring-4 peer-focus-visible:ring-primary/20 hover:border-border-strong"
+									class="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-surface px-1 text-sm sm:min-w-12 sm:px-3 font-medium text-muted transition-colors peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:ring-4 peer-focus-visible:ring-primary/20 hover:border-border-strong"
 									>{label}</span
 								>
 							</label>
 						{/each}
 					</div>
 				</fieldset>
-				<Input label="Opens" name="openTime" type="time" value={data.dz.openTime ?? ''} />
-				<Input label="Closes" name="closeTime" type="time" value={data.dz.closeTime ?? ''} />
+				<div class="grid grid-cols-2 gap-3 sm:contents">
+					<Input label="Opens" name="openTime" type="time" value={data.dz.openTime ?? ''} />
+					<Input label="Closes" name="closeTime" type="time" value={data.dz.closeTime ?? ''} />
+				</div>
 			</div>
 		</Card>
 

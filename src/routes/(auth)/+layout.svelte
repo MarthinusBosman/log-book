@@ -18,11 +18,16 @@
 			{@render children()}
 		</main>
 		<footer class="text-center text-xs text-subtle">
-			© {new Date().getFullYear()} {brand.name}. Blue skies. ·
-			<a href={brand.sourceUrl} rel="noopener" class="underline-offset-2 hover:text-fg hover:underline">Source code</a>
-			({brand.license}) ·
-			<a href="/privacy" class="underline-offset-2 hover:text-fg hover:underline">Privacy</a> ·
-			<a href="/terms" class="underline-offset-2 hover:text-fg hover:underline">Terms</a>
+			<!-- each group stays on one line, so a narrow screen breaks only between them -->
+			<span class="whitespace-nowrap">© {new Date().getFullYear()} {brand.name}. Blue skies.</span> ·
+			<span class="whitespace-nowrap"
+				><a href={brand.sourceUrl} rel="noopener" class="underline-offset-2 hover:text-fg hover:underline">Source code</a>
+				({brand.license})</span
+			> ·
+			<span class="whitespace-nowrap"
+				><a href="/privacy" class="underline-offset-2 hover:text-fg hover:underline">Privacy</a> ·
+				<a href="/terms" class="underline-offset-2 hover:text-fg hover:underline">Terms</a></span
+			>
 		</footer>
 	</div>
 
