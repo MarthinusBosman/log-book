@@ -321,6 +321,28 @@ test('owner runs the back office', async ({ page }) => {
 	await expect(dialog(page).getByLabel('Rigger no.')).toHaveValue('R-4711');
 	await page.keyboard.press('Escape');
 	await expect(page).toHaveURL(/\/app\/gear$/);
+	// The browser closes a dialog on Escape at once but fires its `close` event a task later; on a
+	// busy machine a reopen can land in between. Hold that event back 200 ms (a slow CI runner):
+	// reopening right after Escape must still leave the dialog open once the event arrives.
+	await serviceLink.click();
+	await expect(dialog(page)).toHaveCount(1);
+	await page.evaluate(() => {
+		const late = (e: Event) => {
+			if (!e.isTrusted) return;
+			window.removeEventListener('close', late, true);
+			e.stopImmediatePropagation();
+			setTimeout(() => e.target!.dispatchEvent(new Event('close')), 200);
+		};
+		window.addEventListener('close', late, true);
+	});
+	await page.keyboard.press('Escape');
+	await expect(dialog(page)).toHaveCount(0);
+	await serviceLink.focus();
+	await page.keyboard.press('Enter');
+	await page.waitForTimeout(400); // the held-back close event has fired by now
+	await expect(dialog(page).getByLabel('Rigger no.')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(dialog(page)).toHaveCount(0);
 	// Keyboard: Kit's update() resets focus to <body> after every successful action, sending a
 	// keyboard user back to the top of the page. Staff forms put it back: a dialog save returns to
 	// the link that opened the dialog…

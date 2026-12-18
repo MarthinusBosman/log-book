@@ -57,7 +57,13 @@
 			}
 		});
 	});
-	const close = () => (open = false);
+	// Clear the slot too, not only `open`: the page reloads after a save and hands the same slot
+	// back, which re-runs the effect above and would reopen the editor before the dialog's
+	// (late) close event got round to clearing it.
+	const close = () => {
+		open = false;
+		slot = null;
+	};
 	const COLOURS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#ec4899'];
 </script>
 

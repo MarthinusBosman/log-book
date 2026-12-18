@@ -101,11 +101,29 @@
 		}
 	}
 
+	// The browser closes the dialog at once on Escape / the Close button / a backdrop click, but
+	// fires its `close` event a task later (30–60 ms on a busy machine). Waiting for that event
+	// left `open` true in between, so a click that reopened the dialog in that gap was a no-op
+	// and the late event then closed it again. So those paths update the state immediately, and
+	// a late `close` event for a dialog that is open again is ignored.
+	let closedEarly = false;
+	function closeNow() {
+		if (!open) return;
+		closedEarly = true;
+		open = false;
+		onclose?.();
+	}
+
 	function handleClose() {
 		if (reopening) {
 			reopening = false;
 			return;
 		}
+		if (closedEarly) {
+			closedEarly = false; // already handled by closeNow()
+			return;
+		}
+		if (el?.open) return; // stale event: the dialog was reopened since
 		open = false;
 		onclose?.();
 	}
@@ -127,9 +145,12 @@
 	aria-labelledby={ssrLabelledBy}
 	aria-describedby={ssrDescribedBy}
 	onclose={handleClose}
+	oncancel={(e) => {
+		if (!e.defaultPrevented) closeNow(); // Escape
+	}}
 	onclick={(e) => {
 		// click on the backdrop (the dialog element itself) closes
-		if (e.target === el) open = false;
+		if (e.target === el) closeNow();
 	}}
 	class={cn(
 		'border border-border bg-elevated p-0 text-fg shadow-2xl shadow-black/40',
@@ -148,7 +169,7 @@
 					{#if description}<p id="{uid}-desc" class="mt-1 text-sm text-muted">{description}</p>{/if}
 				</div>
 				<!-- method="dialog" closes natively, so this also works before hydration / without JS -->
-				<form method="dialog" class="contents">
+				<form method="dialog" class="contents" onsubmit={closeNow}>
 					<button
 						type="submit"
 						class="-mt-1 -mr-1 rounded-lg p-1.5 text-muted transition-colors hover:bg-surface-2 hover:text-fg"
