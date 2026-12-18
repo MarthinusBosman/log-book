@@ -188,7 +188,7 @@ async function readPage(pdfjs: Pdfjs, page: any, n: number): Promise<Raw> {
 			fontInfo.set(it.fontName, fi);
 		}
 		runs.push({
-			s: it.str.normalize('NFKC'),
+			s: cleanText(it.str),
 			x: e,
 			y: f,
 			w: it.width,
@@ -364,4 +364,15 @@ function pushRule(rules: Rule[], x1: number, y1: number, x2: number, y2: number,
 		rules.push({ dir: 'h', a: left, b: right, at: top }, { dir: 'h', a: left, b: right, at: bottom });
 		rules.push({ dir: 'v', a: bottom, b: top, at: left }, { dir: 'v', a: bottom, b: top, at: right });
 	}
+}
+
+/**
+ * Unicode clean-up for PDF text. Not NFKC: that also turns "90º" into "90o" and "m²" into "m2".
+ * Only ligatures (ﬁ, ﬂ, …) are unfolded, and Word's "º" after a number becomes a degree sign.
+ */
+export function cleanText(s: string): string {
+	return s
+		.normalize('NFC')
+		.replace(/[\uFB00-\uFB06]/g, (c) => c.normalize('NFKC'))
+		.replace(/(\d\s?)[º˚]/g, '$1°');
 }

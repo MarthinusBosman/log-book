@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import type { PageModel, Rule, TextRun } from './model.ts';
 import { buildLines, convert, findGrids, nestUnnumbered, titleCase, toInline, type DocConfig } from './structure.ts';
 import { describeChanges } from './update.ts';
+import { cleanText } from './extract.ts';
 import type { PasaDoc } from '../../src/lib/pasa-docs/types.ts';
 
 // Synthetic A4 pages: y counts down from the top margin, one line every 14 pt.
@@ -162,4 +163,11 @@ test('nestUnnumbered: steps go under "C Licence:", labels under their heading', 
 		'2 Coaches',
 		'4 Jump 1'
 	]);
+});
+
+test('cleanText keeps degrees and superscripts, unfolds ligatures', () => {
+	expect(cleanText('do a 90º turn, 360 º')).toBe('do a 90° turn, 360 °');
+	expect(cleanText('area in m²')).toBe('area in m²');
+	expect(cleanText('ﬁrst ﬂight')).toBe('first flight');
+	expect(cleanText('Nº 5')).toBe('Nº 5');
 });
