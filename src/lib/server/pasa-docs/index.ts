@@ -5,6 +5,7 @@
 import { inlineText, type Block, type PasaDoc, type Section } from '#lib/pasa-docs/types.ts';
 import { normalise } from '#lib/pasa-docs/inline.ts';
 import { highlightTerms, parseQuery, type Unit } from '#lib/pasa-docs/query.ts';
+import { headingShort, sectionShort } from '#lib/pasa-docs/short.ts';
 
 /** URL id → loader. Lazy so the 1 MB of SOP text is only parsed when someone opens it. */
 const LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
@@ -56,6 +57,8 @@ type Passage = {
 	num: string | null;
 	/** Heading trail: "1 DZ Operations › 1.2 General Activities". */
 	trail: string;
+	/** Short breadcrumb: ["FS", "Cat II", "Jump 4"]. */
+	path: string[];
 	/** The passage's own first line (heading text or clause text). */
 	lead: string;
 	text: string;
@@ -70,7 +73,8 @@ function passages(doc: PasaDoc): Passage[] {
 	if (hit) return hit;
 	const out: Passage[] = [];
 	for (const section of doc.sections) {
-		const trail: { level: number; text: string }[] = [];
+		const trail: { level: number; text: string; short: string }[] = [];
+		const top = sectionShort(section.title);
 		let cur: Passage | null = null;
 		let lastAnchor: string | null = null;
 		const start = (anchor: string | null, num: string | null, lead: string, page: number, isHeading = false) => {
@@ -80,6 +84,7 @@ function passages(doc: PasaDoc): Passage[] {
 				anchor,
 				num,
 				trail: trail.map((t) => t.text).join(' › '),
+				path: [top, ...trail.map((t) => t.short)],
 				lead,
 				text: lead,
 				norm: '',
@@ -91,7 +96,7 @@ function passages(doc: PasaDoc): Passage[] {
 			if (b.t === 'h') {
 				while (trail.length && trail.at(-1)!.level >= b.level) trail.pop();
 				const text = inlineText(b.text);
-				trail.push({ level: b.level, text: b.num ? `${b.num} ${text}` : text });
+				trail.push({ level: b.level, text: b.num ? `${b.num} ${text}` : text, short: headingShort(text) });
 				lastAnchor = b.id;
 				start(b.id, b.num ?? null, text, b.p, true);
 				continue;
@@ -120,6 +125,7 @@ export type SearchHit = {
 	anchor: string | null;
 	num: string | null;
 	trail: string;
+	path: string[];
 	snippet: string;
 	page: number;
 	score: number;
@@ -159,7 +165,7 @@ export function searchPasaDoc(
 		// "section 15" / "sec 15": the section itself.
 		const sec = /^(?:section|sec|s)\s*(\d{1,2})$/i.exec(query);
 		const target = sec && doc.sections.find((x) => x.num === sec[1]);
-		if (target) best = { sectionId: target.id, sectionTitle: target.title, sectionNum: target.num ?? null, anchor: null, num: null, trail: '', snippet: '', page: target.pages[0], score: 100 };
+		if (target) best = { sectionId: target.id, sectionTitle: target.title, sectionNum: target.num ?? null, anchor: null, num: null, trail: '', path: [sectionShort(target.title)], snippet: '', page: target.pages[0], score: 100 };
 		return { hits, total: ranked.length, ...(partial ? { partial } : {}), ...(best ? { best } : {}) };
 	};
 	const strict = rank(all, units, phrase, units.length);
@@ -210,6 +216,7 @@ function toHit(p: Passage, terms: string[], score: number): SearchHit {
 		anchor: p.anchor,
 		num: p.num,
 		trail: p.trail,
+		path: p.path,
 		snippet: snippet(p.text, p.norm, terms),
 		page: p.page,
 		score

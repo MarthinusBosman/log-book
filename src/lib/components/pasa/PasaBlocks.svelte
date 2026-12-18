@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { Block } from '#lib/pasa-docs/types.ts';
 	import { groupBlocks } from '#lib/pasa-docs/render.ts';
+	import { headingShort } from '#lib/pasa-docs/short.ts';
+	import { inlineText } from '#lib/pasa-docs/types.ts';
 	import PasaInline from './PasaInline.svelte';
 
 	let {
@@ -33,7 +35,7 @@
 		{:else}
 			{@const b = item.block}
 			{#if b.t === 'h'}
-				<svelte:element this={`h${b.level}`} id={b.id} class="pasa-h pasa-h{b.level}">
+				<svelte:element this={`h${b.level}`} id={b.id} class="pasa-h pasa-h{b.level}" data-level={b.level} data-short={headingShort(inlineText(b.text))}>
 					{#if b.num}<span class="pasa-hnum">{b.num}</span>{/if}
 					<PasaInline text={b.text} {terms} {sectionHref} />
 					<a href="#{b.id}" class="pasa-anchor" aria-label="Link to this heading">#</a>
@@ -103,7 +105,7 @@
 	}
 	.pasa-h {
 		position: relative;
-		scroll-margin-top: 6rem;
+		scroll-margin-top: 8.5rem;
 		font-weight: 600;
 		letter-spacing: -0.01em;
 		text-wrap: balance;
@@ -146,7 +148,7 @@
 		display: grid;
 		grid-template-columns: 3.75rem minmax(0, 1fr);
 		gap: 0.5rem;
-		scroll-margin-top: 6rem;
+		scroll-margin-top: 8.5rem;
 		border-radius: 0.5rem;
 	}
 	.pasa-num {

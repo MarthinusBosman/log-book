@@ -128,8 +128,9 @@ export function convert(pages: PageModel[], config: DocConfig): Converted {
 	});
 
 	// 2. Walk the flow into sections and blocks.
-	const sections: (Section & { drop?: boolean })[] = [];
-	let section: (Section & { drop?: boolean }) | null = null;
+	type Building = Section & { drop?: boolean; contents?: FlowItem[] };
+	const sections: Building[] = [];
+	let section: Building | null = null;
 	let open: { block: Extract<Block, { t: 'p' | 'li' | 'h' }>; line: Line; contX: number; runs: TextRun[][] } | null = null;
 	let skipRestOfPage = -1;
 
@@ -195,7 +196,7 @@ export function convert(pages: PageModel[], config: DocConfig): Converted {
 				close();
 				for (const it of items.slice(i, i + 1 + start.consumed)) skipped(it);
 				i += start.consumed;
-				section = { id: start.num, num: start.num, title: start.title, pages: [page, page], blocks: [] };
+				section = { id: start.num, num: start.num, title: start.title, pages: [page, page], blocks: [], contents: start.contents };
 				if (config.dropSections?.test(start.title)) section.drop = true;
 				sections.push(section);
 				continue;
@@ -270,6 +271,27 @@ export function convert(pages: PageModel[], config: DocConfig): Converted {
 	}
 	close();
 
+	// A section that is only its contents list (SOP Section 20: the forms aren't in the PDF): keep the list.
+	for (const s of sections) {
+		if (s.drop || s.blocks.length || !s.contents?.length) continue;
+		s.blocks = s.contents.flatMap((it): Block[] =>
+			it.kind === 'table'
+				? [{ t: 'table', rows: it.rows, head: it.head, p: it.page }]
+				: it.kind === 'line'
+					? [{ t: 'li', marker: '•', text: toInline([it.line.runs]), indent: 0, p: it.line.page }]
+					: []
+		);
+		// A wrapped entry: "…ADDITIONAL INFORMATION (replaced" + "by SACAA Form …".
+		s.blocks = s.blocks.reduce<Block[]>((out, b) => {
+			const prev = out.at(-1);
+			if (b.t === 'li' && prev?.t === 'li' && /^[a-z(]/.test(inlineString(b.text))) {
+				prev.text = `${inlineString(prev.text)} ${inlineString(b.text)}`;
+				return out;
+			}
+			out.push(b);
+			return out;
+		}, []);
+	}
 	const kept = sections.filter((s) => !s.drop && s.blocks.length);
 	for (const s of kept) finishSection(s, config.sections === 'numbered' ? 1 : 0);
 	for (const b of droppedBlocks) stats.dropped += letters(blockText(b));
@@ -620,7 +642,7 @@ function sectionStart(
 	i: number,
 	body: number,
 	config: DocConfig
-): { num: string; title: string; consumed: number } | null {
+): { num: string; title: string; consumed: number; contents?: FlowItem[] } | null {
 	const text = line.text.trim();
 	if (config.sections === 'label') {
 		const m = /^SECTION\s+(\d{1,2})$/i.exec(text);
@@ -635,8 +657,12 @@ function sectionStart(
 		}
 		// A title page with its own CONTENTS list: drop everything after the title on that page.
 		const rest = items.slice(i + 1 + consumed);
-		if (rest.some((it) => it.kind === 'line' && CONTENTS.test(it.line.text.trim()))) consumed = items.length;
-		return { num: m[1], title: titleCase(title.join(' ') || `Section ${m[1]}`), consumed };
+		let contents: FlowItem[] | undefined;
+		if (rest.some((it) => it.kind === 'line' && CONTENTS.test(it.line.text.trim()))) {
+			consumed = items.length;
+			contents = rest.filter((it) => it.kind === 'table' || (it.kind === 'line' && !CONTENTS.test(it.line.text.trim())));
+		}
+		return { num: m[1], title: titleCase(title.join(' ') || `Section ${m[1]}`), consumed, ...(contents ? { contents } : {}) };
 	}
 	const m = /^(\d{1,2})\.\s*(\S.*)$/.exec(text);
 	if (!m || !line.bold || line.size < body * 1.15) return null;
@@ -650,8 +676,12 @@ function continues(
 	body: number
 ): boolean {
 	const prev = open.line;
+	// "…but do not take a grip" / "- just fly relative).": a dash that continues an unfinished
+	// sentence in lower case is punctuation, not a new bullet.
+	const dashAside = /^[-–—]\s+[a-z]/.test(text) && open.block.t !== 'h' && !TERMINAL.test(open.line.text) && line.page === open.line.page;
 	const startsNew =
-		CLAUSE.test(text) || BULLET.test(text) || ORDERED.test(text) || (line.cells.length >= 2 && LONE_BULLET.test(line.cells[0].text));
+		!dashAside &&
+		(CLAUSE.test(text) || BULLET.test(text) || ORDERED.test(text) || (line.cells.length >= 2 && LONE_BULLET.test(line.cells[0].text)));
 	if (startsNew) return false;
 	if (open.block.t === 'h') {
 		return (

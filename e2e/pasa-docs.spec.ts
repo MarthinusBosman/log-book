@@ -40,10 +40,17 @@ test('PASA documents: browse, search, land on the clause', async ({ page }) => {
 test('PASA documents: "cat 2 jump 4" offers the jump; recently viewed sections come back', async ({ page }) => {
 	await page.goto('/pasa/sop?q=cat+2+jump+4');
 	const best = page.getByTestId('pasa-best');
-	await expect(best).toContainText('Jump 4');
+	await expect(best).toContainText('FS › Cat II › Jump 4');
 	await expect(best).toContainText('Category II Jump Programme');
 	await best.click();
 	await expect(page).toHaveURL(/\/pasa\/sop\/6\?q=cat%202%20jump%204#jump-4$/);
+	// The sticky bar says where you are, and follows you as you scroll.
+	const crumbs = page.getByTestId('pasa-crumbs');
+	await expect(crumbs).toHaveText(/PASA\s*›\s*SOPs\s*›\s*FS\s*›\s*Cat II\s*›\s*Jump 4/);
+	await expect(crumbs.getByRole('link', { name: 'Jump 4' })).toHaveAttribute('aria-current', 'location');
+	await page.evaluate(() => document.getElementById('jump-1')?.scrollIntoView());
+	await expect(crumbs).toHaveText(/Cat II\s*›\s*Jump 1\s*$/);
+	await expect(crumbs).toBeInViewport();
 
 	// Arriving on a clause link remembers that clause (this browser only).
 	await page.goto('/pasa/sop/2#1.2.8');

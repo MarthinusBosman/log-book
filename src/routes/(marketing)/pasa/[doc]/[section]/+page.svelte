@@ -3,6 +3,7 @@
 	import DocHeader from '#lib/components/pasa/DocHeader.svelte';
 	import PasaBlocks from '#lib/components/pasa/PasaBlocks.svelte';
 	import SearchForm from '#lib/components/pasa/SearchForm.svelte';
+	import { sectionShort } from '#lib/pasa-docs/short.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -15,21 +16,37 @@
 
 <Seo title="{label({ num: s.num ?? null, title: s.title })} · {data.doc.short}" description="{data.doc.title}: {s.title}. Searchable web version with links to every clause." />
 
-<svelte:head><script src="/pasa-recent.js" defer></script></svelte:head>
+<svelte:head><script src="/pasa-recent.js" defer></script><script src="/pasa-crumbs.js" defer></script></svelte:head>
+
+<!-- Always visible "you are here": /pasa-crumbs.js adds the headings you have scrolled into. -->
+<nav aria-label="You are here" data-pasa-crumbs data-testid="pasa-crumbs" class="sticky top-16 z-40 border-b border-border bg-bg">
+	<ol class="crumbs mx-auto flex max-w-6xl items-center gap-1.5 overflow-x-auto px-5 py-2.5 text-sm whitespace-nowrap sm:px-8">
+		<li><a href="/pasa" class="text-muted hover:text-fg">PASA</a></li>
+		<li class="flex items-center gap-1.5"><span aria-hidden="true" class="text-subtle">›</span><a href={base} class="text-muted hover:text-fg">{data.doc.short}</a></li>
+		<li class="flex items-center gap-1.5">
+			<span aria-hidden="true" class="text-subtle">›</span><a href="{base}/{s.id}" title={label({ num: s.num ?? null, title: s.title })} class="text-muted hover:text-fg"
+				>{sectionShort(s.title)}</a
+			>
+		</li>
+		<li data-crumbs-slot class="contents"></li>
+	</ol>
+	<template>
+		<li class="flex items-center gap-1.5">
+			<span aria-hidden="true" class="text-subtle">›</span><a href="#top" class="text-muted hover:text-fg aria-[current=location]:font-medium aria-[current=location]:text-fg">…</a>
+		</li>
+	</template>
+</nav>
 
 <DocHeader
 	doc={data.doc}
-	crumbs={[
-		{ href: '/pasa', label: 'PASA documents' },
-		{ href: base, label: data.doc.short }
-	]}
+	crumbs={[]}
 	eyebrow={s.num ? `Section ${s.num} · PDF pages ${s.pages[0]}–${s.pages[1]}` : `PDF pages ${s.pages[0]}–${s.pages[1]}`}
 	title={s.title}
 	page={s.pages[0]}
 />
 
 <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-5 pb-20 sm:px-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
-	<aside class="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-2">
+	<aside class="lg:sticky lg:top-32 lg:max-h-[calc(100dvh-9rem)] lg:self-start lg:overflow-y-auto lg:pr-2">
 		<SearchForm action={base} placeholder="Search the {data.doc.short}" label="Search the {data.doc.short}" compact />
 		{#if data.q}
 			<p class="mt-3 text-sm text-muted">
@@ -94,3 +111,12 @@
 		</nav>
 	</article>
 </div>
+
+<style>
+	.crumbs {
+		scrollbar-width: none;
+	}
+	.crumbs::-webkit-scrollbar {
+		display: none;
+	}
+</style>

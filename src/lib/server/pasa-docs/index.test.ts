@@ -121,6 +121,7 @@ test('"cat 2 jump 4" goes to that jump; ambiguous queries get no "Go to"', async
 	const r = searchPasaDoc(sop, 'cat 2 jump 4');
 	expect(r.best).toMatchObject({ sectionNum: '6', anchor: 'jump-4' });
 	expect(r.best?.trail).toEndWith('Category II Jump Programme › Jump 4');
+	expect(r.best?.path).toEqual(['FS', 'Cat II', 'Jump 4']);
 	expect(searchPasaDoc(sop, 'aff level 7').best).toMatchObject({ sectionNum: '4', anchor: 'level-seven-skydive' });
 	expect(searchPasaDoc(sop, 'section 15').best).toMatchObject({ sectionId: '15', anchor: null });
 	expect(searchPasaDoc(sop, 'jump 4').best).toBeUndefined();

@@ -23,8 +23,11 @@
 		docLabel?: (h: SearchHit) => string;
 	} = $props();
 
+	/** "FS › Cat II › Jump 4": where the hit sits, short enough to read at a glance. */
+	const path = (h: SearchHit) => h.path.join(' › ');
+	/** The long form, for context: "Section 6: Formation Skydiving · 4 Category II Jump Programme › Jump 4 · p. 128". */
 	const where = (h: SearchHit) =>
-		[docLabel?.(h), `${h.sectionNum ? `Section ${h.sectionNum}: ` : ''}${h.sectionTitle}${h.trail ? ` › ${h.trail}` : ''}`, `p. ${h.page}`]
+		[docLabel?.(h), `${h.sectionNum ? `Section ${h.sectionNum}: ` : ''}${h.sectionTitle}`, h.trail, `PDF p. ${h.page}`]
 			.filter(Boolean)
 			.join(' · ');
 </script>
@@ -36,7 +39,7 @@
 		class="mb-4 block rounded-xl border-2 border-primary/50 bg-primary/5 px-4 py-3.5 transition-colors hover:bg-primary/10"
 	>
 		<span class="block text-xs font-medium text-primary">Go to</span>
-		<span class="mt-0.5 block font-medium">{best.trail ? best.trail.split(' › ').at(-1) : `${best.sectionNum ? `Section ${best.sectionNum}: ` : ''}${best.sectionTitle}`}</span>
+		<span class="mt-0.5 block font-medium">{path(best)}</span>
 		<span class="mt-0.5 block text-xs text-muted">{where(best)}</span>
 	</a>
 {/if}
@@ -57,13 +60,14 @@
 		{#each hits as h, i (i)}
 			<li>
 				<a href={hrefFor(h)} class="block px-4 py-3.5 transition-colors hover:bg-surface-2 focus-visible:bg-surface-2">
-					<span class="block text-xs text-muted">{where(h)}</span>
-					<span class="mt-1 block text-sm leading-relaxed">
+					<span class="block text-sm font-medium" data-testid="pasa-hit-path">{path(h)}</span>
+					<span class="mt-1 block text-sm leading-relaxed text-muted">
 						{#if h.num}<span class="mr-1.5 font-medium text-primary tabular-nums">{h.num}</span>{/if}<PasaInline
 							text={h.snippet}
 							{terms}
 						/>
 					</span>
+					<span class="mt-1 block text-xs text-subtle">{where(h)}</span>
 				</a>
 			</li>
 		{/each}

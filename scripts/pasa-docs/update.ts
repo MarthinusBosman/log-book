@@ -18,7 +18,7 @@ import { SOURCES } from './sources.ts';
 import { convert, letters } from './structure.ts';
 
 /** Bump when the converter's output changes, so committed output is regenerated. */
-export const CONVERTER_VERSION = 2;
+export const CONVERTER_VERSION = 4;
 
 const ROOT = resolve(import.meta.dir, '../..');
 const DATA_DIR = join(ROOT, 'src/lib/pasa-docs/data');

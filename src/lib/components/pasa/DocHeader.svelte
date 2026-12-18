@@ -24,15 +24,15 @@
 </script>
 
 <section class="mx-auto max-w-6xl px-5 pt-10 pb-8 sm:px-8 sm:pt-14">
-	<nav aria-label="Breadcrumb" class="text-sm text-muted">
+	{#if crumbs.length}<nav aria-label="Breadcrumb" class="mb-5 text-sm text-muted">
 		<ol class="flex flex-wrap items-center gap-1.5">
 			{#each crumbs as c, i (c.href)}
 				{#if i > 0}<li aria-hidden="true" class="text-subtle">/</li>{/if}
 				<li><a href={c.href} class="hover:text-fg hover:underline">{c.label}</a></li>
 			{/each}
 		</ol>
-	</nav>
-	{#if eyebrow}<p class="mt-5 font-mono text-[13px] text-muted">{eyebrow}</p>{/if}
+	</nav>{/if}
+	{#if eyebrow}<p class="font-mono text-[13px] text-muted">{eyebrow}</p>{/if}
 	<h1 class="mt-3 text-3xl font-medium tracking-[-0.02em] text-balance sm:text-4xl">{title}</h1>
 	<p class="mt-4 max-w-3xl text-sm leading-relaxed text-muted" data-testid="pasa-notice">
 		Unofficial web copy of the {doc.title}{doc.revision ? ` (${doc.revision})` : ''}, converted automatically from
