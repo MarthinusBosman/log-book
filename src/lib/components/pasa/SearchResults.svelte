@@ -19,6 +19,11 @@
 		hrefFor: (h: SearchHit) => string;
 		docLabel?: (h: SearchHit) => string;
 	} = $props();
+
+	const where = (h: SearchHit) =>
+		[docLabel?.(h), `${h.sectionNum ? `Section ${h.sectionNum}: ` : ''}${h.sectionTitle}${h.trail ? ` › ${h.trail}` : ''}`, `p. ${h.page}`]
+			.filter(Boolean)
+			.join(' · ');
 </script>
 
 <p class="text-sm text-muted" aria-live="polite" data-testid="pasa-result-count">
@@ -38,12 +43,7 @@
 		{#each hits as h, i (i)}
 			<li>
 				<a href={hrefFor(h)} class="block px-4 py-3.5 transition-colors hover:bg-surface-2 focus-visible:bg-surface-2">
-					<span class="block text-xs text-muted">
-						{#if docLabel}{docLabel(h)} ·{/if}
-						{h.sectionNum ? `Section ${h.sectionNum}: ` : ''}{h.sectionTitle}{#if h.trail}
-							› {h.trail}{/if}
-						· p. {h.page}
-					</span>
+					<span class="block text-xs text-muted">{where(h)}</span>
 					<span class="mt-1 block text-sm leading-relaxed">
 						{#if h.num}<span class="mr-1.5 font-medium text-primary tabular-nums">{h.num}</span>{/if}<PasaInline
 							text={h.snippet}
