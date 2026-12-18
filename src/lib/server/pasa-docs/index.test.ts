@@ -128,6 +128,12 @@ test('"cat 2 jump 4" goes to that jump; ambiguous queries get no "Go to"', async
 	expect(cat2.length).toBeGreaterThan(4);
 	expect(cat2.map((p) => p.path.join(' › '))).toContain('FS › Cat II');
 	expect(cat2.every((p) => p.path.at(-1) === 'Cat II')).toBe(true);
-	expect(searchPasaDoc(sop, 'c licence').places?.map((p) => p.path[0])).toEqual(['AE', 'CF', 'FS']);
+	expect(cat2.map((p) => p.path.join(' › '))).toContain('Style & Accuracy › Cat Tests › Cat II');
+	expect(searchPasaDoc(sop, 'c licence').places?.map((p) => p.path.join(' › '))).toEqual([
+		'AE › Licence Requirements › C Licence',
+		'CF › Licence Requirements › C Licence',
+		'FS › Licence Requirements › C Licence',
+		'Style & Accuracy › Licence Requirements › C Licence'
+	]);
 	expect(searchPasaDoc(sop, 'wind').places).toBeUndefined();
 });

@@ -10,14 +10,14 @@
 		"bytes": 0,
 		"pages": 12
 	},
-	"converter": 6,
+	"converter": 7,
 	"sections": [
 		{"id":"1","num":"1","title":"Details and Approval","pages":[2,2],"blocks":[
 			{"t":"table","rows":[["Title of Document:\nRevision and Amendment Number:\nEffective Date:","Manual of Procedures (MOP)\nRevision number: 004\n04 September 2025"]],"head":false,"p":2},
-			{"t":"table","rows":[[[{"s":"Process","b":1}],[{"s":"Name","b":1}],[{"s":"Signature","b":1}],[{"s":"Date","b":1}]],[[{"s":"Prepared and\nReviewed by the\nQuality Assurance\nManager","b":1}],[{"s":"Candice-Lee Holder","b":1}],"",[{"s":"04 September 2025","b":1}]],[[{"s":"Reviewed by the\nAccountable Manager","b":1}],[{"s":"Henk van Wyk","b":1}],"",[{"s":"04 September 2025","b":1}]],[[{"s":"Approved by the\nSouth African Civil\nAviation Authority","b":1}],"N de Lange\nSM:GAD","","22 September 2025"]],"head":true,"p":2}
+			{"t":"table","rows":[[[{"s":"Process","b":1}],[{"s":"Name","b":1}],[{"s":"Signature","b":1}],[{"s":"Date","b":1}]],[[{"s":"Prepared and Reviewed by the Quality Assurance Manager","b":1}],[{"s":"Candice-Lee Holder","b":1}],"",[{"s":"04 September 2025","b":1}]],[[{"s":"Reviewed by the Accountable Manager","b":1}],[{"s":"Henk van Wyk","b":1}],"",[{"s":"04 September 2025","b":1}]],[[{"s":"Approved by the South African Civil Aviation Authority","b":1}],"N de Lange SM:GAD","","22 September 2025"]],"head":true,"p":2}
 		]},
 		{"id":"3","num":"3","title":"Amendment Record","pages":[4,4],"blocks":[
-			{"t":"table","rows":[[[{"s":"Amendment","b":1}],[{"s":"Amendment Date","b":1}],[{"s":"Description Of Amendment","b":1}],[{"s":"Amended By","b":1}]],["001","29 May 2020","MOP revised to comply with Part 149","V Kloppers"],["002","9 November 2020","MOP revised to comply with Part 149","V Kloppers"],["003","25 March 2021","Update ADZO executive members","V Kloppers"],["004","04 September 2025","Revised to comply / align with MOP template\ndated 15 December 2021\nUpdate office bearers\nRevise amendment records\nAmend footer revision number to align with\ndocument","H van Wyk"]],"head":true,"p":4}
+			{"t":"table","rows":[[[{"s":"Amendment","b":1}],[{"s":"Amendment Date","b":1}],[{"s":"Description Of Amendment","b":1}],[{"s":"Amended By","b":1}]],["001","29 May 2020","MOP revised to comply with Part 149","V Kloppers"],["002","9 November 2020","MOP revised to comply with Part 149","V Kloppers"],["003","25 March 2021","Update ADZO executive members","V Kloppers"],["004","04 September 2025","Revised to comply / align with MOP template dated 15 December 2021\nUpdate office bearers\nRevise amendment records\nAmend footer revision number to align with document","H van Wyk"]],"head":true,"p":4}
 		]},
 		{"id":"4","num":"4","title":"List of Effective Pages","pages":[4,4],"blocks":[
 			{"t":"table","rows":[[[{"s":"Point","b":1}],[{"s":"Last Revision & Amendment No","b":1}],[{"s":"Effective Date","b":1}]],["1. Details and Approval","004","04 September 2025"],["2. Table of Contents","004","04 September 2025"],["3. Amendment Record","004","04 September 2025"],["4. List of Effective Pages","004","04 September 2025"],["5. Accountable Manager Statement","004","04 September 2025"],["6. Personnel","004","04 September 2025"],["7. Duties & Responsibilities of Personnel","004","16 October 2023"],["8. Organisation Chart","002","9 November 2020"],["9. Locations","002","9 November 2020"],["10. Resources","004","16 October 2023"],["11. Authorisations or delegations granted","004","16 October 2023"],["12. Quality Assurance System","004","16 October 2023"],["13. Control, Amendment and Distribution","004","04 September 2025"]],"head":true,"p":4},
@@ -163,7 +163,7 @@
 			{"t":"li","text":"Outcomes will be reported to the Accountable Manager and recorded at a meeting of the Management Council.","marker":"d.","indent":0,"p":11},
 			{"t":"h","level":2,"text":"Responsible Persons","id":"12.4","p":11,"num":"12.4"},
 			{"t":"p","text":"A competent person will be responsible for quality control and will have direct access to the Accountable Manager.","indent":0,"p":11},
-			{"t":"table","rows":[[[{"s":"Responsible person","b":1}],[{"s":"Areas of responsibilities","b":1}]],["Candice-Lee Holder","Conduct internal reviews\nMaintain the Quality Assurance System\nEnsure non-compliances are recorded and reported as\nrequired herein."]],"head":true,"p":11},
+			{"t":"table","rows":[[[{"s":"Responsible person","b":1}],[{"s":"Areas of responsibilities","b":1}]],["Candice-Lee Holder","Conduct internal reviews\nMaintain the Quality Assurance System\nEnsure non-compliances are recorded and reported as required herein."]],"head":true,"p":11},
 			{"t":"h","level":2,"text":"Other Quality Indicators","id":"12.5","p":11,"num":"12.5"},
 			{"t":"p","text":"Other quality indicators as listed below relate to contraventions of this MOP and all manuals and regulations referenced herein and may be identified during internal reviews or reported directly to the Accountable Manager and/or Quality Assurance Manager.","indent":0,"p":11},
 			{"t":"p","text":"Once reported, any required remedial action will be actioned by the Accountable Manager and/or Quality Assurance Manager or a suitable person delegated by the Accountable Manager.","indent":0,"p":11},

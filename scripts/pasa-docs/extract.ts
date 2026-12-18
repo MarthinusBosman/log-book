@@ -1,12 +1,15 @@
 /**
  * PDF → page models: positioned text runs (bold/italic from the font name), ruling lines (table
- * borders) and figures. Figures (embedded pictures, vector drawings) are rendered to PNG from the
+ * borders) and figures. Figures (embedded pictures, vector drawings) are rendered to WebP from the
  * PDF itself, cropped to the figure, so clipping and labels come out exactly as printed.
+ * Tagged PDFs: each run also carries its structure element (tags.ts, via marked-content ids), and
+ * artifacts (running headers/footers, header logos) are marked.
  * No document structure here: that is structure.ts, unit-tested on synthetic pages.
  */
 import { createHash } from 'node:crypto';
 import type { Box, PageImage, PageModel, Rule, TextRun } from './model.ts';
 import { findGrids } from './structure.ts';
+import { tagContent, type RunTag, type StructNode, type TagTable } from './tags.ts';
 
 type Pdfjs = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
 
@@ -40,6 +43,7 @@ type Raw = {
 	/** Straight stroked lines (connectors in charts; tables use filled rectangles instead). */
 	strokes: Box[];
 	rasters: Box[];
+	tables?: TagTable[];
 };
 
 export async function extractPdf(
@@ -80,7 +84,7 @@ export async function extractPdf(
 		// Ruling lines inside a figure belong to the drawing, not to a table.
 		const inFigure = (x: number, y: number) => images.some((i) => x >= i.x && x <= i.x + i.w && y <= i.y && y >= i.y - i.h);
 		const rules = r.rules.filter((l) => (l.dir === 'h' ? !inFigure((l.a + l.b) / 2, l.at) : !inFigure(l.at, (l.a + l.b) / 2)));
-		pages.push({ n: r.n, width: r.width, height: r.height, runs: r.runs, rules, images });
+		pages.push({ n: r.n, width: r.width, height: r.height, runs: r.runs, rules, images, ...(r.tables ? { tables: r.tables } : {}) });
 		page.cleanup();
 	}
 	await doc.destroy();
@@ -100,10 +104,14 @@ async function readPage(pdfjs: Pdfjs, page: any, n: number): Promise<Raw> {
 	const stack: Matrix[] = [];
 	let lineWidth = 1;
 	const lwStack: number[] = [];
+	/** Marked-content tags around the current operator ("Artifact" = page furniture). */
+	const marks: string[] = [];
 	for (let i = 0; i < ops.fnArray.length; i++) {
 		const fn = ops.fnArray[i];
 		const args = ops.argsArray[i];
-		if (fn === OPS.save) {
+		if (fn === OPS.beginMarkedContentProps || fn === OPS.beginMarkedContent) marks.push(String(args?.[0]?.name ?? args?.[0] ?? ''));
+		else if (fn === OPS.endMarkedContent) marks.pop();
+		else if (fn === OPS.save) {
 			stack.push(ctm);
 			lwStack.push(lineWidth);
 		} else if (fn === OPS.restore) {
@@ -164,15 +172,31 @@ async function readPage(pdfjs: Pdfjs, page: any, n: number): Promise<Raw> {
 			if (drawing && pts.length) drawings.push(boxOf(pts));
 		} else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject || fn === OPS.paintImageMaskXObject) {
 			const box = boxOf([apply(ctm, 0, 0), apply(ctm, 1, 1), apply(ctm, 0, 1), apply(ctm, 1, 0)]);
+			// Tagged PDFs mark header logos and other decoration as artifacts: not figures.
+			if (marks.includes('Artifact')) continue;
 			// Word leaves fully transparent pictures around: only keep ones with visible pixels.
 			if (fn === OPS.paintImageMaskXObject || (await visibleImage(page, args[0]))) rasters.push(box);
 		}
 	}
 
-	const tc = await page.getTextContent({ includeMarkedContent: false });
+	// Tagged PDFs: the structure tree, keyed by marked-content id.
+	const tree: StructNode | null = await page.getStructTree().catch(() => null);
+	const { byId, tables } = tagContent(tree);
+	const tagged = byId.size > 0;
+	const tc = await page.getTextContent({ includeMarkedContent: true });
 	const fontInfo = new Map<string, { bold: boolean; italic: boolean }>();
 	const runs: TextRun[] = [];
-	for (const it of tc.items as { str?: string; transform: number[]; width: number; fontName: string }[]) {
+	const mc: { tag: string | null; id: string | null }[] = [];
+	type Item = { type?: string; tag?: string | null; id?: string | null; str?: string; transform: number[]; width: number; fontName: string };
+	for (const it of tc.items as Item[]) {
+		if (it.type === 'beginMarkedContent' || it.type === 'beginMarkedContentProps') {
+			mc.push({ tag: it.tag ?? null, id: it.id ?? null });
+			continue;
+		}
+		if (it.type === 'endMarkedContent') {
+			mc.pop();
+			continue;
+		}
 		if (!it.str) continue;
 		const [a, b, , , e, f] = it.transform;
 		if (Math.abs(b) > 0.01 || a <= 0) continue; // rotated text (none in the PASA manuals)
@@ -194,10 +218,21 @@ async function readPage(pdfjs: Pdfjs, page: any, n: number): Promise<Raw> {
 			w: it.width,
 			size: Math.round(Math.hypot(a, b) * 10) / 10,
 			bold: fi.bold,
-			italic: fi.italic
+			italic: fi.italic,
+			...markedContent(mc, byId)
 		});
 	}
-	return { n, width, height, runs, rules, drawings, strokes, rasters };
+	return { n, width, height, runs, rules, drawings, strokes, rasters, ...(tagged ? { tables } : {}) };
+}
+
+/** A run's tag from the marked-content sequences around it (innermost id wins). */
+function markedContent(stack: { tag: string | null; id: string | null }[], byId: Map<string, RunTag>): Partial<TextRun> {
+	if (stack.some((m) => m.tag === 'Artifact')) return { artifact: true };
+	for (let k = stack.length - 1; k >= 0; k--) {
+		const tag = stack[k].id ? byId.get(stack[k].id!) : undefined;
+		if (tag) return { tag };
+	}
+	return {};
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

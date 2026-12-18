@@ -18,7 +18,7 @@ import { SOURCES } from './sources.ts';
 import { convert, letters } from './structure.ts';
 
 /** Bump when the converter's output changes, so committed output is regenerated. */
-export const CONVERTER_VERSION = 6;
+export const CONVERTER_VERSION = 7;
 
 const ROOT = resolve(import.meta.dir, '../..');
 const DATA_DIR = join(ROOT, 'src/lib/pasa-docs/data');
@@ -116,6 +116,8 @@ async function main() {
 		}
 		const { pages } = await extractPdf(bytes, { noFigures: src.noFigures });
 		const { doc, images, stats } = convert(pages, src);
+		// Tagged PDFs give headings/lists/tables from their structure tree; untagged = layout only.
+		const tagged = pages.some((p) => p.runs.some((r) => r.tag));
 		const full: PasaDoc = {
 			...doc,
 			source: {
@@ -162,7 +164,7 @@ async function main() {
 		}
 		changed.push(src.short);
 		report.push(
-			`${src.short}: ${before ? 'updated' : 'converted'}, ${full.sections.length} sections, ${pages.length} PDF pages, ${images.size} images, ${(ratio * 100).toFixed(1)}% of text accounted for, ${full.revision ?? 'no revision found'}`,
+			`${src.short}: ${before ? 'updated' : 'converted'}, ${full.sections.length} sections, ${pages.length} PDF pages (${tagged ? 'tagged' : 'untagged: layout heuristics only'}), ${images.size} images, ${(ratio * 100).toFixed(1)}% of text accounted for, ${full.revision ?? 'no revision found'}`,
 			...changes.map((c) => `  - ${c}`)
 		);
 	}

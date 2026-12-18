@@ -5,10 +5,22 @@
  * Steps per page: drop running headers/footers → pull out ruled tables (grids of border lines) →
  * build text lines → spot borderless tables (rows of tab-separated cells) → walk lines, tables and
  * images top to bottom into sections, headings, numbered clauses, list items and paragraphs.
+ *
+ * Tagged PDFs (runs carry `tag`, see tags.ts) use the PDF's own structure where it is reliable:
+ * artifacts are furniture, TOC blocks are dropped, tables come from Table/TR/TD (header row from
+ * THead), lines never mix two elements and one element is one block (no guessing whether the next
+ * line continues the paragraph), list items take their marker from `Lbl`, and `H1`–`H6` elements
+ * are headings. Everything else falls back to the heuristics, which also stay in charge of:
+ * - reading order (top to bottom per page): Word moves list items that continue a numbered list
+ *   ("1.1.3" after "1.1.2") to where the list started in the tree;
+ * - heading levels (numbering depth, size, `nestUnnumbered`): the SOP uses H1–H6 at random
+ *   (FS "JUMP 1" is H6 while Jumps 2–7 are plain bold P) and most headings are bold `P`s;
+ * - cleanup of wrong heading tags: whole sentences tagged as headings stay paragraphs.
  */
 import type { Block, Inline, PasaDoc, Run, Section } from '../../src/lib/pasa-docs/types.ts';
 import { LABEL_HEADING } from '../../src/lib/pasa-docs/short.ts';
 import type { PageImage, PageModel, Rule, TextRun } from './model.ts';
+import type { RunTag, TagTable } from './tags.ts';
 
 export type DocConfig = {
 	id: string;
@@ -51,6 +63,9 @@ type Line = {
 	cells: { x: number; x2: number; runs: TextRun[]; text: string }[];
 	/** Had a dot leader (contents lists, glossaries). */
 	leader?: boolean;
+	/** Tagged PDFs: the structure element this line belongs to (page-unique) and its role. */
+	key?: number;
+	role?: RunTag['role'];
 };
 
 type FlowItem =
@@ -70,6 +85,21 @@ const DOT_LEADER = /\.{6,}\s*\d*\s*$|(?:\. ){5,}/;
 const PAGE_NUMBER = /^(?:[-–\s]*\d+[-–\s]*|page \d+( of \d+)?)$/i;
 const TERMINAL = /[.:;!?)"”’]$/;
 const CONTENTS = /^(table of )?contents$/i;
+/** A list label that is a clause number ("1.2.8"): the item is a numbered clause. */
+const CLAUSE_NUMBER = /^\d{1,2}(?:\.\d{1,2}){1,4}\.?$/;
+
+/**
+ * A tagged heading that reads like one. Word exports some whole sentences with a heading style
+ * (MOP "12.6.1 Data accumulated during … will be discussed …", "The level of quality PASA is
+ * committed to includes the following:"): those stay paragraphs.
+ */
+export function plausibleHeading(text: string): boolean {
+	const t = text.replace(/\s+/g, ' ').trim();
+	// Three letters or fewer ("All", "OR") is emphasis, as for bold lines (see finishSection).
+	if (!/[A-Za-z]/.test(t) || t.length <= 3 || t.length > 85 || DOT_LEADER.test(t)) return false;
+	const words = t.split(' ').length;
+	return !(words >= 8 && /[.:;,]$/.test(t));
+}
 
 export function convert(pages: PageModel[], config: DocConfig): Converted {
 	const skip = new Set(config.skipPages ?? []);
@@ -90,6 +120,8 @@ export function convert(pages: PageModel[], config: DocConfig): Converted {
 	const flow: FlowItem[][] = usable.map((page) => {
 		// Running headers/footers go first: some footers sit in a bordered box that looks like a table.
 		const furnitureRuns = new Set(buildLines(page.runs, page.n).filter((l) => furniture(page, l)).flatMap((l) => l.runs));
+		// Tagged PDFs mark running headers/footers as artifacts.
+		for (const r of page.runs) if (r.artifact) furnitureRuns.add(r);
 		const grids = findGrids(page.rules);
 		const items: FlowItem[] = [];
 		// Figures (rendered with their labels): their text is part of the picture.
@@ -105,17 +137,23 @@ export function convert(pages: PageModel[], config: DocConfig): Converted {
 		const pageRuns = page.runs.filter((r) => !furnitureRuns.has(r));
 		stats.input += letters(pageRuns.map((r) => r.s).join(''));
 		stats.dropped += letters(pageRuns.filter(inFigure).map((r) => r.s).join(''));
-		const flowRuns = pageRuns.filter((r) => !inFigure(r));
+		// The PDF's own table of contents (tagged TOC): we build our own navigation.
+		stats.dropped += letters(pageRuns.filter((r) => r.tag?.toc && !inFigure(r)).map((r) => r.s).join(''));
+		const flowRuns = pageRuns.filter((r) => !inFigure(r) && !r.tag?.toc);
 		const inGrid = new Set<TextRun>();
+		for (const t of taggedTables(page, flowRuns, grids)) {
+			t.runs.forEach((r) => inGrid.add(r));
+			items.push({ kind: 'table', y: t.y, rows: t.rows, head: t.head, page: page.n });
+		}
 		for (const g of grids) {
-			const runs = flowRuns.filter((r) => inside(g, r));
+			const runs = flowRuns.filter((r) => inside(g, r) && !inGrid.has(r));
 			if (!runs.some((r) => r.s.trim())) continue;
 			runs.forEach((r) => inGrid.add(r));
 			const rows = gridRows(g, runs);
 			if (rows.length) items.push({ kind: 'table', y: g.top, rows, head: headRow(g, runs), page: page.n });
 		}
 		// Contents lists ("3 STUDENT TRAINING ...... 23"): we build our own navigation.
-		const lines = buildLines(
+		const lines = blockLines(
 			flowRuns.filter((r) => !inGrid.has(r)),
 			page.n
 		).filter((l) => {
@@ -125,8 +163,21 @@ export function convert(pages: PageModel[], config: DocConfig): Converted {
 		});
 		items.push(...textTables(lines, body));
 		for (const l of lines) if (!(l as Line & { used?: boolean }).used) items.push({ kind: 'line', y: l.y, line: l });
+		// Stable sort: lines sharing a baseline keep blockLines' left-to-right order.
 		return items.sort((a, b) => b.y - a.y);
 	});
+	/** Tagged PDFs: full text of each element and whether all of it is bold (page:key → info). */
+	const elements = new Map<string, { text: string; bold: boolean }>();
+	for (const items of flow)
+		for (const it of items) {
+			if (it.kind !== 'line' || it.line.key === undefined) continue;
+			const k = `${it.line.page}:${it.line.key}`;
+			const e = elements.get(k);
+			if (e) {
+				e.text += ` ${it.line.text}`;
+				e.bold &&= it.line.bold;
+			} else elements.set(k, { text: it.line.text, bold: it.line.bold });
+		}
 
 	// 2. Walk the flow into sections and blocks.
 	type Building = Section & { drop?: boolean; contents?: FlowItem[] };
@@ -210,8 +261,10 @@ export function convert(pages: PageModel[], config: DocConfig): Converted {
 				continue;
 			}
 
-			// Continuation of the open paragraph / list item / heading?
-			if (open && continues(open, line, text, body)) {
+			// Continuation of the open paragraph / list item / heading? Tagged lines on the same page:
+			// the same element continues, another element starts a new block.
+			const tagged = open && line.key !== undefined && open.line.key !== undefined && line.page === open.line.page;
+			if (open && (tagged ? line.key === open.line.key : continues(open, line, text, body))) {
 				open.runs.push(line.runs);
 				open.line = line;
 				continue;
@@ -234,14 +287,40 @@ export function convert(pages: PageModel[], config: DocConfig): Converted {
 				push(rest, page);
 				continue;
 			}
-			if (line.bold && text.length <= 140 && text.length < 85 && !BULLET.test(text)) {
+			const element = line.key !== undefined ? elements.get(`${page}:${line.key}`) : undefined;
+			const whole = element?.text ?? text;
+			// A whole bold element is a heading when short; a numbered one may wrap ("5.3 SPECIALISED
+			// CAMERA (AFF AND TANDEM CAMERA) – a camera used or worn to film …").
+			const longNumbered = !!element && NUMBERED_HEADING.test(whole) && whole.length <= 160 && !/[.;,]$/.test(whole);
+			const boldHeading = (element?.bold ?? line.bold) && (whole.length < 85 || longNumbered) && !BULLET.test(text);
+			const taggedHeading = line.role === 'H' && plausibleHeading(whole);
+			if (boldHeading || taggedHeading) {
 				const m = NUMBERED_HEADING.exec(text);
 				const num = m?.[1];
 				const depth = num ? num.split('.').length - (config.sections === 'numbered' ? 1 : 0) : 0;
 				const level = (num ? Math.min(4, Math.max(2, depth + 1)) : line.size >= body * 1.08 ? 3 : 4) as 2 | 3 | 4;
 				const runs = (m ? dropPrefix(line.runs, m[0].length) : line.runs).map((r) => ({ ...r, bold: false }));
 				const block: Block = { t: 'h', level, text: '', id: '', p: page, ...(num ? { num } : {}) };
+				if (!boldHeading) TAG_ONLY.add(block);
 				open = { block, line, contX: line.x, runs: [runs] };
+				push(block, page);
+				continue;
+			}
+			// Tagged list item: the marker is the Lbl element ("•", "a.", or a clause number "1.1.3").
+			const lbl = line.role === 'LI' ? line.runs.filter((r) => r.tag?.lbl).map((r) => r.s).join('').trim() : '';
+			const lblAt = lbl ? line.text.indexOf(lbl) : -1;
+			if (lbl && lblAt === 0 && line.text.length > lbl.length) {
+				const prefix = lbl.length;
+				if (CLAUSE_NUMBER.test(lbl)) {
+					const num = lbl.replace(/\.$/, '');
+					const block: Block = { t: 'p', text: '', num, id: num, indent: line.x, p: page };
+					open = { block, line, contX: line.x, runs: [dropPrefix(line.runs, prefix)] };
+					push(block, page);
+					continue;
+				}
+				const marker = LONE_BULLET.test(lbl) ? (/[\u2212\u2013\u2014-]/.test(lbl) ? '–' : lbl === 'o' ? '◦' : '•') : lbl;
+				const block: Block = { t: 'li', text: '', marker, indent: line.x, p: page };
+				open = { block, line, contX: Number.NaN, runs: [dropPrefix(line.runs, prefix)] };
 				push(block, page);
 				continue;
 			}
@@ -388,6 +467,120 @@ export function buildLines(runs: TextRun[], page: number): Line[] {
 		});
 	}
 	return lines.sort((a, b) => b.y - a.y);
+}
+
+/**
+ * Lines for a tagged page: one line per element per baseline (two elements sharing a baseline
+ * stay apart), in reading order. Untagged runs (and untagged PDFs) go through `buildLines`.
+ */
+export function blockLines(runs: TextRun[], page: number): Line[] {
+	if (!runs.some((r) => r.tag)) return buildLines(runs, page);
+	const groups = new Map<number, TextRun[]>();
+	for (const r of runs) {
+		const k = r.tag?.key ?? -1;
+		(groups.get(k) ?? groups.set(k, []).get(k)!).push(r);
+	}
+	const lines: Line[] = [];
+	for (const [key, rs] of groups) {
+		const role = rs.find((r) => r.tag)?.tag?.role;
+		for (const l of buildLines(rs, page)) lines.push(key < 0 ? l : { ...l, key, role });
+	}
+	return readingOrder(lines);
+}
+
+/** Top to bottom; lines on the same baseline (within a quarter line) left to right. */
+function readingOrder(lines: Line[]): Line[] {
+	const sorted = [...lines].sort((a, b) => b.y - a.y);
+	const out: Line[] = [];
+	let row: Line[] = [];
+	const flush = () => out.push(...row.sort((a, b) => a.x - b.x));
+	for (const l of sorted) {
+		if (row.length && row[0].y - l.y > Math.max(1.5, l.size * 0.25)) {
+			flush();
+			row = [];
+		}
+		row.push(l);
+	}
+	flush();
+	// Same baseline: give them one y so the page sort keeps this order.
+	for (let k = 1; k < out.length; k++) if (out[k - 1].y - out[k].y <= Math.max(1.5, out[k].size * 0.25) && out[k].x > out[k - 1].x) out[k] = { ...out[k], y: out[k - 1].y };
+	return out;
+}
+
+/**
+ * Tables from the tag tree: rows and cells as tagged, header row from THead. Text the tags left
+ * out but that sits inside the table's ruled grid (a stamp added after export: "N de Lange")
+ * goes into the cell at the same grid position. Single-column tables are boxes, not tables:
+ * their text stays in the flow.
+ */
+export function taggedTables(
+	page: Pick<PageModel, 'tables'>,
+	runs: TextRun[],
+	grids: Grid[]
+): { y: number; rows: Inline[][]; head: boolean; runs: TextRun[] }[] {
+	const out: { y: number; rows: Inline[][]; head: boolean; runs: TextRun[] }[] = [];
+	for (const t of page.tables ?? []) {
+		if (Math.max(0, ...t.rows) < 2) continue;
+		const own = runs.filter((r) => r.tag?.cell?.table === t.id);
+		if (!own.some((r) => r.s.trim())) continue;
+		const cellOf = new Map<TextRun, { row: number; col: number }>(own.map((r) => [r, r.tag!.cell!]));
+		const grid = grids.find((g) => own.some((r) => inside(g, r)));
+		if (grid) placeUntagged(grid, t, own, runs.filter((r) => !r.tag && inside(grid, r)), cellOf);
+		const rows: Inline[][] = [];
+		let head = false;
+		let firstKept = -1;
+		t.rows.forEach((n, row) => {
+			const cells = Array.from({ length: n }, (_, col) => tagCellText([...cellOf].filter(([, c]) => c.row === row && c.col === col).map(([r]) => r)));
+			if (!cells.some((c) => inlineLength(c))) return;
+			if (!rows.length) firstKept = row;
+			if (!rows.length && row < t.headRows) head = true;
+			rows.push(cells);
+		});
+		if (!rows.length) continue;
+		const used = [...cellOf.keys()];
+		// No THead: a bold first row is still the header (same rule as ruled grids).
+		const firstRow = [...cellOf].filter(([r, c]) => c.row === firstKept && r.s.trim()).map(([r]) => r);
+		if (!head && rows.length > 2 && firstRow.length && firstRow.every((r) => r.bold)) head = true;
+		out.push({ y: grid?.top ?? Math.max(...used.map((r) => r.y + r.size)), rows, head: head && rows.length >= 2, runs: used });
+	}
+	return out;
+}
+
+/** Untagged runs inside a tagged table's grid: map grid row/column to tagged row/column. */
+function placeUntagged(g: Grid, t: TagTable, own: TextRun[], loose: TextRun[], cellOf: Map<TextRun, { row: number; col: number }>) {
+	if (!loose.length) return;
+	const pos = (r: TextRun) => {
+		const cx = r.x + r.w / 2;
+		const cy = r.y + r.size * 0.3;
+		return { gr: g.rows.findIndex((y, i) => i < g.rows.length - 1 && cy < y && cy >= g.rows[i + 1]), gc: g.cols.findIndex((x, i) => i < g.cols.length - 1 && cx >= x && cx < g.cols[i + 1]) };
+	};
+	const rowMap = new Map<number, number>();
+	const colMap = new Map<number, number>();
+	for (const r of own) {
+		const { gr, gc } = pos(r);
+		const c = r.tag!.cell!;
+		if (gr >= 0 && !rowMap.has(gr)) rowMap.set(gr, c.row);
+		if (gc >= 0 && !colMap.has(gc)) colMap.set(gc, c.col);
+	}
+	const sameShape = t.rows.length === g.rows.length - 1;
+	for (const r of loose) {
+		const { gr, gc } = pos(r);
+		const row = rowMap.get(gr) ?? (sameShape && gr >= 0 ? gr : undefined);
+		const col = colMap.get(gc) ?? (row !== undefined && t.rows[row] === g.cols.length - 1 && gc >= 0 ? gc : undefined);
+		if (row !== undefined && col !== undefined && col < t.rows[row]) cellOf.set(r, { row, col });
+	}
+}
+
+/** A tagged cell: each paragraph / list item on its own line, wrapped lines joined. */
+function tagCellText(runs: TextRun[]): Inline {
+	const parts: TextRun[][] = [];
+	let prev: Line | null = null;
+	for (const l of blockLines(runs, 0)) {
+		if (prev && l.key !== prev.key) parts.push([{ ...l.runs[0], s: '\n', w: 0 }]);
+		parts.push(l.runs);
+		prev = l;
+	}
+	return toInline(parts, true);
 }
 
 /** Split runs like "INTRODUCTION ........ 5" so the dots stand alone. */
@@ -731,6 +924,7 @@ function finishSection(s: Section, depthOffset: number) {
 		const h: Block = { t: 'h', level, num: b.num, text: caps ? titleCase(text) : text, id: '', p: b.p };
 		return h;
 	});
+	tidyTagHeadings(s.blocks);
 	const starts = s.blocks.filter((b) => b.t === 'p' || b.t === 'li').map((b) => Math.round((b as { indent: number }).indent));
 	const freq = new Map<number, number>();
 	for (const x of starts) freq.set(x, (freq.get(x) ?? 0) + 1);
@@ -763,6 +957,47 @@ function finishSection(s: Section, depthOffset: number) {
 		k = end;
 	}
 	nestUnnumbered(s.blocks);
+}
+
+/** Headings only the tags call headings: body-weight text that Word exported with a heading style. */
+const TAG_ONLY = new WeakSet<object>();
+
+/**
+ * Word tags are inconsistent among siblings: Style & Accuracy's "CAT III" is a heading, "CAT I" and
+ * "CAT II" two lines up are plain paragraphs. A short paragraph starting with the same word as a
+ * nearby tag-only heading (no other heading between) becomes a heading at the same level. And a
+ * tag-only heading right after a bold unnumbered heading of the same level nests under it (SOP
+ * 2.3.9 "Renewal and Revalidation" › "Reserve Packer (RP)").
+ */
+export function tidyTagHeadings(blocks: Block[], tagOnly: WeakSet<object> = TAG_ONLY) {
+	const first = (t: string) => t.trim().split(/\s+/)[0].toLowerCase();
+	const sibling = (b: Block | undefined, word: string) => {
+		if (b?.t !== 'p' || b.num) return false;
+		const t = inlineString(b.text).trim();
+		return t.length <= 25 && t.split(/\s+/).length <= 4 && !TERMINAL.test(t) && first(t) === word;
+	};
+	for (let i = 0; i < blocks.length; i++) {
+		const h = blocks[i];
+		if (h.t !== 'h' || h.num || !tagOnly.has(h)) continue;
+		const word = first(inlineString(h.text));
+		if (word.length < 3) continue;
+		for (const dir of [-1, 1]) {
+			for (let j = i + dir, seen = 0; j >= 0 && j < blocks.length && seen < 12; j += dir, seen++) {
+				const b = blocks[j];
+				if (b.t === 'h') break;
+				if (!sibling(b, word)) continue;
+				const raw = inlineString((b as { text: Inline }).text).trim();
+				blocks[j] = { t: 'h', level: h.level, text: titleCase(raw), id: '', p: b.p };
+				tagOnly.add(blocks[j]);
+			}
+		}
+	}
+	let anchor: Extract<Block, { t: 'h' }> | null = null;
+	for (const b of blocks) {
+		if (b.t !== 'h') continue;
+		if (!tagOnly.has(b)) anchor = b;
+		else if (anchor && !anchor.num && anchor.level >= b.level && !LABEL_HEADING.test(inlineString(anchor.text).trim())) b.level = Math.min(6, anchor.level + 1) as 2 | 3 | 4 | 5 | 6;
+	}
 }
 
 /** Numbered steps that belong under a "C Licence:"-style heading. */
