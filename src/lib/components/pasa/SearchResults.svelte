@@ -6,7 +6,7 @@
 		hits,
 		total,
 		partial = false,
-		best,
+		places = [],
 		q,
 		terms,
 		hrefFor,
@@ -15,8 +15,8 @@
 		hits: SearchHit[];
 		total: number;
 		partial?: boolean;
-		/** The one place the query names ("cat 2 jump 4"): shown as "Go to". */
-		best?: SearchHit;
+		/** Headings the query names ("cat 2 jump 4", "cat 2"): shown as "Go to" above the results. */
+		places?: SearchHit[];
 		q: string;
 		terms: string[];
 		hrefFor: (h: SearchHit) => string;
@@ -32,16 +32,30 @@
 			.join(' · ');
 </script>
 
-{#if best}
+{#if places.length === 1}
 	<a
-		href={hrefFor(best)}
+		href={hrefFor(places[0])}
 		data-testid="pasa-best"
 		class="mb-4 block rounded-xl border-2 border-primary/50 bg-primary/5 px-4 py-3.5 transition-colors hover:bg-primary/10"
 	>
 		<span class="block text-xs font-medium text-primary">Go to</span>
-		<span class="mt-0.5 block font-medium">{path(best)}</span>
-		<span class="mt-0.5 block text-xs text-muted">{where(best)}</span>
+		<span class="mt-0.5 block font-medium">{path(places[0])}</span>
+		<span class="mt-0.5 block text-xs text-muted">{where(places[0])}</span>
 	</a>
+{:else if places.length > 1}
+	<nav aria-labelledby="pasa-places-h" class="mb-4 rounded-xl border-2 border-primary/50 bg-primary/5 px-4 py-3" data-testid="pasa-places">
+		<h2 id="pasa-places-h" class="text-xs font-medium text-primary">Go to</h2>
+		<ul class="mt-1.5 divide-y divide-primary/15">
+			{#each places as pl, i (i)}
+				<li>
+					<a href={hrefFor(pl)} class="block py-2 hover:text-primary">
+						<span class="block font-medium">{path(pl)}</span>
+						<span class="block truncate text-xs text-muted">{where(pl)}</span>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</nav>
 {/if}
 <p class="text-sm text-muted" aria-live="polite" data-testid="pasa-result-count">
 	{#if total === 0}

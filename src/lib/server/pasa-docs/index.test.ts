@@ -119,10 +119,15 @@ test('the committed documents load and are searchable', async () => {
 test('"cat 2 jump 4" goes to that jump; ambiguous queries get no "Go to"', async () => {
 	const sop = await getPasaDoc('sop')!;
 	const r = searchPasaDoc(sop, 'cat 2 jump 4');
-	expect(r.best).toMatchObject({ sectionNum: '6', anchor: 'jump-4' });
-	expect(r.best?.trail).toEndWith('Category II Jump Programme › Jump 4');
-	expect(r.best?.path).toEqual(['FS', 'Cat II', 'Jump 4']);
-	expect(searchPasaDoc(sop, 'aff level 7').best).toMatchObject({ sectionNum: '4', anchor: 'level-seven-skydive' });
-	expect(searchPasaDoc(sop, 'section 15').best).toMatchObject({ sectionId: '15', anchor: null });
-	expect(searchPasaDoc(sop, 'jump 4').best).toBeUndefined();
+	expect(r.places).toHaveLength(1);
+	expect(r.places?.[0]).toMatchObject({ sectionNum: '6', anchor: 'jump-4', path: ['FS', 'Cat II', 'Jump 4'] });
+	expect(searchPasaDoc(sop, 'aff level 7').places?.[0]).toMatchObject({ sectionNum: '4', anchor: 'level-seven-skydive' });
+	expect(searchPasaDoc(sop, 'section 15').places?.[0]).toMatchObject({ sectionId: '15', anchor: null });
+	// Several places: every Category II heading, not the jumps under them.
+	const cat2 = searchPasaDoc(sop, 'cat 2').places ?? [];
+	expect(cat2.length).toBeGreaterThan(4);
+	expect(cat2.map((p) => p.path.join(' › '))).toContain('FS › Cat II');
+	expect(cat2.every((p) => p.path.at(-1) === 'Cat II')).toBe(true);
+	expect(searchPasaDoc(sop, 'c licence').places?.map((p) => p.path[0])).toEqual(['AE', 'CF', 'FS']);
+	expect(searchPasaDoc(sop, 'wind').places).toBeUndefined();
 });

@@ -24,10 +24,12 @@ describe('parseQuery', () => {
 		expect(matches('jm renewal', 'jumpmaster ratings renewal')).toBe(true);
 		expect(matches('licen', 'b licence')).toBe(true);
 		expect(matches('license', 'b licence')).toBe(true);
+		expect(matches('c licence', 'c licence:')).toBe(true);
+		expect(matches('c licence', 'b licence')).toBe(false);
 	});
 
 	test('pairs are flagged; stray letters are ignored', () => {
-		expect(parseQuery('a cat 2').map((u) => [u.raw, u.pair])).toEqual([['cat 2', true]]);
+		expect(parseQuery('q cat 2').map((u) => [u.raw, u.pair])).toEqual([['cat 2', true]]);
 	});
 });
 

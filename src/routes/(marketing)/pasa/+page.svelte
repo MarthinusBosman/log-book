@@ -42,7 +42,7 @@
 					<SearchResults
 						hits={r.hits}
 						partial={r.partial}
-						best={r.best}
+						places={r.places}
 						total={r.total}
 						q={data.q}
 						terms={data.terms}

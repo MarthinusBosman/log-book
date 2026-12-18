@@ -36,7 +36,7 @@
 				>
 			{/each}
 			<SearchResults hits={data.result.hits} partial={data.result.partial}
-						best={data.result.best}
+						places={data.result.places}
 						total={data.result.total} q={data.q} terms={data.terms} {hrefFor} />
 		{:else}
 			<h2 class="text-sm font-medium text-muted">Sections</h2>

@@ -91,6 +91,13 @@ test('PASA documents work offline once saved', async ({ page, context, browserNa
 });
 
 test('PASA documents: "cat 2" in the MOP points to the SOPs; the bar keeps the discipline on a phone', async ({ page }) => {
+	await page.goto('/pasa/sop?q=cat+2');
+	const places = page.getByTestId('pasa-places');
+	await expect(places.getByRole('link', { name: /^FS › Cat II\b/ })).toBeVisible();
+	await expect(places.getByRole('link', { name: /^AE › .*Cat II/ })).toBeVisible();
+	await places.getByRole('link', { name: /^FS › Cat II\b/ }).click();
+	await expect(page).toHaveURL(/\/pasa\/sop\/6\?q=cat%202#4$/);
+
 	await page.goto('/pasa/mop?q=cat+2');
 	await page.getByTestId('pasa-elsewhere').click();
 	await expect(page).toHaveURL(/\/pasa\/sop\?q=cat(\+|%20)2$/);

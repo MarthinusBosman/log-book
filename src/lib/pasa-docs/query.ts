@@ -117,6 +117,14 @@ export function parseQuery(q: string): Unit[] {
 			i++;
 			continue;
 		}
+		// "c licence", "b licence": a letter naming the next word.
+		if (/^[a-e]$/.test(t) && next && /^[a-z]{3,}$/.test(next) && !numberForms(next)) {
+			const alts = wordAlts(next);
+			const re = new RegExp(`(?:^|[^a-z0-9])${t}\\s+(?:${alts.map(wordPattern).join('|')})`, 'g');
+			units.push({ raw: `${t} ${next}`, test: (h) => countRe(re, h) > 0, count: (h) => countRe(re, h), marks: alts.map((a) => `${t} ${a}`), pair: true });
+			i++;
+			continue;
+		}
 		if (t.length < 2 && !/\d/.test(t)) continue; // stray letters
 		const forms = numberForms(t);
 		if (forms || t.length <= 2) {

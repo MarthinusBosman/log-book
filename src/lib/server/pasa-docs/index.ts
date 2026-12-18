@@ -135,14 +135,14 @@ const SNIPPET = 220;
 
 /**
  * Find passages matching every query unit (see #lib/pasa-docs/query.ts: "cat 2 jump 4",
- * abbreviations, prefixes). `best` = a passage whose headings alone match the whole query:
+ * abbreviations, prefixes). `places` = headings that name the whole query:
  * the page shows it as "Go to" above the list.
  */
 export function searchPasaDoc(
 	doc: PasaDoc,
 	q: string,
 	limit = 60
-): { hits: SearchHit[]; total: number; partial?: boolean; best?: SearchHit } {
+): { hits: SearchHit[]; total: number; partial?: boolean; places?: SearchHit[] } {
 	const query = q.trim();
 	if (!query) return { hits: [], total: 0 };
 	const all = passages(doc);
@@ -151,7 +151,7 @@ export function searchPasaDoc(
 		const num = query.replace(/\.$/, '');
 		const exact = all.filter((p) => p.num === num);
 		const hits = exact.slice(0, limit).map((p) => toHit(p, [], 100));
-		return { hits, total: exact.length, ...(exact.length === 1 ? { best: hits[0] } : {}) };
+		return { hits, total: exact.length, ...(exact.length >= 1 && exact.length <= 8 ? { places: hits } : {}) };
 	}
 	const units = parseQuery(query);
 	if (!units.length) return { hits: [], total: 0 };
@@ -160,13 +160,21 @@ export function searchPasaDoc(
 	const finish = (ranked: Ranked[], partial: boolean) => {
 		const hits = ranked.slice(0, limit).map(({ p, score }) => toHit(p, marks, score));
 		// "Go to": exactly one heading whose own trail names everything that was typed.
-		const named = partial ? [] : ranked.filter((r) => r.p.isHeading && r.heading === units.length);
-		let best = named.length === 1 ? toHit(named[0].p, marks, named[0].score) : undefined;
+		// "Go to": headings that name what was typed ("cat 2" → every Category II heading), not
+		// the passages under them. Only for place-like queries (a word + number, or several words).
+		const placeLike = units.some((u) => u.pair) || units.length > 1;
+		const named = partial || !placeLike ? [] : ranked.filter((r) => r.p.isHeading && r.own && r.heading === units.length);
+		// The 10 best, listed in reading order (A–Z by path, the general rules in Basic Safety last).
+		const general = (r: Ranked) => (r.p.section.title === 'Basic Safety Requirements' ? 1 : 0);
+		const ordered = named
+			.slice(0, 10)
+			.sort((a, b) => general(a) - general(b) || a.p.path.join(' ').localeCompare(b.p.path.join(' ')));
+		let places = ordered.map((r) => toHit(r.p, marks, r.score));
 		// "section 15" / "sec 15": the section itself.
 		const sec = /^(?:section|sec|s)\s*(\d{1,2})$/i.exec(query);
 		const target = sec && doc.sections.find((x) => x.num === sec[1]);
-		if (target) best = { sectionId: target.id, sectionTitle: target.title, sectionNum: target.num ?? null, anchor: null, num: null, trail: '', path: [sectionShort(target.title)], snippet: '', page: target.pages[0], score: 100 };
-		return { hits, total: ranked.length, ...(partial ? { partial } : {}), ...(best ? { best } : {}) };
+		if (target) places = [{ sectionId: target.id, sectionTitle: target.title, sectionNum: target.num ?? null, anchor: null, num: null, trail: '', path: [sectionShort(target.title)], snippet: '', page: target.pages[0], score: 100 }];
+		return { hits, total: ranked.length, ...(partial ? { partial } : {}), ...(places.length ? { places } : {}) };
 	};
 	const strict = rank(all, units, phrase, units.length);
 	if (strict.length || units.length < 2) return finish(strict, false);
@@ -178,7 +186,7 @@ export function searchPasaDoc(
 	return { hits: [], total: 0 };
 }
 
-type Ranked = { p: Passage; score: number; heading: number };
+type Ranked = { p: Passage; score: number; heading: number; own: boolean };
 
 function rank(all: Passage[], units: Unit[], phrase: string, need: number): Ranked[] {
 	const scored: Ranked[] = [];
@@ -203,7 +211,7 @@ function rank(all: Passage[], units: Unit[], phrase: string, need: number): Rank
 		if (p.num && !p.section.blocks.some((b) => b.t === 'h' && b.id === p.anchor)) score += 1.5;
 		// Short, focused passages beat long ones that mention the words in passing.
 		score -= Math.min(4, p.text.length / 600);
-		scored.push({ p, score: score + matched * 10, heading });
+		scored.push({ p, score: score + matched * 10, heading, own: units.some((u) => u.test(lead)) });
 	}
 	return scored.sort((a, b) => b.score - a.score);
 }
