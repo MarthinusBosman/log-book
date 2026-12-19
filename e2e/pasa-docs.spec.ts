@@ -111,6 +111,15 @@ test('PASA documents: "cat 2" in the MOP points to the SOPs; the bar keeps the d
 	await expect(crumbs).toContainText('Jump 1: Proximity');
 	await expect(crumbs).toContainText(/C Licence|…/);
 	expect(await crumbs.locator('ol').evaluate((ol) => ol.scrollWidth <= ol.clientWidth + 1)).toBe(true);
+
+	// Section list with large phone text: long titles push the page range down, never the chevron out of the row.
+	await page.goto('/pasa/sop');
+	await page.evaluate(() => (document.documentElement.style.fontSize = '125%'));
+	const overflowing = await page
+		.getByTestId('pasa-toc')
+		.locator('summary')
+		.evaluateAll((rows) => rows.filter((s) => s.scrollWidth > s.clientWidth).map((s) => s.textContent?.trim()));
+	expect(overflowing).toEqual([]);
 });
 
 test('PASA documents: step buttons, pull-out menu and scrubber on a section page', async ({ page }) => {

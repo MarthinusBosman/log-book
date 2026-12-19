@@ -46,8 +46,11 @@
 						<details class="group">
 							<summary class="flex cursor-pointer list-none items-baseline gap-3 px-4 py-3.5 hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
 								<span class="w-7 shrink-0 text-sm text-muted tabular-nums">{s.num ?? ''}</span>
-								<a href="{base}/{s.id}" class="font-medium hover:text-primary hover:underline">{s.title}</a>
-								<span class="ml-auto shrink-0 text-xs text-subtle">p. {s.pages[0]}{s.pages[1] > s.pages[0] ? `–${s.pages[1]}` : ''}</span>
+								<!-- the page range wraps under a long title instead of pushing the chevron out -->
+								<span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+									<a href="{base}/{s.id}" class="font-medium hover:text-primary hover:underline">{s.title}</a>
+									<span class="ml-auto shrink-0 text-xs text-subtle">p. {s.pages[0]}{s.pages[1] > s.pages[0] ? `–${s.pages[1]}` : ''}</span>
+								</span>
 								{#if s.headings.some((h) => h.level === 2)}
 									<svg
 										viewBox="0 0 24 24"
