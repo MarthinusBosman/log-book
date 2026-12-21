@@ -117,6 +117,19 @@ test('owner runs the back office', async ({ page }) => {
 		await expect(dialog(plain).getByLabel('Email')).toBeVisible();
 		await noJs.close();
 	}
+	// Keyboard delete through the confirm dialog: the plane's card goes, focus lands next to it
+	// (the following card's Edit), not on whatever comes after the dialog element.
+	await page.getByRole('link', { name: 'Add plane' }).first().click();
+	await dialog(page).getByLabel('Plane name').fill('Beech 99');
+	await dialog(page).getByLabel('Pax (jumper slots)').fill('8');
+	await dialog(page).getByRole('button', { name: 'Add to fleet' }).click();
+	await expect(page.getByText('Beech 99 added to the fleet')).toBeVisible();
+	await page.getByRole('link', { name: 'Delete Beech 99' }).focus();
+	await page.keyboard.press('Enter');
+	await dialog(page).getByRole('button', { name: 'Delete' }).focus();
+	await page.keyboard.press('Enter');
+	await expect(page.getByText('Beech 99 deleted')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Edit Caravan' })).toBeFocused();
 	// With JS the New tandem dialog follows the URL: Escape drops ?new.
 	await go(page, '/app/tandems?day=2026-12-01');
 	await page.getByTestId('new-tandem').click();

@@ -40,11 +40,12 @@ const STOP = ':is(input:not([type=hidden]), button, select, textarea, a[href], s
 export type Neighbours = { next: HTMLElement | null; prev: HTMLElement | null };
 
 /**
- * The form's row (`li`, `tr`, `[data-row]`, else the form) and the closest usable tab stops after
- * and before it in document order. A delete removes the row (and the form with it) from the page,
- * so these are recorded before the request and tried when nothing in the form is left.
+ * The row of `form` (`li`, `tr`, `[data-row]`, else the element itself; a dialog form passes its
+ * opener) and the closest usable tab stops after and before it in document order. A delete
+ * removes the row (and the form with it) from the page, so these are recorded before the request
+ * and tried when nothing in the form is left.
  */
-export function neighbours(form: HTMLFormElement): Neighbours {
+export function neighbours(form: HTMLElement): Neighbours {
 	const row = form.closest<HTMLElement>('li, tr, [data-row]') ?? form;
 	const doc = form.ownerDocument;
 	let next: HTMLElement | null = null;
@@ -120,7 +121,10 @@ export function focusKeeper(form: HTMLFormElement, submitter: Element | null | u
 	const doc = form.ownerDocument;
 	const hadFocus = form.contains(doc.activeElement);
 	const dialog = form.closest('dialog');
-	const around = hadFocus ? neighbours(form) : null;
+	// A form in a dialog (e.g. "Delete plane?") sits apart from the row it acts on: when the row
+	// goes, focus belongs next to the button that opened the dialog, not after the dialog element.
+	const opener = dialog ? dialogOpener(dialog) : null;
+	const around = hadFocus ? neighbours(opener?.isConnected ? opener : form) : null;
 	return async () => {
 		if (!hadFocus) return;
 		await tick(); // let Svelte flush the re-render (and a dialog closing) first
