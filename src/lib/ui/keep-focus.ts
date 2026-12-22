@@ -69,7 +69,8 @@ export function neighbours(form: HTMLElement): Neighbours {
  * 3. when the form sat in a dialog that has now closed: the element that opened the dialog;
  * 4. the `[data-refocus]` element itself, if it is a tab stop (tabindex=-1): no phone keyboard;
  * 5. the first control left in the form (a row whose button was swapped for another);
- * 6. when the form itself is gone (its row was deleted): the next tab stop after the row, then the
+ * 6. the first control left in the form's row (a "Move up" that is now disabled at the top);
+ * 7. when the form itself is gone (its row was deleted): the next tab stop after the row, then the
  *    one before it, then the page's `<main>` (tabindex=-1), so focus never falls to `<body>`.
  */
 export function focusCandidates(
@@ -89,6 +90,7 @@ export function focusCandidates(
 		dialog && !dialog.open ? dialogOpener(dialog) : null,
 		box?.hasAttribute('tabindex') ? box : null,
 		form.querySelector(CONTROL),
+		gone ? null : (form.closest('li, tr, [data-row]')?.querySelector(CONTROL) ?? null),
 		gone ? (around?.next ?? null) : null,
 		gone ? (around?.prev ?? null) : null,
 		gone ? main : null

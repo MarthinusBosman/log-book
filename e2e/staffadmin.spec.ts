@@ -466,6 +466,11 @@ test('owner runs the back office', async ({ page }) => {
 	await expect(tandemB.getByTestId('starter-tandem')).toHaveCount(0);
 	await expect(tandemB.getByTestId('toggle-tandem')).toHaveText('Activate');
 	await expect(page).toHaveURL(/\/app\/waivers\?tab=tandem$/);
+	// Moving a section to the top by keyboard disables its Move up: focus goes to its Move down.
+	await tandemB.getByRole('button', { name: 'Move Weight and age up' }).focus();
+	await page.keyboard.press('Enter');
+	await expect(tandemB.getByTestId('section').first()).toContainText('Weight and age');
+	await expect(tandemB.getByRole('button', { name: 'Move Weight and age down' })).toBeFocused();
 
 	// Members: invite someone new with the packer (staff) role.
 	await go(page, '/app/settings/members');
