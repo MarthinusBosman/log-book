@@ -6,6 +6,7 @@
 		CSV_FIELD_LABELS,
 		autoMapping,
 		defaultMapping,
+		detectDateOrder,
 		looksLikeHeader,
 		parseCsv,
 		rowsToJumps,
@@ -33,7 +34,9 @@
 		Array.from({ length: width }, (_, i) => ({ value: i, label: header?.[i] ? `${header[i]}` : `Column ${i + 1}` }))
 	);
 	const data = $derived(hasHeader ? rows.slice(1) : rows);
-	const sample = $derived(mapping ? rowsToJumps(data.slice(0, 200), mapping, dateOrder) : null);
+	// The date order comes from the whole file, as on the server, not just the sampled rows.
+	const order = $derived(mapping && dateOrder === 'auto' ? detectDateOrder(data, mapping) : dateOrder);
+	const sample = $derived(mapping ? rowsToJumps(data.slice(0, 200), mapping, order, header) : null);
 
 	async function onFile() {
 		const f = input?.files?.[0];
@@ -139,14 +142,14 @@
 						</label>
 					</div>
 				</div>
-				<div class="mt-3 grid gap-y-2">
+				<div class="mt-3 grid grid-cols-1 gap-y-2">
 					{#each CSV_FIELDS as f (f)}
 						<label class="flex items-center justify-between gap-3 text-sm">
-							<span class="truncate text-muted">{CSV_FIELD_LABELS[f]}{f === 'jumpDate' ? ' *' : ''}</span>
+							<span class="min-w-0 text-muted">{CSV_FIELD_LABELS[f]}{f === 'jumpDate' ? ' *' : ''}</span>
 							<select
 								name="map_{f}"
 								bind:value={mapping[f]}
-								class="h-8 w-44 shrink-0 rounded-lg border border-border bg-surface px-2 text-sm text-fg"
+								class="h-8 w-1/2 shrink-0 sm:w-44 rounded-lg border border-border bg-surface px-2 text-sm text-fg"
 							>
 								<option value={-1}>— not in file —</option>
 								{#each columnOptions as o (o.value)}<option value={o.value}>{o.label}</option>{/each}

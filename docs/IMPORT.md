@@ -110,9 +110,11 @@ Comma, semicolon and tab files work; the header is detected and columns auto-map
 (English synonyms such as *No., DZ, Plane, Exit alt, FF, Discipline, Notes*). In the browser the
 upload card shows a mapping grid (field → column), a *first row is a header* toggle and a date
 order (auto, `YYYY-MM-DD`, `DD/MM/YYYY`, `MM/DD/YYYY`) with a live count of readable rows; without
-JS the server applies the auto-mapping. Bad rows are reported as warnings, not fatal. Dates also
+JS the server applies the auto-mapping. *Auto* reads `03/04/2024` day first, unless a row such as
+`03/25/2024` shows that the file is month first (then every row is). Bad rows are reported as warnings, not fatal. Dates also
 read with a trailing time (spreadsheet date-time cells), a leading weekday, or as an Excel serial
-number; altitude takes `13,500` / `13.500` / `13.5k` / `4000 m` / `4 km`; freefall `45`, `45,5`,
+number; altitude takes `13,500` / `13.500` / `13.5k` / `4000 m` / `4 km`, and bare numbers under an
+*Altitude (m)* header are metres; freefall `45`, `45,5`,
 `1:05`, `1m05`, `~50`. Anything ambiguous (`50-60`) is left empty rather than guessed. CSV exports
 neutralise spreadsheet formula injection (a leading `'` before `- + = @`); the importer removes
 that `'` again so an export re-imports unchanged.

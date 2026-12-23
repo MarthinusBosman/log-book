@@ -289,6 +289,22 @@ describe('CSV logbook', () => {
 		expect(parseFreefall('50-60')).toBeNull();
 		expect(parseFreefall('long')).toBeNull();
 	});
+	test('one month-first date makes the whole file month-first', () => {
+		const dates = (csv: string, dateOrder?: 'dmy') => csvToBundle(csv, { dateOrder }).bundle.jumper!.jumps!.map((j) => j.jumpDate);
+		expect(dates('Date\n03/04/2024\n03/25/2024\n')).toEqual(['2024-03-04', '2024-03-25']);
+		expect(dates('Date\n03/04/2024\n25/03/2024\n')).toEqual(['2024-04-03', '2024-03-25']);
+		// no proof, or rows that contradict each other: day first, as before
+		expect(dates('Date\n03/04/2024\n')).toEqual(['2024-04-03']);
+		expect(dates('Date\n03/04/2024\n03/25/2024\n25/03/2024\n')).toEqual(['2024-04-03', '2024-03-25', '2024-03-25']);
+		// an explicit choice wins
+		expect(dates('Date\n03/04/2024\n03/25/2024\n', 'dmy')).toEqual(['2024-04-03']);
+	});
+	test('an altitude column in metres is converted to feet', () => {
+		const alts = (header: string) =>
+			csvToBundle(`Date,${header}\n2024-01-01,4000\n2024-01-02,4.000\n2024-01-03,13000 ft\n`).bundle.jumper!.jumps!.map((j) => j.altitudeFt);
+		for (const h of ['Altitude (m)', 'Exit altitude (metres)', 'Height meters']) expect(alts(h)).toEqual([13123, 13123, 13000]);
+		for (const h of ['Altitude (ft)', 'Altitude']) expect(alts(h)).toEqual([4000, 4000, 13000]);
+	});
 	test('template converts to a bundle', () => {
 		const { bundle, errors } = csvToBundle(CSV_TEMPLATE);
 		expect(errors).toEqual([]);

@@ -98,7 +98,7 @@ const SYNONYMS: Record<CsvField, RegExp> = {
 	// also our own export's "Dropzone / location"
 	location: /^(drop\s*zone|dz|location|place|site|where)(\s*\/\s*(drop\s*zone|dz|location|place|site))?$/i,
 	aircraft: /^(aircraft|plane|airplane|aeroplane|a\/c)$/i,
-	altitudeFt: /^(exit\s*)?(alt(itude)?|height)(\s*\(?(ft|feet|m)\)?)?$/i,
+	altitudeFt: /^(exit\s*)?(alt(itude)?|height)(\s*\(?(ft|feet|m|met(er|re)s?)\)?)?$/i,
 	freefallSeconds: /^(free\s*-?fall|ff|delay|ff\s*time|freefall\s*time)(\s*\(?(s|sec|secs|seconds)\)?)?$/i,
 	jumpType: /^(jump\s*)?(type|discipline|kind)$/i,
 	description: /^(description|desc|notes?|comments?|remarks?|details)$/i,
@@ -176,6 +176,22 @@ export function parseDate(raw: string, order: DateOrder = 'auto'): string | null
 	return null;
 }
 
+/**
+ * One date order for a whole file: "03/25/2024" anywhere means "03/04/2024" is 4 March too. Stays
+ * `auto` (day first) when no row proves month-first, or when rows contradict each other.
+ */
+export function detectDateOrder(rows: string[][], mapping: CsvMapping): DateOrder {
+	let monthFirst = false;
+	for (const r of rows) {
+		const raw = r[mapping.jumpDate] ?? '';
+		const dmy = parseDate(raw, 'dmy');
+		const mdy = parseDate(raw, 'mdy');
+		if (dmy && !mdy) return 'auto';
+		if (mdy && !dmy) monthFirst = true;
+	}
+	return monthFirst ? 'mdy' : 'auto';
+}
+
 /** "45", "45s", "45,5", "1:05" (m:ss), "1m 5s", "1m05", "~50" → seconds; null for ranges ("50-60") and other text. */
 export function parseFreefall(raw: string): number | null {
 	const s = raw
@@ -215,8 +231,12 @@ function unguard(s: string): string {
 	return /^'[=+\-@\t\r]/.test(s) ? s.slice(1) : s;
 }
 
-/** Convert data rows (header excluded) with a mapping into bundle jumps. */
-export function rowsToJumps(rows: string[][], mapping: CsvMapping, order: DateOrder = 'auto'): CsvConversion {
+/** Convert data rows (header passed separately, for its altitude unit) with a mapping into bundle jumps. */
+export function rowsToJumps(rows: string[][], mapping: CsvMapping, order: DateOrder = 'auto', header: string[] | null = null): CsvConversion {
+	if (order === 'auto') order = detectDateOrder(rows, mapping);
+	// "Altitude (m)": bare numbers in that column are metres.
+	const altitudeHeader = header?.[mapping.altitudeFt] ?? '';
+	const metres = /\b(m|met(er|re)s?)\b/i.test(altitudeHeader) && !/ft|feet/i.test(altitudeHeader);
 	const jumps: BJump[] = [];
 	const errors: CsvConversion['errors'] = [];
 	// Trimmed, with csvCell's formula guard undone so our own exports re-import unchanged.
@@ -233,6 +253,7 @@ export function rowsToJumps(rows: string[][], mapping: CsvMapping, order: DateOr
 		const jumpNumber = numRaw ? Number(numRaw) : null;
 		const description = get(r, 'description') || null;
 		const typeRaw = get(r, 'jumpType');
+		const altitude = get(r, 'altitudeFt');
 		const ref = jumpNumber ? `csv:${jumpNumber}:${date}` : `csv:${date}:${fnv(r.join('\u0001'))}`;
 		if (seen.has(ref)) {
 			errors.push({ row: rowNo, message: `Row ${rowNo}: duplicate of an earlier row` });
@@ -245,7 +266,7 @@ export function rowsToJumps(rows: string[][], mapping: CsvMapping, order: DateOr
 			jumpDate: date,
 			location: get(r, 'location') || null,
 			aircraft: get(r, 'aircraft') || null,
-			altitudeFt: altitudeFt(get(r, 'altitudeFt')),
+			altitudeFt: altitudeFt(metres && /\d$/.test(altitude) ? `${altitude} m` : altitude),
 			freefallSeconds: parseFreefall(get(r, 'freefallSeconds')),
 			jumpType: typeRaw ? parseJumpType(typeRaw) : inferJumpType(description),
 			description,
@@ -268,7 +289,7 @@ export function csvToBundle(
 	const header = hasHeader ? rows[0] : null;
 	const data = hasHeader ? rows.slice(1) : rows;
 	const mapping = opts.mapping ?? (header ? autoMapping(header) : defaultMapping());
-	const { jumps, errors } = rowsToJumps(data, mapping, opts.dateOrder);
+	const { jumps, errors } = rowsToJumps(data, mapping, opts.dateOrder, header);
 	const bundle = emptyBundle('csv');
 	bundle.people = [{ ref: 'self', name: opts.name ?? 'Me', ratings: [] }];
 	bundle.jumper = { person: 'self', jumps, rigs: [], wallets: [] };
