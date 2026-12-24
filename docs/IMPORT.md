@@ -107,7 +107,9 @@ how many people are new (dropzone), samples (first jumps, people, latest loads) 
 
 `/app/import/template.csv`: `Jump #, Date, Dropzone, Aircraft, Altitude (ft), Freefall (s), Jump type, Description`.
 Comma, semicolon and tab files work; the header is detected and columns auto-mapped by name
-(English synonyms such as *No., DZ, Plane, Exit alt, FF, Discipline, Notes*). In the browser the
+(English synonyms such as *No., DZ, Dropzone name, Aircraft type, Exit alt, FF, Discipline, Notes*).
+The type column understands shorthand (*FS, RW, FF, VFS, CF, WS, H&P, SL, AFF level 4*); a type it
+doesn't know (*Accuracy*) imports as Other with the text kept in the notes. In the browser the
 upload card shows a mapping grid (field → column), a *first row is a header* toggle and a date
 order (auto, `YYYY-MM-DD`, `DD/MM/YYYY`, `MM/DD/YYYY`) with a live count of readable rows; without
 JS the server applies the auto-mapping. *Auto* reads `03/04/2024` day first, unless a row such as

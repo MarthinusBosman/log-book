@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { altitudeFt, colour, currencyCode, decodeDocument, decodeValue, hhmm, refPath, toDate, toInstant, weekdayIndex } from '../../import/jumpmaster/values.ts';
 import { inferJumpType, mapJumpMasterDocs, mapJumpType } from '../../import/jumpmaster/map.ts';
 import { BundleError, parseBundle } from '../../import/bundle.ts';
-import { autoMapping, csvCell, csvToBundle, defaultMapping, parseCsv, parseDate, parseFreefall, CSV_TEMPLATE } from '../../import/csv.ts';
+import { autoMapping, csvCell, csvToBundle, defaultMapping, parseCsv, parseDate, parseFreefall, parseJumpType, CSV_TEMPLATE } from '../../import/csv.ts';
 import { logbookCsv } from '../jumper/csv.ts';
 import { dropzoneDocs, encodeDoc, jumperDocs, UID } from './fixtures.ts';
 import { parseImportPayload } from './jumpmaster/index.ts';
@@ -238,6 +238,9 @@ describe('CSV logbook', () => {
 		expect([s.signerName, s.signerLicence]).toEqual([2, 3]);
 		expect(autoMapping(['Date', 'Signer', 'Signer licence'])).toMatchObject({ signerName: 1, signerLicence: 2 });
 		expect(autoMapping(['Date', 'Dropzone / location']).location).toBe(1);
+		expect(autoMapping(['Jump Date', 'Dropzone Name', 'Aircraft Type', 'Free fall time (s)', 'Type of jump', 'Comments/Notes'])).toMatchObject({
+			jumpDate: 0, location: 1, aircraft: 2, freefallSeconds: 3, jumpType: 4, description: 5
+		});
 		// headerless files use the template order; nothing lands in the sign-off fields
 		expect(defaultMapping()).toMatchObject({ jumpNumber: 0, description: 7, signerName: -1, signerLicence: -1 });
 	});
@@ -304,6 +307,34 @@ describe('CSV logbook', () => {
 			csvToBundle(`Date,${header}\n2024-01-01,4000\n2024-01-02,4.000\n2024-01-03,13000 ft\n`).bundle.jumper!.jumps!.map((j) => j.altitudeFt);
 		for (const h of ['Altitude (m)', 'Exit altitude (metres)', 'Height meters']) expect(alts(h)).toEqual([13123, 13123, 13000]);
 		for (const h of ['Altitude (ft)', 'Altitude']) expect(alts(h)).toEqual([4000, 4000, 13000]);
+	});
+	test('shorthand in the type column', () => {
+		const cases: Record<string, string[]> = {
+			belly: ['FS', 'FS-4', 'RW 4-way', 'rw8', 'Relative Work', 'Formation skydiving'],
+			freefly: ['FF', 'VFS', 'Vertical formation', 'Head-down', 'Sit fly'],
+			crw: ['CF', 'CReW', 'Canopy formation'],
+			tracking: ['Track'],
+			wingsuit: ['WS', 'Wing suit'],
+			hop_pop: ['H&P', 'HnP', "Hop 'n' pop", 'Hop-n-Pop'],
+			aff_1_3: ['AFF 1', 'AFF Level 3', 'AFF 1-3'],
+			aff_4_7: ['AFF L4', 'aff7'],
+			aff_8_10: ['AFF 8', 'AFF 10'],
+			static_line: ['SL', 'S/L', 'Static-line'],
+			coaching: ['Coach', 'Coached jump'],
+			other: ['Other']
+		};
+		for (const [type, texts] of Object.entries(cases)) for (const t of texts) expect(`${t}: ${parseJumpType(t)}`).toBe(`${t}: ${type}`);
+		for (const t of ['Accuracy', 'AFF', 'AFF 25', '']) expect(parseJumpType(t)).toBeNull();
+	});
+	test('an unknown type is kept in the notes', () => {
+		const { bundle } = csvToBundle('Date,Type,Notes\n2024-01-01,Accuracy,2 m off\n2024-01-02,Accuracy,\n2024-01-03,FS,4 way\n2024-01-04,,fun\n2024-01-05,Other,fun\n');
+		expect(bundle.jumper!.jumps!.map((j) => [j.jumpType, j.description])).toEqual([
+			['other', 'Accuracy · 2 m off'],
+			['other', 'Accuracy'],
+			['belly', '4 way'],
+			[null, 'fun'],
+			['other', 'fun']
+		]);
 	});
 	test('template converts to a bundle', () => {
 		const { bundle, errors } = csvToBundle(CSV_TEMPLATE);

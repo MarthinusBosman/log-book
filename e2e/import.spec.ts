@@ -92,7 +92,7 @@ test('logbook CSV import: map columns → preview → import → history → exp
 	await away.close();
 });
 
-test('a month-first file with altitudes in metres previews and imports the right values', async ({ page }) => {
+test('a month-first file with altitudes in metres and shorthand types previews and imports the right values', async ({ page }) => {
 	await page.goto('/signup');
 	await page.getByLabel('Full name').fill('Mia Monthfirst');
 	await page.getByLabel('Email').fill(`import-us-${Date.now()}-${test.info().project.name}@example.com`);
@@ -101,8 +101,8 @@ test('a month-first file with altitudes in metres previews and imports the right
 	await expect(page).toHaveURL(/\/app$/);
 
 	// Only the last row, past the 200-row sample, shows that the file is month first.
-	const rows = Array.from({ length: 201 }, (_, i) => `${i + 1},03/04/2024,Elsinore,4000`);
-	const csv = ['Jump #,Date,DZ,Altitude (m)', ...rows, '202,03/25/2024,Elsinore,4000'].join('\n');
+	const rows = Array.from({ length: 201 }, (_, i) => `${i + 1},03/04/2024,Elsinore,4000,FS`);
+	const csv = ['Jump #,Date,Dropzone Name,Altitude (m),Type of jump', ...rows, '202,03/25/2024,Elsinore,4000,Accuracy'].join('\n');
 	await page.goto('/app/import');
 	await page.waitForLoadState('networkidle');
 	await page.getByTestId('import-file').setInputFiles({ name: 'us.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
@@ -114,6 +114,6 @@ test('a month-first file with altitudes in metres previews and imports the right
 	await page.getByTestId('import-confirm').click();
 	await expect(page.getByTestId('import-result')).toContainText('Import complete');
 	const out = await (await page.request.get('/app/export/logbook.csv')).text();
-	expect(out).toContain('\n1,2024-03-04,Elsinore,,13123,');
-	expect(out).toContain('\n202,2024-03-25,Elsinore,,13123,');
+	expect(out).toContain('\n1,2024-03-04,Elsinore,,13123,,Belly,');
+	expect(out).toContain('\n202,2024-03-25,Elsinore,,13123,,Other,Accuracy,');
 });
