@@ -999,8 +999,16 @@ test('Tandem tab adds a passenger + TI group and flags booked outside video with
 	await create.getByLabel('Full name').fill(pax);
 	await create.getByLabel('Weight (kg)').fill('70');
 	await create.locator('label', { hasText: 'Outside video' }).getByRole('checkbox').check();
+	// On a slow connection the URL dropping ?new=1 must not cancel the redirect to the new booking.
+	const landing = (url: URL) => url.pathname === '/app/tandems/__data.json' && url.searchParams.has('created');
+	await page.route(landing, async (route) => {
+		await new Promise((r) => setTimeout(r, 800));
+		await route.continue();
+	});
 	await create.getByRole('button', { name: 'Create tandem passenger' }).click();
 	await expect(page.locator('[aria-live]').getByText(/created|added/i).first()).toBeVisible();
+	await expect(page).toHaveURL(/[?&]p=[\w-]+$/);
+	await page.unroute(landing);
 
 	await page.goto('/app/manifest?new=1');
 	const dialog = page.getByRole('dialog');

@@ -100,7 +100,7 @@ export function focusCandidates(
 /**
  * Put focus back after an enhanced submit when the re-render (or Kit's focus reset) dropped it
  * to `<body>`. Does nothing when focus already sits on a real element (the user moved on, or a
- * page put it somewhere on purpose).
+ * page put it somewhere on purpose). Returns the element it focused, if any.
  */
 export function restoreFocus(
 	form: HTMLFormElement,
@@ -108,11 +108,29 @@ export function restoreFocus(
 	doc: Document = form.ownerDocument,
 	dialog: HTMLDialogElement | null = form.closest('dialog'),
 	around: Neighbours | null = null
-): void {
+): HTMLElement | null {
 	const active = doc.activeElement;
-	if (active && active !== doc.body && active.isConnected) return;
-	const target = focusCandidates(form, submitter, dialog, around).find(canFocus);
+	if (active && active !== doc.body && active.isConnected) return null;
+	const target = focusCandidates(form, submitter, dialog, around).find(canFocus) ?? null;
 	target?.focus({ preventScroll: true });
+	return target;
+}
+
+/** Runs `onRemoved` if `el` leaves the page while it still has focus; stops once focus moves on. */
+function whenRemoved(el: HTMLElement, onRemoved: () => void): void {
+	const observer = new MutationObserver(() => {
+		if (el.isConnected) return;
+		stop();
+		onRemoved();
+	});
+	const stop = () => {
+		observer.disconnect();
+		el.removeEventListener('blur', onBlur);
+	};
+	// Chromium also fires blur while it removes the focused element: only a real move counts
+	const onBlur = () => queueMicrotask(() => el.isConnected && stop());
+	el.addEventListener('blur', onBlur);
+	observer.observe(el.ownerDocument.body, { childList: true, subtree: true });
 }
 
 /**
@@ -130,6 +148,11 @@ export function focusKeeper(form: HTMLFormElement, submitter: Element | null | u
 	return async () => {
 		if (!hadFocus) return;
 		await tick(); // let Svelte flush the re-render (and a dialog closing) first
-		restoreFocus(form, submitter ?? null, doc, dialog, around);
+		const restore = () => restoreFocus(form, submitter ?? null, doc, dialog, around);
+		const target = restore();
+		// `update()` can resolve before the new data is on the page: a navigation or poll that starts
+		// meanwhile (e.g. the URL dropping ?delete=) cancels its refresh and loads the data itself.
+		// A deleted row then goes after focus was put back on it, so move on to its neighbour.
+		if (target) whenRemoved(target, restore);
 	};
 }

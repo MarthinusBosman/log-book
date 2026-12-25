@@ -127,9 +127,18 @@ test('owner runs the back office', async ({ page }) => {
 	await page.getByRole('link', { name: 'Delete Beech 99' }).focus();
 	await page.keyboard.press('Enter');
 	await dialog(page).getByRole('button', { name: 'Delete' }).focus();
+	// On a slow connection the URL dropping ?delete= cancels the refresh after the delete, so the
+	// card is still there when focus is first put back and only goes when the second load lands.
+	await expect(page).toHaveURL(/\?delete=[\w-]+$/);
+	await page.route('**/app/aircraft/__data.json*', async (route) => {
+		await new Promise((r) => setTimeout(r, 800));
+		await route.continue();
+	});
 	await page.keyboard.press('Enter');
 	await expect(page.getByText('Beech 99 deleted')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Delete Beech 99' })).toHaveCount(0);
 	await expect(page.getByRole('link', { name: 'Edit Caravan' })).toBeFocused();
+	await page.unroute('**/app/aircraft/__data.json*');
 	// With JS the New tandem dialog follows the URL: Escape drops ?new.
 	await go(page, '/app/tandems?day=2026-12-01');
 	await page.getByTestId('new-tandem').click();
