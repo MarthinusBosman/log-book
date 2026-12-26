@@ -622,6 +622,76 @@ test('jumper forms keep keyboard focus after a save (Kit resets it to <body>)', 
 	await focusStays(ratingForm.getByLabel('Association'));
 });
 
+test('slow connection: a second tap does not send the form again', async ({ page }) => {
+	await signup(page, 'Dot Doubletap');
+	const posts: string[] = [];
+	page.on('request', (r) => r.method() === 'POST' && posts.push(new URL(r.url()).search));
+	const slowly = async (run: () => Promise<void>) => {
+		await page.waitForLoadState('networkidle');
+		await page.route('**/app/**', async (route) => {
+			await new Promise((r) => setTimeout(r, 600));
+			await route.continue();
+		});
+		posts.length = 0;
+		await run();
+		await page.unroute('**/app/**');
+	};
+
+	// Tapped twice: one team, not two.
+	await page.goto('/app/team?new=1');
+	await slowly(async () => {
+		const create = page.getByTestId('create-team');
+		await create.getByLabel('Team name').fill('Twice 4-way');
+		const button = create.getByRole('button', { name: 'Create team' });
+		await button.click();
+		await expect(button).toHaveAttribute('aria-busy', 'true');
+		await button.click();
+		await expect(page).toHaveURL(/\/app\/team\/[\w-]+$/);
+	});
+	expect(posts).toEqual(['?/create']);
+	await page.goto('/app/team');
+	await expect(page.locator('main').getByText('Twice 4-way', { exact: true })).toHaveCount(1);
+
+	// A toggle tapped again before the page caught up must not flip straight back.
+	await page.goto('/app/my-gear/new');
+	await page.getByLabel('Container make & model *').fill('Javelin Odyssey');
+	await page.getByLabel('Main canopy *').fill('Sabre3');
+	await page.getByLabel('Reserve canopy *').fill('PD 160');
+	await page.getByLabel('Last repack date *').fill('2026-01-01');
+	await page.getByTestId('save-rig').click();
+	await expect(page).toHaveURL(/\/app\/my-gear\/[0-9a-f-]+$/);
+	const retire = page.locator('form[action="?/retire"] button');
+	await expect(retire).toHaveText('Retire rig');
+	await slowly(async () => {
+		const answered = page.waitForResponse((r) => r.request().method() === 'POST');
+		await retire.click();
+		await answered; // the post is done, the refreshed page data is still on its way
+		await retire.click();
+		await expect(retire).toHaveText('Put back in service');
+		await expect(retire).not.toHaveAttribute('aria-busy');
+	});
+	expect(posts).toEqual(['?/retire']);
+	// and once it has, the next tap counts
+	await retire.click();
+	await expect(retire).toHaveText('Retire rig');
+
+	// Different details while the page still catches up are a new submission, not a repeat.
+	await page.goto('/app/profile?tab=credentials');
+	const ratingForm = page.getByTestId('rating-form');
+	await slowly(async () => {
+		for (const rating of ['Coach', 'Packer']) {
+			await ratingForm.getByLabel('Rating').fill(rating);
+			const answered = page.waitForResponse((r) => r.request().method() === 'POST');
+			await ratingForm.getByRole('button', { name: 'Add' }).click();
+			await answered;
+			await expect(ratingForm.getByLabel('Rating')).toHaveValue('');
+		}
+	});
+	expect(posts).toHaveLength(2);
+	await expect(page.getByTestId('ratings')).toContainText('Coach');
+	await expect(page.getByTestId('ratings')).toContainText('Packer');
+});
+
 test('logbook hints: out-of-order dates and duplicate numbers are pointed out, not blocked', async ({ page }) => {
 	await signup(page, 'Paper Logbook');
 	async function add(no: string, date: string) {

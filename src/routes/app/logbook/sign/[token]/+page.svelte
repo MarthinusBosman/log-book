@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { Badge, Button, Card, EmptyState, Icon } from '#lib/ui/index.ts';
 	import PageHeader from '#lib/components/jumper/PageHeader.svelte';
 	import JIcon from '#lib/components/jumper/JIcon.svelte';

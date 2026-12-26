@@ -1,6 +1,6 @@
 <script lang="ts">
 	import NoJsOutcome from '#lib/components/staffadmin/NoJsOutcome.svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { page } from '$app/state';
 	import { gearViewParams, readGearView, type GearOnly, type GearTab, type GearView } from '#lib/components/staffadmin/gear-view.ts';
 	import { readQuery, revealInRow } from '#lib/components/staffadmin/list-view.ts';

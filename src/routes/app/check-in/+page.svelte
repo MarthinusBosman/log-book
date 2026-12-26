@@ -1,6 +1,7 @@
 <script lang="ts">
 	import MembershipWarning from '#lib/components/memberships/MembershipWarning.svelte';
-	import { enhance, type SubmitFunction } from '$app/forms';
+	import type { SubmitFunction } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { focusKeeper } from '#lib/ui/keep-focus.ts';
 	import { page } from '$app/state';
 	import { openInPlace } from '#lib/components/staffadmin/open-dialog.ts';

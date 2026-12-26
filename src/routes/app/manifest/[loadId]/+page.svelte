@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ConfirmStep from '#lib/components/manifest/ConfirmStep.svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { Avatar, Badge, Button, Input, Select } from '#lib/ui/index.ts';
 	import { cn } from '#lib/ui/cn.ts';
 	import { JUMP_TYPE_LABELS, formatMoney, paymentMethodLabel } from '#lib/domain/constants.ts';

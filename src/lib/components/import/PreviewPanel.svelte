@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { Badge, Button, Card } from '#lib/ui/index.ts';
 	import { COUNT_LABELS } from '#lib/import/bundle.ts';
 	import { JUMP_TYPE_LABELS } from '#lib/domain/constants.ts';

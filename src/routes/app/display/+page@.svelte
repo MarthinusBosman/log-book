@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import HangarBoard from '#lib/components/manifest/HangarBoard.svelte';
 	import Menu from '#lib/components/manifest/Menu.svelte';
 	import MIcon from '#lib/components/manifest/MIcon.svelte';

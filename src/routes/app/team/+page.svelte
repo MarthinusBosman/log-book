@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from '$app/forms';
+	import type { SubmitFunction } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { focusKeeper } from '#lib/ui/keep-focus.ts';
 	import { page } from '$app/state';
 	import { Avatar, Badge, Button, Card, ConfirmAction, EmptyState, Icon, Input, Select, cn, compactGet, toast } from '#lib/ui/index.ts';

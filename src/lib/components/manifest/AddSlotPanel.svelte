@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { Button, Input, Select } from '#lib/ui/index.ts';
 	import { ROLE_LABELS, SLOT_EXTRA_LABELS, SLOT_STAFF_ROLE_LABELS, formatMoney, type DropzoneRole, type JumpType, type SlotExtra } from '#lib/domain/constants.ts';
 	import { cn } from '#lib/ui/cn.ts';

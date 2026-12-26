@@ -1,6 +1,6 @@
 <script lang="ts">
 	import NoJsOutcome from '#lib/components/staffadmin/NoJsOutcome.svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { openInPlace, viewParamsHref } from '#lib/components/staffadmin/open-dialog.ts';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { Button } from '#lib/ui/index.ts';
 	import { cn } from '#lib/ui/cn.ts';
 	import { EDITABLE_LOAD_STATUSES, SELF_SERVICE_LOAD_STATUSES, formatMoney } from '#lib/domain/constants.ts';

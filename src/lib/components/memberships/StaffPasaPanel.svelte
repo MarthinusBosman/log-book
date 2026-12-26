@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { Badge, Button } from '#lib/ui/index.ts';
 	import JIcon from '#lib/components/jumper/JIcon.svelte';
 	import { toastEnhance } from '#lib/components/staffadmin/enhance.ts';

@@ -8,7 +8,7 @@
 	 * this form doesn't know keep the browser's own message. Posts to `action`.
 	 */
 	import type { Snippet } from 'svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { Button, Icon } from '#lib/ui/index.ts';
 	import type { IndemnitySectionType } from '#lib/domain/constants.ts';
 	import { toastEnhance } from '#lib/components/tandems/enhance.ts';

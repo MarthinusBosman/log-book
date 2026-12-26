@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { page } from '$app/state';
 	import { Button } from '#lib/ui/index.ts';
 	import { act } from './forms.ts';

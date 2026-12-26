@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from '$app/forms';
+	import type { SubmitFunction } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { focusKeeper } from '#lib/ui/keep-focus.ts';
 	import { Avatar, Badge, Button, Card, Icon, Input, Select, cn, toast } from '#lib/ui/index.ts';
 	import { ASSOCIATIONS, ASSOCIATION_LABELS, RATING_BODIES, type RatingBody } from '#lib/domain/constants.ts';

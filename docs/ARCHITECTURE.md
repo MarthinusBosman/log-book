@@ -209,6 +209,8 @@ by part) or `r2` (binding `FILES`, untested). Metadata always lives in `files`. 
 ## Frontend
 
 * SvelteKit 3 + Svelte 5 runes, SSR everywhere, forms work without JS (`use:enhance` progressive).
+  Import `enhance` from `#lib/ui/enhance.ts`, not `$app/forms`: it ignores a second tap while the first
+  submit is still being handled.
 * Tailwind v4 via `@tailwindcss/vite`; design tokens in `src/app.css` (`@theme` + CSS variables
   that flip between dark — the default — and light). Theme is a cookie read in `hooks.server.ts`
   so there's no flash on load.

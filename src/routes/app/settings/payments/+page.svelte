@@ -1,6 +1,6 @@
 <script lang="ts">
 	import NoJsOutcome from '#lib/components/staffadmin/NoJsOutcome.svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { Badge, Button, Card, Icon, Input, copyText, toast } from '#lib/ui/index.ts';
 	import Switch from '#lib/components/staffadmin/Switch.svelte';
 	import { toastEnhance } from '#lib/components/staffadmin/enhance.ts';

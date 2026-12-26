@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { JUMP_TYPE_LABELS, SLOT_EXTRA_LABELS, formatMoney, normalizeExtras, type JumpType, type SlotExtra } from '#lib/domain/constants.ts';
 	import { Button, cn, toast } from '#lib/ui/index.ts';
 	import type { PriceTable } from '#lib/server/jumper/manifest.ts';

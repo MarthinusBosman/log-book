@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { untrack } from 'svelte';
 	import { Button, Dialog, Input, Select } from '#lib/ui/index.ts';
 	import { SLOT_STAFF_ROLE_LABELS, formatMoney, paymentMethodLabel, type JumpType, type SlotExtra } from '#lib/domain/constants.ts';

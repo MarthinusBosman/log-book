@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { Badge, Button, Card, Icon, cn } from '#lib/ui/index.ts';
 	import ImageUpload from '#lib/components/ImageUpload.svelte';
 	import { IMAGE_PRESETS } from '#lib/client/resize-image.ts';

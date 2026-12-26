@@ -3,7 +3,7 @@
 	import { tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import JIcon from '#lib/components/jumper/JIcon.svelte';
 	import { Badge, Button, Icon, canShareLinks, cn, copyText, shareOrCopy, toast } from '#lib/ui/index.ts';
 	import { SLOT_EXTRA_LABELS, formatMoney } from '#lib/domain/constants.ts';

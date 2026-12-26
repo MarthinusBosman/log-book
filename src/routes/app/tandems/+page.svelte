@@ -1,7 +1,7 @@
 <script lang="ts">
 	import NoJsOutcome from '#lib/components/staffadmin/NoJsOutcome.svelte';
 	import { untrack } from 'svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Badge, Button, Dialog, EmptyState, Icon, toast, cn, compactGet, copyText } from '#lib/ui/index.ts';

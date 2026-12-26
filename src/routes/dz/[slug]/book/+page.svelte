@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { tick } from 'svelte';
 	import { Button, Icon, Input, Select, cn, toast } from '#lib/ui/index.ts';
 	import { radioKeyTarget, radioTabIndex } from '#lib/ui/radio-keys.ts';

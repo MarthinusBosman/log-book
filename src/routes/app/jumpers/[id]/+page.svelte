@@ -1,6 +1,6 @@
 <script lang="ts">
 	import NoJsOutcome from '#lib/components/staffadmin/NoJsOutcome.svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { Avatar, Badge, Button, Card, Icon, Input, Select } from '#lib/ui/index.ts';
 	import MoneyField from '#lib/components/staffadmin/MoneyField.svelte';
 	import { currencySymbol } from '#lib/components/staffadmin/money.ts';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { Button, Input, Select } from '#lib/ui/index.ts';
 	import { JUMP_TYPES, JUMP_TYPE_LABELS } from '#lib/domain/constants.ts';
 	import FormAlert from './FormAlert.svelte';

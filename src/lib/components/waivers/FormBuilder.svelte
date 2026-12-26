@@ -1,6 +1,6 @@
 <script lang="ts">
 	/** Indemnity form builder for one audience: ordered sections, edit, reorder, delete, add, preview, activate. */
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { page } from '$app/state';
 	import { openInPlace, viewParamsHref, wantsNewDialog } from '#lib/components/staffadmin/open-dialog.ts';
 	import { syncViewToUrl } from '#lib/components/staffadmin/url-sync.svelte.ts';

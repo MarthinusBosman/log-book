@@ -24,7 +24,7 @@
 </script>
 
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { Badge, Button, cn, toast } from '#lib/ui/index.ts';
 	import JIcon from '#lib/components/jumper/JIcon.svelte';
 	import FormAlert from '#lib/components/jumper/FormAlert.svelte';

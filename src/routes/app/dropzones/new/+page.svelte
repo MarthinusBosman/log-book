@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { Button, Card, Input, Select } from '#lib/ui/index.ts';
 	import { CURRENCIES, currencyForCountry } from '#lib/domain/currency.ts';
 	import { countryFromLanguage, countryName, countryOptions } from '#lib/domain/countries.ts';

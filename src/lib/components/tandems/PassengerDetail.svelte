@@ -1,6 +1,6 @@
 <script lang="ts">
 	/** Staff tandem detail (drawer on /app/tandems and full page /app/tandems/[id]). */
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/ui/enhance.ts';
 	import { page } from '$app/state';
 	import { Badge, Button, ConfirmAction, Icon, Input, Select, canShareLinks, cn, shareOrCopy, toast } from '#lib/ui/index.ts';
 	import { SLOT_EXTRA_LABELS, formatMoney, paymentMethodLabel, type SlotExtra } from '#lib/domain/constants.ts';
