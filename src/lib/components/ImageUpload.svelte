@@ -93,6 +93,8 @@
 				return async ({ result, update }) => {
 					await update({ reset: true });
 					busy = false;
+					// Connection lost: empty the picker, or choosing the same photo again does nothing.
+					if (result.type === 'error') form?.reset();
 					if (result.type === 'failure') {
 						// Show the server's reason here even when the page doesn't pass it back as `error`
 						// (actions whose failures carry no `action` tag would otherwise fail silently).

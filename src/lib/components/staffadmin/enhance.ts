@@ -38,8 +38,6 @@ export function toastEnhance(opts: Opts = {}): SubmitFunction {
 			} else if (result.type === 'failure') {
 				const msg = (result.data as { message?: string } | undefined)?.message;
 				toast.error(msg ?? 'Please check the form and try again.');
-			} else if (result.type === 'error') {
-				toast.error('Something went wrong', result.error?.message);
 			}
 			const navigate = followsActionUrl(action, new URL(location.href));
 			await update({ reset: opts.reset ?? false, navigate });

@@ -46,7 +46,7 @@
 			<a href="?filter=unread" class={cn('rounded-lg px-3 py-1.5 font-medium', data.unreadOnly ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg')}>Unread</a>
 		</div>
 		{#if unread}
-			<form method="POST" action="?/readAll" use:enhance={() => async ({ update }) => { await update(); toast.success('All caught up'); }}>
+			<form method="POST" action="?/readAll" use:enhance={() => async ({ result, update }) => { await update(); if (result.type === 'success') toast.success('All caught up'); }}>
 				<Button type="submit" variant="secondary" size="sm" data-testid="mark-all-read"><Icon name="check" class="size-4" /> Mark all read</Button>
 			</form>
 		{/if}

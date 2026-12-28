@@ -193,8 +193,8 @@
 				use:enhance={({ submitter }) => {
 					paying = (submitter as HTMLButtonElement | null)?.value ?? 'x';
 					return async ({ result, update }) => {
+						if (result.type !== 'redirect') paying = null;
 						if (result.type === 'failure') {
-							paying = null;
 							toast.error(String((result.data as { message?: string })?.message ?? 'Payment could not start'));
 						}
 						// navigate: false — `?/pay` has no `?g=`; following it would drop the group view on a failure

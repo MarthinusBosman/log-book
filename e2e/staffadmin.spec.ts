@@ -122,6 +122,12 @@ test('owner runs the back office', async ({ page }) => {
 	await page.getByRole('link', { name: 'Add plane' }).first().click();
 	await dialog(page).getByLabel('Plane name').fill('Beech 99');
 	await dialog(page).getByLabel('Pax (jumper slots)').fill('8');
+	// The connection drops on the first try: one toast, and the dialog keeps what was typed.
+	await page.route(/\/app\/aircraft\?\/create/, (route) => route.abort('internetdisconnected'));
+	await dialog(page).getByRole('button', { name: 'Add to fleet' }).click();
+	await expect(page.getByText('No answer from the server.')).toHaveCount(1);
+	await expect(dialog(page).getByLabel('Plane name')).toHaveValue('Beech 99');
+	await page.unroute(/\/app\/aircraft\?\/create/);
 	await dialog(page).getByRole('button', { name: 'Add to fleet' }).click();
 	await expect(page.getByText('Beech 99 added to the fleet')).toBeVisible();
 	await page.getByRole('link', { name: 'Delete Beech 99' }).focus();

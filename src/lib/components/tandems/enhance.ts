@@ -31,7 +31,6 @@ export function toastEnhance(opts: Opts = {}): SubmitFunction {
 					if (msg) toast.success(msg);
 					opts.onSuccess?.();
 				} else if (result.type === 'redirect') opts.onSuccess?.();
-				else if (result.type === 'error') toast.error(result.error?.message ?? 'Something went wrong');
 				// navigate: false — stay on this page even when the action lives on another route (drawer → /app/tandems/[id])
 				await update({ reset: opts.reset ?? false, navigate: false });
 				if (result.type !== 'redirect') await refocus();

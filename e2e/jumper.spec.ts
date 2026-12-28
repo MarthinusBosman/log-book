@@ -692,6 +692,32 @@ test('slow connection: a second tap does not send the form again', async ({ page
 	await expect(page.getByTestId('ratings')).toContainText('Packer');
 });
 
+test('lost connection: the filled-in form stays and can be sent again', async ({ page }) => {
+	await signup(page, 'Lost Signal');
+	await page.goto('/app/logbook/new');
+	await page.waitForLoadState('networkidle');
+	await page.getByLabel('Jump #').fill('12');
+	await page.getByLabel('Location').fill('Skydive Test Field');
+	await page.getByLabel('Description').fill('Two-way with Sam');
+	const noAnswer = page.getByText('No answer from the server. Check your connection and try again.');
+	const save = page.getByTestId('save-jump');
+	// nothing gets through, then a proxy answers for a server that is down
+	for (const fail of ['abort', 'gateway'] as const) {
+		await page.route('**/app/logbook/new*', (route) =>
+			fail === 'abort' ? route.abort('internetdisconnected') : route.fulfill({ status: 502, contentType: 'text/html', body: '<h1>Bad gateway</h1>' })
+		);
+		await save.click();
+		await expect(noAnswer).toBeVisible();
+		await expect(page.getByLabel('Description')).toHaveValue('Two-way with Sam');
+		await expect(save).not.toHaveAttribute('aria-busy');
+		await page.unroute('**/app/logbook/new*');
+		await expect(noAnswer).toHaveCount(0);
+	}
+	await save.click();
+	await expect(page).toHaveURL(/\/app\/logbook\/[0-9a-f-]+$/);
+	await expect(page.getByLabel('Description')).toHaveValue('Two-way with Sam');
+});
+
 test('logbook hints: out-of-order dates and duplicate numbers are pointed out, not blocked', async ({ page }) => {
 	await signup(page, 'Paper Logbook');
 	async function add(no: string, date: string) {
