@@ -10,6 +10,7 @@
 	import SlotTags from '#lib/components/manifest/SlotTags.svelte';
 	import CompleteSummaryDialog from '#lib/components/manifest/CompleteSummaryDialog.svelte';
 	import MIcon from '#lib/components/manifest/MIcon.svelte';
+	import NotUpdating from '#lib/components/manifest/NotUpdating.svelte';
 	import { act } from '#lib/components/manifest/forms.ts';
 	import { clock, poll } from '#lib/components/manifest/live.svelte.ts';
 	import { clockTime, groupHue, pilotOptions, prettyDay, slotMoney } from '#lib/components/manifest/manifest.ts';
@@ -55,6 +56,8 @@
 <a href="/app/manifest{load.day !== data.today ? `?day=${load.day}` : ''}" class="inline-flex items-center gap-1 text-sm text-muted hover:text-fg">
 	<MIcon name="chevronLeft" /> Loads · {prettyDay(load.day, data.today)}
 </a>
+
+<NotUpdating timezone={data.dz.timezone} />
 
 {#if form && 'confirm' in form && form.confirm}
 	<ConfirmStep step={form.confirm} />

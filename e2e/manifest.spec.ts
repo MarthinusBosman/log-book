@@ -495,6 +495,69 @@ test('slot editor: marking paid with unsaved price edits saves them first and ch
 	await expect(row).toContainText(/Paid · Card/);
 });
 
+test('live pages: a lost connection keeps the last loads on screen and updates come back by themselves', async ({ page }) => {
+	const project = test.info().project.name;
+	await page.goto('/signup');
+	await page.getByLabel('Full name').fill('Tessa Tower');
+	await page.getByLabel('Email').fill(`live-${Date.now()}-${project}@example.com`);
+	await page.getByLabel('Password').fill('blue-skies-123');
+	await page.getByRole('button', { name: 'Create account' }).click();
+	await expect(page).toHaveURL(/\/app$/);
+	await page.goto('/app/dropzones/new');
+	await page.getByLabel('Dropzone name').fill(`Live E2E ${project} ${Date.now()}`);
+	await page.getByRole('button', { name: 'Create dropzone' }).click();
+	await expect(page).toHaveURL(/\/app$/);
+
+	const notice = page.getByTestId('not-updating');
+	// a visible tab polls on visibilitychange, so there is no 10 s wait
+	const poll = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+	for (const [path, content] of [
+		['/app/display', page.getByText('No loads manifested yet')],
+		['/app/manifest', page.getByText('There are no loads on this day')],
+		['/app', page.getByText('No loads manifested today.')]
+	] as const) {
+		await page.goto(path);
+		await page.waitForLoadState('networkidle');
+		// no network, then a proxy answering for a server that is down, then a load that fails on the server
+		for (const fail of ['offline', 'gateway', 'load'] as const) {
+			await page.route('**/__data.json*', async (route) => {
+				if (fail === 'offline') return route.abort('internetdisconnected');
+				if (fail === 'gateway') return route.fulfill({ status: 502, contentType: 'text/html', body: '<h1>Bad gateway</h1>' });
+				const flags = new URL(route.request().url()).searchParams.get('x-sveltekit-invalidated')!;
+				const nodes = [...flags].map((f) => (f === '1' ? { type: 'error', error: { status: 500, message: 'Internal Error' } } : { type: 'skip' }));
+				return route.fulfill({ json: { type: 'data', nodes } });
+			});
+			await poll();
+			await expect(notice).toContainText(/since \d\d:\d\d/);
+			await expect(content).toBeVisible();
+			await page.unroute('**/__data.json*');
+			await poll();
+			await expect(notice).toHaveCount(0);
+			await expect(content).toBeVisible();
+		}
+	}
+
+	// the board really is live again: a load created elsewhere shows up without a reload
+	await page.goto('/app/display');
+	await page.waitForLoadState('networkidle');
+	await page.route('**/__data.json*', (route) => route.abort('internetdisconnected'));
+	await poll();
+	await expect(notice).toBeVisible();
+	await page.unroute('**/__data.json*');
+	const other = await page.context().newPage();
+	await other.goto('/app/manifest?new=1');
+	await other.waitForLoadState('networkidle');
+	const dialog = other.getByRole('dialog');
+	await dialog.getByLabel('Airplane name / number').fill('ZS-LIVE');
+	await dialog.getByLabel('Slots (pax)').fill('8');
+	await dialog.getByLabel('Weight limit (kg)').fill('800');
+	await dialog.getByRole('button', { name: 'Create load' }).click();
+	await expect(other.getByTestId('load-card')).toHaveCount(1);
+	await page.bringToFront();
+	await poll();
+	await expect(page.getByTestId('board-load')).toHaveCount(1);
+});
+
 test('public display needs a valid token', async ({ page }) => {
 	const res = await page.goto('/dz/no-such-dz/display?token=nope-nope-nope-nope');
 	expect(res?.status()).toBe(404);

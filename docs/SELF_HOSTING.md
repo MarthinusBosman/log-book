@@ -405,6 +405,8 @@ staff can find a reset link for a jumper.
 ## Hangar display (TV)
 
 1. With a staff login open **Display** (`/app/display`). It refreshes itself every 10 seconds.
+   If the server can't be reached it keeps the last loads, says "Not updating since …" and carries on
+   by itself once the server is back.
 2. For a TV that shouldn't hold a staff login, the owner/admin opens the menu → **Public display
    link → Create link** and uses that URL (`/dz/<slug>/display?token=…`). Anyone with the link
    sees today's loads; **Rotate link** if it leaks.

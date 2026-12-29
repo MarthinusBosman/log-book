@@ -1,16 +1,18 @@
 <script lang="ts">
 	import ConfirmStep from '#lib/components/manifest/ConfirmStep.svelte';
-	import { goto, invalidate } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { deserialize } from '$app/forms';
 	import { Button, EmptyState, Icon, toast } from '#lib/ui/index.ts';
 	import LoadCard from '#lib/components/manifest/LoadCard.svelte';
 	import CreateLoadDialog from '#lib/components/manifest/CreateLoadDialog.svelte';
 	import CompleteSummaryDialog from '#lib/components/manifest/CompleteSummaryDialog.svelte';
 	import MIcon from '#lib/components/manifest/MIcon.svelte';
-	import { clock, poll } from '#lib/components/manifest/live.svelte.ts';
+	import NotUpdating from '#lib/components/manifest/NotUpdating.svelte';
+	import { clock, live, poll, refreshLive } from '#lib/components/manifest/live.svelte.ts';
 	import { ACTIVE_STATUSES, prettyDay, shiftDay, toCollect } from '#lib/components/manifest/manifest.ts';
 	import { formatMoney } from '#lib/domain/constants.ts';
 	import type { CompleteSummary, LoadVM, SlotVM } from '#lib/components/manifest/types.ts';
+	import { NO_ANSWER } from '#lib/ui/enhance.ts';
 	import { page } from '$app/state';
 	import { newDialogHref, openInPlace, wantsNewDialog } from '#lib/components/staffadmin/open-dialog.ts';
 	import { syncViewToUrl } from '#lib/components/staffadmin/url-sync.svelte.ts';
@@ -55,14 +57,16 @@
 		body.set('slotId', d.slot.id);
 		body.set('toLoadId', load.id);
 		if (d.slot.groupId) body.set('withGroup', '1');
-		const res = await fetch('?/moveSlot', { method: 'POST', body, headers: { 'x-sveltekit-action': 'true', accept: 'application/json' } });
-		const result = deserialize(await res.text());
+		const result = await fetch('?/moveSlot', { method: 'POST', body, headers: { 'x-sveltekit-action': 'true', accept: 'application/json' } })
+			.then(async (res) => deserialize(await res.text()))
+			.catch(() => null);
+		if (!result) return void toast.error(NO_ANSWER);
 		if (result.type === 'success') {
 			toast.success(`Moved ${d.slot.displayName}${d.slot.groupId ? ' (with group)' : ''} to load ${load.loadNumber}`);
 		} else if (result.type === 'failure') {
 			toast.error(String(result.data?.message ?? 'Could not move slot'));
 		} else toast.error('Could not move slot');
-		await invalidate('manifest:board');
+		await refreshLive('manifest:board');
 	}
 </script>
 
@@ -109,10 +113,12 @@
 		<span class="whitespace-nowrap">{plural(data.loads.filter((l) => l.status !== 'cancelled').length, 'load')}</span><span class="px-1.5 text-subtle">·</span><span class="whitespace-nowrap">{plural(totals.slots, 'slot')} manifested</span><span class="px-1.5 text-subtle">·</span><span class="whitespace-nowrap">{plural(totals.free, 'seat')} free</span><span class="px-1.5 text-subtle">·</span><span class="whitespace-nowrap">{totals.flown} flown</span>
 	</p>
 	<span class="ml-auto hidden items-center gap-1.5 text-xs text-subtle sm:inline-flex">
-		<span class="size-1.5 animate-pulse rounded-full bg-success"></span> Live · updates every 10 s
-		{#if data.canManifest}· drag jumpers between loads{/if}
+		{#if live.lostAt == null}<span class="size-1.5 animate-pulse rounded-full bg-success"></span> Live · updates every 10 s{/if}
+		{#if data.canManifest}{live.lostAt == null ? '· ' : ''}drag jumpers between loads{/if}
 	</span>
 </div>
+
+<NotUpdating timezone={data.dz.timezone} />
 
 {#if form && 'confirm' in form && form.confirm}
 	<ConfirmStep step={form.confirm} />

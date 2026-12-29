@@ -4,7 +4,7 @@
 	import { cn } from '#lib/ui/cn.ts';
 	import { brand } from '#lib/brand.ts';
 	import type { DisplayLoadVM } from './types.ts';
-	import { clock, poll } from './live.svelte.ts';
+	import { clock, live, poll } from './live.svelte.ts';
 	import { callPhase, clockTime, formatCountdown, groupHue, prettyDay, type CallPhase } from './manifest.ts';
 	import SlotTags from './SlotTags.svelte';
 	import MIcon from './MIcon.svelte';
@@ -59,7 +59,7 @@
 		<div class="min-w-0 flex-1">
 			<h1 class="truncate text-[clamp(1.25rem,2.2vw,3rem)] leading-tight font-bold tracking-tight">{dzName}</h1>
 			<p class="text-[clamp(0.85rem,1vw,1.4rem)] text-muted">
-				Loads · {prettyDay(day, today)}{#if day === today}<span class="ml-3 inline-flex items-center gap-1.5 text-success"><span class="size-2 animate-pulse rounded-full bg-success"></span>Live</span>{/if}
+				Loads · {prettyDay(day, today)}{#if live.lostAt != null}<span class="ml-3 inline-block font-semibold text-warning" data-testid="not-updating">Not updating since {clockTime(live.lostAt, timezone)}</span>{:else if day === today}<span class="ml-3 inline-flex items-center gap-1.5 text-success"><span class="size-2 animate-pulse rounded-full bg-success"></span>Live</span>{/if}
 			</p>
 		</div>
 		{#if toolbar}{@render toolbar()}{/if}

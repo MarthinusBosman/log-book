@@ -1,7 +1,7 @@
 import { enhance as kitEnhance, type SubmitFunction } from '$app/forms';
 import { toast } from './toast.svelte.ts';
 
-const NO_ANSWER = 'No answer from the server. Check your connection and try again.';
+export const NO_ANSWER = 'No answer from the server. Check your connection and try again.';
 
 /**
  * Kit's `use:enhance`, made for bad connections: use this one in every form.

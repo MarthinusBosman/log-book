@@ -9,6 +9,7 @@
 	import Meter from './Meter.svelte';
 	import SlotTags from './SlotTags.svelte';
 	import MIcon from './MIcon.svelte';
+	import NotUpdating from './NotUpdating.svelte';
 
 	type Props = {
 		today: StaffTodayVM;
@@ -26,6 +27,8 @@
 	const next = $derived(today.nextLoad);
 	const MAX_NAMES = 10;
 </script>
+
+<NotUpdating {timezone} />
 
 <section class={cn('flex flex-col gap-4', className)} data-testid="staff-today" aria-label="Today at the dropzone">
 	<div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
