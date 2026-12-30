@@ -6,7 +6,7 @@
 	import JIcon from '#lib/components/jumper/JIcon.svelte';
 	import BarList from '#lib/components/jumper/BarList.svelte';
 	import JumpCard from '#lib/components/jumper/JumpCard.svelte';
-	import { exportQuery, fmtFreefall, fmtNumber, loggedScope } from '#lib/components/jumper/format.ts';
+	import { exportQuery, fmtFreefall, fmtNumber, freefallStat, loggedScope } from '#lib/components/jumper/format.ts';
 	import { openInPlace, viewParamsHref } from '#lib/components/staffadmin/open-dialog.ts';
 	import { readChoice } from '#lib/components/staffadmin/list-view.ts';
 	import { syncViewToUrl } from '#lib/components/staffadmin/url-sync.svelte.ts';
@@ -54,11 +54,7 @@
 
 <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
 	<StatTile label="Total jumps" value={fmtNumber(data.totals.totalJumps)} hint={data.totals.logged !== data.totals.totalJumps ? `${data.totals.logged} logged here` : undefined} />
-	<StatTile
-		label="Freefall"
-		value={data.totals.logged ? fmtFreefall(data.totals.totalFreefallSeconds) : '—'}
-		hint={data.totals.logged ? (scope?.short ?? 'total time') : 'No jumps logged yet'}
-	/>
+	<StatTile label="Freefall" {...freefallStat(data.totals)} />
 	<StatTile label="Last 30 days" value={data.totals.last30Days} hint="{data.totals.last12Months} in 12 months" />
 	<StatTile
 		label="Signed off"
@@ -70,7 +66,7 @@
 {#if data.totals.logged > 0}
 	<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
 		<section class="rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:order-2 lg:self-start" data-testid="logbook-breakdown">
-			<div class="flex items-center justify-between gap-2">
+			<div class="flex flex-wrap items-center justify-between gap-2">
 				<h2 class="font-medium tracking-tight">Breakdown</h2>
 				<nav aria-label="Breakdown by" class="inline-flex rounded-lg border border-border bg-surface-2/60 p-0.5 text-xs" data-testid="breakdown-tabs">
 					{#each TABS as [id, label] (id)}
@@ -111,7 +107,7 @@
 			</form>
 			{#if data.filtered}
 				<div class="mt-3 flex items-center justify-between rounded-xl bg-surface-2/60 px-3 py-2 text-sm">
-					<span class="text-muted"><span class="font-medium text-fg">{data.matched.count}</span> jumps · {fmtFreefall(data.matched.freefallSeconds)} freefall</span>
+					<span class="text-muted"><span class="font-medium text-fg">{data.matched.count}</span> {data.matched.count === 1 ? 'jump' : 'jumps'}{#if data.matched.timedJumps}{' '}· {fmtFreefall(data.matched.freefallSeconds)} freefall{#if data.matched.timedJumps < data.matched.count}{' '}from {data.matched.timedJumps} of them{/if}{/if}</span>
 					<a href="/app/logbook" class="font-medium text-primary hover:underline">Clear filters</a>
 				</div>
 			{/if}

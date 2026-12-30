@@ -20,5 +20,5 @@
 >
 	<span class="text-xs text-muted">{label}</span>
 	<span class={cn('mt-1.5 truncate text-xl font-medium tracking-tight tabular-nums sm:text-2xl', tones[tone])}>{value}</span>
-	{#if hint}<span class="mt-0.5 truncate text-xs text-muted">{hint}</span>{/if}
+	{#if hint}<span class="mt-0.5 text-xs text-muted">{hint}</span>{/if}
 </svelte:element>

@@ -42,7 +42,7 @@
 
 {#snippet webhook(id: Id, help: string)}
 	<div class="rounded-xl border border-border bg-surface-2/40 p-3">
-		<p class="text-xs text-muted">{help}</p>
+		<p class="text-xs break-words text-muted">{help}</p>
 		<div class="mt-2 flex items-center gap-2">
 			<code class="min-w-0 flex-1 truncate font-mono text-xs text-fg" title={data.webhooks[id]} data-testid="webhook-{id}">{data.webhooks[id]}</code>
 			<Button type="button" size="sm" variant="ghost" onclick={() => copy(data.webhooks[id])} aria-label="Copy {LABEL[id]} webhook URL">Copy</Button>
@@ -86,7 +86,7 @@
 			<li class="py-2.5 {r.integrated ? '' : 'text-subtle'}">
 				<p class="flex items-baseline justify-between gap-3">
 					<span class="font-medium">{r.provider}</span>
-					<span class="text-xs tabular-nums whitespace-nowrap">Cards {r.card} · EFT {r.eft}</span>
+					<span class="text-right text-xs tabular-nums">Cards {r.card} · EFT {r.eft}</span>
 				</p>
 				<p class="mt-0.5 text-xs text-muted">{r.other}</p>
 			</li>

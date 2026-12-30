@@ -209,6 +209,15 @@ test('layout: icon tiles and checkboxes stay square next to wrapping text', asyn
 	const parts = page.getByTestId('manifest-totals').locator('span.whitespace-nowrap');
 	await expect(parts).toHaveCount(4);
 	expect(await parts.evaluateAll((ps) => ps.filter((p) => p.getClientRects().length !== 1).map((p) => p.textContent))).toEqual([]);
+	// Small phone with large text: these lines wrap instead of running off the screen.
+	await page.setViewportSize({ width: 360, height: 800 });
+	for (const [path, testId] of [['/app/manifest', 'manifest-totals'], ['/app/settings/payments', 'fees']]) {
+		await page.goto(path);
+		await page.evaluate(() => (document.documentElement.style.fontSize = '125%'));
+		const off = await page.getByTestId(testId).locator('span').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().right > 360).map((e) => e.textContent));
+		expect(off).toEqual([]);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+	}
 });
 
 test('keyboard: "Skip to content" is the first Tab stop and jumps past the navigation', async ({ page, browser }) => {

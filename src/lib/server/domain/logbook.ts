@@ -336,14 +336,14 @@ export async function listJumps(
 }
 
 /** Number of jumps matching the filters (pagination) plus their freefall total. */
-export async function countJumps(db: Database, userId: string, filters: JumpFilters = {}): Promise<{ count: number; freefallSeconds: number }> {
+export async function countJumps(db: Database, userId: string, filters: JumpFilters = {}): Promise<{ count: number; freefallSeconds: number; timedJumps: number }> {
 	const r = (
 		await db
-			.select({ n: sql<number>`count(*)`, ff: sql<number | null>`sum(${logbookJumps.freefallSeconds})` })
+			.select({ n: sql<number>`count(*)`, ff: sql<number | null>`sum(${logbookJumps.freefallSeconds})`, timed: sql<number>`count(${logbookJumps.freefallSeconds})` })
 			.from(logbookJumps)
 			.where(jumpWhere(userId, filters))
 	)[0];
-	return { count: Number(r?.n ?? 0), freefallSeconds: Number(r?.ff ?? 0) };
+	return { count: Number(r?.n ?? 0), freefallSeconds: Number(r?.ff ?? 0), timedJumps: Number(r?.timed ?? 0) };
 }
 
 export type BreakdownRow = { key: string; label: string; jumps: number; freefallSeconds: number };
@@ -394,6 +394,8 @@ export type LogbookTotals = {
 	/** Current jump number (max(logged numbers, declared count)). */
 	totalJumps: number;
 	totalFreefallSeconds: number;
+	/** Jumps that have a freefall time (auto-logged ones start without). */
+	timedJumps: number;
 	signed: number;
 	verified: number;
 	/** Jumps with any sign-off: signed by a jumper/instructor or verified by the DZ (counted once). */
@@ -411,6 +413,7 @@ export async function logbookTotals(db: Database, userId: string, today: string)
 			logged: sql<number>`count(*)`,
 			maxNo: sql<number | null>`max(${logbookJumps.jumpNumber})`,
 			ff: sql<number | null>`sum(${logbookJumps.freefallSeconds})`,
+			timed: sql<number>`count(${logbookJumps.freefallSeconds})`,
 			signed: sql<number>`sum(case when ${logbookJumps.signedAt} is not null then 1 else 0 end)`,
 			verified: sql<number>`sum(case when ${logbookJumps.verified} then 1 else 0 end)`,
 			signedOff: sql<number>`sum(case when ${logbookJumps.signedAt} is not null or ${logbookJumps.verified} then 1 else 0 end)`,
@@ -427,6 +430,7 @@ export async function logbookTotals(db: Database, userId: string, today: string)
 		logged: Number(r?.logged ?? 0),
 		totalJumps: Math.max(Number(r?.maxNo ?? 0), declared),
 		totalFreefallSeconds: Number(r?.ff ?? 0),
+		timedJumps: Number(r?.timed ?? 0),
 		signed: Number(r?.signed ?? 0),
 		verified: Number(r?.verified ?? 0),
 		signedOff: Number(r?.signedOff ?? 0),

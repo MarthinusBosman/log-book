@@ -130,6 +130,14 @@ export function loggedScope(t: { logged: number; totalJumps: number }): { short:
 	return { short: `${n} logged ${noun}`, long: `Covers the ${n} ${noun} logged here, not all ${fmtNumber(t.totalJumps)}.` };
 }
 
+/** Freefall total + what it covers: jumps without a time are left out, so a partial total says so. */
+export function freefallStat(t: { logged: number; totalJumps: number; timedJumps: number; totalFreefallSeconds: number }): { value: string; hint: string } {
+	if (!t.logged) return { value: '—', hint: 'No jumps logged yet' };
+	if (!t.timedJumps) return { value: '—', hint: 'No freefall times yet' };
+	const hint = t.timedJumps < t.logged ? `from ${fmtNumber(t.timedJumps)} of ${fmtNumber(t.logged)} jumps` : (loggedScope(t)?.short ?? 'total time');
+	return { value: fmtFreefall(t.totalFreefallSeconds), hint };
+}
+
 export const DUE_TONES: Record<DueStatus, BadgeTone> = { ok: 'success', due_soon: 'warning', overdue: 'danger', unknown: 'neutral' };
 
 /** 'Due in 12 days' / 'Overdue by 3 days' / 'Valid · 120 days'. */

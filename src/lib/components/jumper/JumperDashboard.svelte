@@ -7,7 +7,7 @@
 	import type { JumperDashboardData } from '#lib/server/jumper/dashboard.ts';
 	import JIcon, { type JIconName } from './JIcon.svelte';
 	import StatTile from './StatTile.svelte';
-	import { DUE_TONES, countdown, dueLabel, fmtDate, fmtFreefall, fmtNumber, fmtTime, jumperLoadStatusLabel, loggedScope } from './format.ts';
+	import { DUE_TONES, countdown, dueLabel, fmtDate, fmtNumber, fmtTime, freefallStat, jumperLoadStatusLabel } from './format.ts';
 
 	// No "Find a dropzone" button here: the dashboard page shows that nudge (with "Create one")
 	// above this card when the user has no dropzone, so it would appear twice.
@@ -165,7 +165,7 @@
 				<StatTile label="Total jumps" value={fmtNumber(data.totals.totalJumps)} hint="{data.totals.last30Days} in 30 days" href="/app/logbook">
 					{#snippet icon()}<Icon name="book" class="size-4" />{/snippet}
 				</StatTile>
-				<StatTile label="Freefall" value={data.totals.logged ? fmtFreefall(data.totals.totalFreefallSeconds) : '—'} hint={data.totals.logged ? (loggedScope(data.totals)?.short ?? 'total time') : 'No jumps logged yet'} href="/app/logbook">
+				<StatTile label="Freefall" {...freefallStat(data.totals)} href="/app/logbook">
 					{#snippet icon()}<JIcon name="clock" class="size-4" />{/snippet}
 				</StatTile>
 				<StatTile

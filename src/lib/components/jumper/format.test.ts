@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { aadDueText, countdown, exportQuery, fmtFreefall, groupByDay, joinableCount, jumperLoadStatusLabel, loggedScope, relativeTime, slotChangeMessage, walletShortfall, wingLoadingBand } from './format.ts';
+import { aadDueText, countdown, exportQuery, fmtFreefall, freefallStat, groupByDay, joinableCount, jumperLoadStatusLabel, loggedScope, relativeTime, slotChangeMessage, walletShortfall, wingLoadingBand } from './format.ts';
 
 test('slotChangeMessage names what changed', () => {
 	expect(slotChangeMessage({ jumpType: 'belly', extras: [] }, { jumpType: 'freefly', extras: [] })).toBe('Jump type changed to Freeflying');
@@ -79,6 +79,15 @@ describe('loggedScope', () => {
 		expect(loggedScope({ logged: 1, totalJumps: 1200 })?.long).toBe(`Covers the 1 jump logged here, not all ${new Intl.NumberFormat('en-ZA').format(1200)}.`);
 		expect(loggedScope({ logged: 1, totalJumps: 2 })?.short).toBe('1 logged jump');
 	});
+});
+
+test('freefallStat: jumps without a time never read as 0s, and a partial total says what it covers', () => {
+	const t = { logged: 8, totalJumps: 182, timedJumps: 5, totalFreefallSeconds: 275 };
+	expect(freefallStat(t)).toEqual({ value: '4m 35s', hint: 'from 5 of 8 jumps' });
+	expect(freefallStat({ ...t, timedJumps: 8 }).hint).toBe('8 logged jumps');
+	expect(freefallStat({ ...t, timedJumps: 8, totalJumps: 8 }).hint).toBe('total time');
+	expect(freefallStat({ ...t, timedJumps: 0, totalFreefallSeconds: 0 })).toEqual({ value: '—', hint: 'No freefall times yet' });
+	expect(freefallStat({ logged: 0, totalJumps: 182, timedJumps: 0, totalFreefallSeconds: 0 })).toEqual({ value: '—', hint: 'No jumps logged yet' });
 });
 
 test('fmtFreefall', () => {

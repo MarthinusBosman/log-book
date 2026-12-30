@@ -214,6 +214,7 @@ describe('totals & import', () => {
 			logged: 2,
 			totalJumps: 12,
 			totalFreefallSeconds: 110,
+			timedJumps: 2,
 			signed: 1,
 			verified: 0,
 			signedOff: 1,
@@ -233,7 +234,7 @@ describe('totals & import', () => {
 		await db.update(logbookJumps).set({ verified: true }).where(eq(logbookJumps.id, verifiedOnly.id));
 		await signJump(db, { jumpId: both.id, signerUserId: signer.id });
 		const t = await logbookTotals(db, u.id, DAY);
-		expect(t).toMatchObject({ logged: 3, signed: 1, verified: 2, signedOff: 2 });
+		expect(t).toMatchObject({ logged: 3, timedJumps: 0, signed: 1, verified: 2, signedOff: 2 });
 	});
 
 	test('import is idempotent on sourceRef', async () => {

@@ -2,17 +2,21 @@
 	import { onMount } from 'svelte';
 	import { Button } from '#lib/ui/index.ts';
 	import JIcon from '#lib/components/jumper/JIcon.svelte';
-	import { fmtDate, fmtFreefall, fmtNumber, loggedScope } from '#lib/components/jumper/format.ts';
+	import { fmtDate, fmtNumber, freefallStat } from '#lib/components/jumper/format.ts';
 	import { JUMP_TYPE_LABELS, type JumpType } from '#lib/domain/constants.ts';
 	import { brand } from '#lib/brand.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-	const scope = $derived(loggedScope(data.totals));
 	const shown = $derived({
-		freefall: data.jumps.reduce((s, j) => s + (j.freefallSeconds ?? 0), 0),
+		logged: data.jumps.length,
+		totalJumps: data.jumps.length,
+		timedJumps: data.jumps.filter((j) => j.freefallSeconds !== null).length,
+		totalFreefallSeconds: data.jumps.reduce((s, j) => s + (j.freefallSeconds ?? 0), 0),
 		signed: data.jumps.filter((j) => j.signedAt).length
 	});
+	const freefall = $derived(freefallStat(data.filterSummary ? shown : data.totals));
+	const freefallLabel = $derived(freefall.value === '—' || freefall.hint === 'total time' ? 'Freefall' : `Freefall (${freefall.hint})`);
 	onMount(() => {
 		if (new URLSearchParams(location.search).has('auto')) setTimeout(() => print(), 300);
 	});
@@ -42,10 +46,10 @@
 			{#if data.filterSummary}
 				<!-- A filtered print: freefall + signed cover the printed jumps, not the whole logbook. -->
 				<div><dt class="text-muted print:text-neutral-600">Printed</dt><dd class="text-lg font-semibold tabular-nums">{fmtNumber(data.jumps.length)}</dd></div>
-				<div><dt class="text-muted print:text-neutral-600">Freefall</dt><dd class="text-lg font-semibold tabular-nums">{fmtFreefall(shown.freefall)}</dd></div>
+				<div><dt class="text-muted print:text-neutral-600">{freefallLabel}</dt><dd class="text-lg font-semibold tabular-nums">{freefall.value}</dd></div>
 				<div><dt class="text-muted print:text-neutral-600">Signed</dt><dd class="text-lg font-semibold tabular-nums">{shown.signed}</dd></div>
 			{:else}
-				<div><dt class="text-muted print:text-neutral-600">{scope ? `Freefall (${scope.short})` : 'Freefall'}</dt><dd class="text-lg font-semibold tabular-nums">{fmtFreefall(data.totals.totalFreefallSeconds)}</dd></div>
+				<div><dt class="text-muted print:text-neutral-600">{freefallLabel}</dt><dd class="text-lg font-semibold tabular-nums">{freefall.value}</dd></div>
 				<div><dt class="text-muted print:text-neutral-600">Signed</dt><dd class="text-lg font-semibold tabular-nums">{data.totals.signed}</dd></div>
 			{/if}
 		</dl>

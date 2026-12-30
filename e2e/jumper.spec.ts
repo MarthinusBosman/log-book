@@ -890,13 +890,25 @@ test('sign-off: a licensed jumper signs with a drawn signature; a second signer 
 	// Jump #120 with one logged jump: the stats say they only cover the logged one
 	await page.goto('/app/logbook');
 	await expect(page.getByTestId('breakdown-scope')).toHaveText('Covers the 1 jump logged here, not all 120.');
-	await expect(page.getByText('1 logged jump', { exact: true })).toBeVisible();
+	// It has no freefall time: the tile says that, not "0s"
+	await expect(page.getByText('No freefall times yet', { exact: true })).toBeVisible();
+	// Small phone with large text: the tile hint and the Breakdown tabs stay inside their cards
+	const size = page.viewportSize()!;
+	await page.setViewportSize({ width: 360, height: 800 });
+	await page.evaluate(() => (document.documentElement.style.fontSize = '125%'));
+	const cut = await page.getByText('No freefall times yet', { exact: true }).evaluate((el) => el.scrollWidth > el.clientWidth);
+	expect(cut).toBe(false);
+	const right = (testId: string) => page.getByTestId(testId).evaluate((el) => el.getBoundingClientRect().right);
+	expect(await right('breakdown-tabs')).toBeLessThanOrEqual(await right('logbook-breakdown'));
+	await page.setViewportSize(size);
 	// The sign-off tile reads as "x of logged", not an ambiguous "0 / 0"
 	await expect(page.getByText('0 of 1', { exact: true })).toBeVisible();
 	await expect(page.getByText('0 signed · 0 verified', { exact: true })).toBeVisible();
-	// The dashboard's Freefall tile words it the same way (it said a bare "1 logged")
+	// The dashboard's Freefall tile and the printed sheet say the same
 	await page.goto('/app');
-	await expect(page.getByTestId('jumper-dashboard').getByText('1 logged jump', { exact: true })).toBeVisible();
+	await expect(freefall).toContainText('No freefall times yet');
+	await page.goto('/app/logbook/print');
+	await expect(page.getByTestId('print-stats')).toContainText(/Freefall\s*—/);
 	await page.goto(jumpUrl);
 	await page.getByTestId('create-sign-link').click();
 	const link = await page.getByLabel('Sign-off link').inputValue();

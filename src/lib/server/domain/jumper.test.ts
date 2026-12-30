@@ -33,8 +33,8 @@ describe('logbook filters + breakdown', () => {
 		expect((await listJumps(db, u.id, { from: '2026-01-01', to: '2026-12-31' })).length).toBe(2);
 		expect((await listJumps(db, u.id, { q: 'sunset' })).map((j) => j.jumpType)).toEqual(['freefly']);
 		expect((await listJumps(db, u.id, { q: 'king' })).length).toBe(1);
-		expect(await countJumps(db, u.id)).toEqual({ count: 3, freefallSeconds: 95 });
-		expect(await countJumps(db, u.id, { jumpType: 'freefly' })).toEqual({ count: 1, freefallSeconds: 45 });
+		expect(await countJumps(db, u.id)).toEqual({ count: 3, freefallSeconds: 95, timedJumps: 2 });
+		expect(await countJumps(db, u.id, { jumpType: 'freefly' })).toEqual({ count: 1, freefallSeconds: 45, timedJumps: 1 });
 	});
 
 	test('breakdown groups by type, place (linked DZ name or free text) and year', async () => {

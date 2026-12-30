@@ -110,7 +110,7 @@
 
 <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
 	<p class="text-muted tabular-nums" data-testid="manifest-totals">
-		<span class="whitespace-nowrap">{plural(data.loads.filter((l) => l.status !== 'cancelled').length, 'load')}</span><span class="px-1.5 text-subtle">·</span><span class="whitespace-nowrap">{plural(totals.slots, 'slot')} manifested</span><span class="px-1.5 text-subtle">·</span><span class="whitespace-nowrap">{plural(totals.free, 'seat')} free</span><span class="px-1.5 text-subtle">·</span><span class="whitespace-nowrap">{totals.flown} flown</span>
+		<span class="whitespace-nowrap">{plural(data.loads.filter((l) => l.status !== 'cancelled').length, 'load')}</span><span class="px-1.5 text-subtle">·</span><wbr /><span class="whitespace-nowrap">{plural(totals.slots, 'slot')} manifested</span><span class="px-1.5 text-subtle">·</span><wbr /><span class="whitespace-nowrap">{plural(totals.free, 'seat')} free</span><span class="px-1.5 text-subtle">·</span><wbr /><span class="whitespace-nowrap">{totals.flown} flown</span>
 	</p>
 	<span class="ml-auto hidden items-center gap-1.5 text-xs text-subtle sm:inline-flex">
 		{#if live.lostAt == null}<span class="size-1.5 animate-pulse rounded-full bg-success"></span> Live · updates every 10 s{/if}
