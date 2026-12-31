@@ -39,12 +39,13 @@
 	<span class="absolute inset-y-1.5 left-0.5 w-1 rounded-full" style="background: {stripe}" aria-hidden="true"></span>
 	<Avatar name={slot.displayName} src={slot.avatar} size="xs" />
 	<span class="min-w-0 flex-1">
-		<span class="flex min-w-0 items-center gap-1.5">
+		<!-- Badges drop below the name instead of squeezing it to "Han…" on a phone -->
+		<span class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
 			{#if href}
 				<!-- draggable=false: dragging the row (between loads) must move the slot, not the link -->
-				<a {href} draggable="false" class="truncate font-medium text-fg outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-primary" data-testid="slot-link">{slot.displayName}</a>
+				<a {href} draggable="false" class="min-w-0 wrap-break-word font-medium text-fg outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-primary" data-testid="slot-link">{slot.displayName}</a>
 			{:else}
-				<span class="truncate font-medium text-fg">{slot.displayName}</span>
+				<span class="min-w-0 wrap-break-word font-medium text-fg">{slot.displayName}</span>
 			{/if}
 			<SlotTags staffRole={slot.staffRole} isLoadMaster={slot.isLoadMaster} tandemPassenger={!!slot.tandemPassengerId} extras={slot.extras} colour={slot.tiColour} warning={slot.membershipWarning} gearWarning={slot.gearWarning} />
 		</span>

@@ -206,7 +206,7 @@
 						<Select label="Coach" name="coachUserId" value={t.coachUserId ?? ''} options={[{ value: '', label: 'None' }, ...data.staffChoices.map((m) => ({ value: m.id, label: m.name }))]} />
 						<Select label="Video" name="videoUserId" value={t.videoUserId ?? ''} options={[{ value: '', label: 'None' }, ...data.staffChoices.map((m) => ({ value: m.id, label: m.name }))]} />
 					</div>
-					<fieldset class="flex items-center gap-2">
+					<fieldset class="flex flex-wrap items-center gap-2">
 						<legend class="mb-2 text-sm font-medium">Colour</legend>
 						{#each data.colours as c (c.value)}
 							<label class="cursor-pointer" title={c.name}>

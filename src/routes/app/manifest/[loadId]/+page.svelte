@@ -90,7 +90,8 @@
 				<ul class="divide-y divide-border">
 					{#each load.slots as s, i (s.id)}
 						{@const stripe = s.colour ?? (s.groupId ? `hsl(${groupHue(s.groupId)} 70% 55%)` : (s.tiColour ?? 'transparent'))}
-						<li class="relative flex items-center gap-2 px-3 py-2.5 hover:bg-surface-2/40 sm:gap-3 sm:px-4" data-testid="detail-slot" data-slot-name={s.displayName}>
+						<!-- Small phone with large text: price + edit wrap below, so the name keeps its room -->
+						<li class="relative flex flex-wrap items-center gap-2 px-3 py-2.5 hover:bg-surface-2/40 sm:gap-3 sm:px-4" data-testid="detail-slot" data-slot-name={s.displayName}>
 							<span class="absolute inset-y-2 left-1 w-1 rounded-full" style="background:{stripe}" aria-hidden="true"></span>
 							{#if data.canPay}
 								<input
@@ -106,37 +107,39 @@
 							{/if}
 							<span class="w-5 shrink-0 text-right text-xs text-subtle tabular-nums">{i + 1}</span>
 							<Avatar name={s.displayName} src={s.avatar} size="sm" />
-							<div class="min-w-0 flex-1">
+							<div class="min-w-0 grow basis-20">
 								<div class="flex min-w-0 flex-wrap items-center gap-1.5">
-									<span class="truncate text-sm font-medium sm:text-base" data-testid="slot-name">{s.displayName}</span>
+									<span class="min-w-0 wrap-break-word text-sm font-medium sm:text-base" data-testid="slot-name">{s.displayName}</span>
 									<SlotTags staffRole={s.staffRole} isLoadMaster={s.isLoadMaster} tandemPassenger={!!s.tandemPassengerId} extras={s.extras} colour={s.tiColour} warning={s.membershipWarning} gearWarning={s.gearWarning} />
 								</div>
-								<p class="truncate text-xs text-muted">
+								<p class="text-xs wrap-break-word text-muted">
 									{JUMP_TYPE_LABELS[s.jumpType]}{' · '}{Math.round(s.weightKg)} kg{#if s.licence}{' · '}{s.licence}{/if}{#if s.teamName}{' · '}{s.teamName}{/if}
 								</p>
 								{#if s.note}<p class="mt-0.5 truncate text-xs text-subtle italic">“{s.note}”</p>{/if}
 							</div>
-							<div class="shrink-0 text-right text-sm">
-								{#if s.staffRole && s.totalMinor === 0}
-									<span class="text-xs text-subtle">Staff</span>
-								{:else}
-									<span class="font-medium tabular-nums">{formatMoney(s.totalMinor, data.dz.currency)}</span>
-									<span class={cn('block text-[11px]', s.paid ? 'text-success' : s.held ? 'text-muted' : 'text-warning')}>
-										{s.paid ? `Paid${s.paidVia ? ` · ${paymentMethodLabel(s.paidVia)}` : ''}` : s.held ? 'In wallet' : 'Unpaid'}
-									</span>
+							<div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+								<div class="shrink-0 text-right text-sm">
+									{#if s.staffRole && s.totalMinor === 0}
+										<span class="text-xs text-subtle">Staff</span>
+									{:else}
+										<span class="font-medium tabular-nums">{formatMoney(s.totalMinor, data.dz.currency)}</span>
+										<span class={cn('block text-[11px]', s.paid ? 'text-success' : s.held ? 'text-muted' : 'text-warning')}>
+											{s.paid ? `Paid${s.paidVia ? ` · ${paymentMethodLabel(s.paidVia)}` : ''}` : s.held ? 'In wallet' : 'Unpaid'}
+										</span>
+									{/if}
+								</div>
+								{#if data.canManifest || data.canPay}
+									<a
+										href={viewParamsHref(page.url, { slot: s.id })}
+										class="grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg"
+										aria-label="Edit {s.displayName}"
+										data-testid="edit-slot"
+										onclick={openInPlace(() => (editingId = s.id))}
+									>
+										<MIcon name="edit" />
+									</a>
 								{/if}
 							</div>
-							{#if data.canManifest || data.canPay}
-								<a
-									href={viewParamsHref(page.url, { slot: s.id })}
-									class="grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg"
-									aria-label="Edit {s.displayName}"
-									data-testid="edit-slot"
-									onclick={openInPlace(() => (editingId = s.id))}
-								>
-									<MIcon name="edit" />
-								</a>
-							{/if}
 						</li>
 					{/each}
 				</ul>

@@ -106,7 +106,7 @@
 			class="h-11 w-full rounded-xl border border-border bg-surface pr-3.5 pl-10 text-[15px] outline-none placeholder:text-subtle hover:border-border-strong focus:border-primary focus:ring-4 focus:ring-primary/15"
 		/>
 	</form>
-	<div class="flex items-center gap-1.5">
+	<div class="flex flex-wrap items-center gap-1.5">
 		<!-- Same day picker as the manifest: arrows and date in one box. -->
 		<form method="GET" class="flex items-center rounded-xl border border-border bg-surface p-1">
 			<a href={dayHref(addDaysIso(data.day, -1))} class="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg" aria-label="Previous day">
@@ -206,7 +206,7 @@
 							<span class="hidden font-mono text-sm text-muted tabular-nums sm:block">{p.bookingTime ?? '—'}</span>
 							<span class="min-w-0">
 								<span class="flex items-center gap-2">
-									<span class="truncate font-medium">{p.name}</span>
+									<span class="min-w-0 font-medium wrap-break-word">{p.name}</span>
 									{#if warn.length}<span class="size-2 shrink-0 rounded-full bg-warning" title={warn.join(', ')}></span>{/if}
 								</span>
 								<span class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
@@ -225,7 +225,7 @@
 										><Badge tone="warning">Overpaid</Badge></span
 									>
 								{:else if !noPrice}
-									<Badge tone={PAYMENT_TONES[p.paymentStatus]} class="hidden sm:inline-flex">{PAYMENT_LABELS[p.paymentStatus]}</Badge>
+									<Badge tone={PAYMENT_TONES[p.paymentStatus]}>{PAYMENT_LABELS[p.paymentStatus]}</Badge>
 								{/if}
 							</span>
 							<span

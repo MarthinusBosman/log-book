@@ -89,7 +89,7 @@
 		<dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
 			{#each counters as c (c.label)}
 				<div class="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1.5">
-					<dt class="truncate text-muted">{c.label}</dt>
+					<dt class="min-w-0 text-muted">{c.label}</dt>
 					<dd class="font-semibold tabular-nums">{c.v}</dd>
 				</div>
 			{/each}

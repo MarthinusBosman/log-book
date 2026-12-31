@@ -70,7 +70,7 @@
 				value={data.q}
 				placeholder="Search signer name or email"
 				aria-label="Search signed waivers"
-				class="h-11 flex-1 rounded-xl border border-border bg-surface px-3.5 text-[15px] outline-none placeholder:text-subtle focus:border-primary focus:ring-4 focus:ring-primary/15"
+				class="h-11 rounded-xl sm:flex-1 border border-border bg-surface px-3.5 text-[15px] outline-none placeholder:text-subtle focus:border-primary focus:ring-4 focus:ring-primary/15"
 			/>
 			<select
 				name="audience"
@@ -93,20 +93,22 @@
 							<Icon name={s.audience === 'tandem' ? 'tandem' : 'parachute'} class="size-4" />
 						</span>
 						<div class="min-w-0 flex-1">
-							<p class="truncate font-medium">
+							<p class="font-medium wrap-break-word">
 								{s.signerName}
 								{#if s.guardianName}<span class="text-sm font-normal text-muted">· guardian {s.guardianName}</span>{/if}
 							</p>
-							<p class="truncate text-xs text-muted">
+							<p class="text-xs wrap-break-word text-muted">
 								{s.audience === 'tandem' ? 'Tandem' : 'Sport'} · {fmt(s.signedAt)}{s.email ? ` · ${s.email}` : ''}{s.accountDeleted ? ' · account deleted' : ''}
 							</p>
 						</div>
-						{#if s.tandemPassengerId}
-							<Button size="sm" variant="ghost" href="/app/tandems/{s.tandemPassengerId}" class="hidden sm:inline-flex">Booking</Button>
-						{/if}
-						<Button size="sm" variant="secondary" href={pdfHref(s.id)} target="_blank" rel="noopener" aria-label="Download PDF for {s.signerName}">
-							<Icon name="waiver" class="size-4" /> PDF
-						</Button>
+						<div class="flex shrink-0 flex-col-reverse gap-1 sm:flex-row sm:gap-3">
+							{#if s.tandemPassengerId}
+								<Button size="sm" variant="ghost" href="/app/tandems/{s.tandemPassengerId}">Booking</Button>
+							{/if}
+							<Button size="sm" variant="secondary" href={pdfHref(s.id)} target="_blank" rel="noopener" aria-label="Download PDF for {s.signerName}">
+								<Icon name="waiver" class="size-4" /> PDF
+							</Button>
+						</div>
 					</li>
 				{/each}
 			</ul>
@@ -140,7 +142,7 @@
 				<li class="flex items-center gap-3 px-4 py-2.5" data-testid="jumper-row">
 					<span class={cn('size-2.5 shrink-0 rounded-full', j.valid ? 'bg-success' : j.signedAt ? 'bg-warning' : 'bg-danger/70')}></span>
 					<div class="min-w-0 flex-1">
-						<p class="truncate text-sm font-medium">{j.name}</p>
+						<p class="text-sm font-medium wrap-break-word">{j.name}</p>
 						<p class="truncate text-xs text-muted">{j.email}</p>
 					</div>
 					<div class="text-right">

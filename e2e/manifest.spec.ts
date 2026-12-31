@@ -894,6 +894,17 @@ test("Checked in tab flags a jumper whose own reserve and AAD are overdue, befor
 	const slot = page.locator('[data-testid=detail-slot][data-slot-name="Owen Overdue"]');
 	await expect(slot).toBeVisible();
 	await expect(slot.getByTestId('slot-gear-warning')).toHaveText('Reserve + AAD overdue');
+
+	// Small phone with large text: the name stays whole next to the warning, on the load page and on the board
+	await page.setViewportSize({ width: 360, height: 800 });
+	const names = [slot.getByTestId('slot-name'), page.getByTestId('slot-link').filter({ hasText: 'Owen Overdue' })];
+	for (const [i, name] of names.entries()) {
+		if (i) await page.goto('/app/manifest');
+		await page.evaluate(() => (document.documentElement.style.fontSize = '125%'));
+		await expect(name).toBeVisible();
+		expect(await name.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+	}
 });
 
 test("Team tab lists a checked-in jumper's own team and adds only its members who are here", async ({ page }) => {
@@ -1020,6 +1031,15 @@ test('Dropzone teams: staff create a DZ team, add members and coach, and manifes
 	await page.waitForLoadState('networkidle');
 	await page.getByRole('tab', { name: /^Team/ }).click();
 	await expect(page.getByRole('tabpanel').getByLabel('Team', { exact: true }).locator('option', { hasText: 'Coast 4-way' })).toHaveText('Coast 4-way · Belly / FS');
+
+	// small phone with large text: the colour dots wrap instead of widening the page
+	const viewport = page.viewportSize()!;
+	await page.setViewportSize({ width: 360, height: 800 });
+	await page.goto(teamUrl);
+	await page.evaluate(() => (document.documentElement.style.fontSize = '125%'));
+	await expect(page.getByTestId('team-settings')).toBeVisible();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+	await page.setViewportSize(viewport);
 
 	// delete goes back to the staff list
 	await page.goto(teamUrl);

@@ -457,6 +457,19 @@ test('tandems: slots + waiver setup → public booking → indemnity → staff v
 	// On a phone a deep link to a later tab scrolls the tab strip so the active tab shows.
 	const viewport = page.viewportSize();
 	await page.setViewportSize({ width: 390, height: 844 });
+	// The signer's name shows in full beside Booking + PDF, and the search field keeps its height.
+	await page.goto('/app/waivers?tab=signed');
+	const signer = page.getByTestId('signed-row').getByText('Pat Passenger');
+	await expect(signer).toBeVisible();
+	expect(await signer.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+	expect((await page.getByLabel('Search signed waivers').boundingBox())!.height).toBeGreaterThanOrEqual(40);
+	// Large text on a small phone: "Today" wraps under the day picker instead of widening the page.
+	await page.setViewportSize({ width: 360, height: 800 });
+	await page.goto(`/app/tandems?day=${tomorrow}`);
+	await page.evaluate(() => (document.documentElement.style.fontSize = '125%'));
+	await expect(page.getByRole('link', { name: 'Today', exact: true })).toBeVisible();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/app/waivers?tab=jumpers');
 	await page.waitForLoadState('networkidle');
 	const strip = page.getByRole('navigation', { name: 'Waiver sections' });
